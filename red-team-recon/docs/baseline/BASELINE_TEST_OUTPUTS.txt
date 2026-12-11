@@ -1,0 +1,59 @@
+RED TEAM RECON — Phase 0 Baseline Verification Outputs
+Date: 2026-12-11
+Repository Commit (main / baseline-before-real-agents): locked before Phase 1
+
+======================================================================
+1. BACKEND PYTEST SUITE
+Command: .\backend\.venv\Scripts\python.exe -m pytest -v
+Result: 33 passed, 1 warning in 24.99s (Exit Code: 0)
+======================================================================
+- test_backend.py: 12 passed
+- test_final_release_stabilization.py: 4 passed
+- test_phase_b_advanced.py: 1 passed
+- test_phase_c_ai.py: 2 passed
+- test_phase_d_reports.py: 2 passed
+- test_recon_engine.py: 5 passed
+- test_simulator_profiles.py: 7 passed
+
+======================================================================
+2. FRONTEND TYPECHECK, LINT, VITEST & PRODUCTION BUILD
+Directory: red-team-recon/frontend
+======================================================================
+Command: npm run typecheck (tsc -b --noEmit) -> Exit Code 0 (0 errors)
+Command: npm run lint (eslint .) -> Exit Code 0 (0 errors, 0 warnings)
+Command: npm test (vitest run) -> Exit Code 0
+  Test Files  2 passed (2)
+  Tests       11 passed (11)
+  - src/tests/apiClientAndServices.test.ts (4 tests) 42ms
+  - src/tests/componentsAndStates.test.ts (7 tests) 35ms
+  Duration: 1.76s
+Command: npm run build (tsc -b && vite build) -> Exit Code 0
+  2344 modules transformed; built in 11.82s
+
+======================================================================
+3. CLEAN DATABASE & SIMULATOR SMOKE TEST
+======================================================================
+Local SQLite DB check (backend/red_team_recon.db):
+  PRAGMA integrity_check: [('ok',)]
+  SELECT COUNT(*) FROM assets: 0
+
+Isolated Live Server Smoke Test (127.0.0.1:8011, NO_PROXY=127.0.0.1,localhost):
+  CLEAN_DB_HEALTH: assetCount=0 submissionCount=0
+  Command: .\backend\.venv\Scripts\python.exe simulate_agent.py --risk critical
+  Output:
+    Hostname          : SRV-001
+    Asset ID          : AST-0001
+    Assessment        : ASM-INTERNAL-BASELINE
+    Operating System  : Windows Server 2022 Standard 21H2
+    IP Address        : 203.0.113.10 (SEG-INFRA-CORE)
+    Requested Profile : CRITICAL
+    Recon Processing  : COMPLETED
+    Calculated Score  : 93/100
+    Calculated Risk   : CRITICAL
+    Profile Match     : YES
+    Potential CVEs    : 3
+    Config Failures   : 5
+    Total Assets      : 1
+    Data Source       : SYNTHETIC
+  POST_SIM_HEALTH: assetCount=1 submissionCount=1
+  POST_SIM_ASSETS: count=1 hostname=SRV-001 priority=Critical
