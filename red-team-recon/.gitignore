@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+__pycache__/
+*.py[cod]
+*.log
+.venv/
+venv/
+.pytest_cache/
+.eslintcache
+coverage/
+data/.simulator_state.json

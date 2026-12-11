@@ -1,0 +1,210 @@
+import json
+from sqlalchemy.orm import Session
+from app.core.config import settings
+from app.database.migrations import ensure_schema_migrations
+from app.database.session import Base, engine
+from app.models.db_models import (
+    Assessment,
+    AssessmentScope,
+    ConfigurationRule,
+    DataSource,
+    NetworkSegment,
+    Organization,
+    SequenceCounter,
+    SimulatorConfig,
+    VulnerabilityReference,
+)
+
+DEFAULT_ASSESSMENT_ID = "ASM-INTERNAL-BASELINE"
+
+SEGMENTS_SEED = [
+    {
+        "id": "SEG-ENG-DEV",
+        "name": "Engineering & Build Segment",
+        "cidr": "192.0.2.0/26",
+        "vlan": 110,
+        "purpose": "Developer workstations and engineering build systems (TEST-NET-1 documentation range)",
+        "isolation_level": "Segmented",
+    },
+    {
+        "id": "SEG-CORP-WS",
+        "name": "Corporate Workstation Segment",
+        "cidr": "198.51.100.0/26",
+        "vlan": 120,
+        "purpose": "General corporate administrative endpoints (TEST-NET-2 documentation range)",
+        "isolation_level": "Standard",
+    },
+    {
+        "id": "SEG-INFRA-CORE",
+        "name": "Core Infrastructure & Identity",
+        "cidr": "203.0.113.0/26",
+        "vlan": 130,
+        "purpose": "Directory, infrastructure administration, and shared services (TEST-NET-3 documentation range)",
+        "isolation_level": "Restricted",
+    },
+    {
+        "id": "SEG-SEC-OPS",
+        "name": "Security Operations & Telemetry",
+        "cidr": "192.0.2.64/26",
+        "vlan": 140,
+        "purpose": "Security analyst workstations and authorized telemetry collectors",
+        "isolation_level": "Restricted",
+    },
+    {
+        "id": "SEG-FIN-HR",
+        "name": "Restricted Finance & HR",
+        "cidr": "198.51.100.64/26",
+        "vlan": 150,
+        "purpose": "Finance ledger endpoints and HR personnel systems",
+        "isolation_level": "Restricted",
+    },
+    {
+        "id": "SEG-NET-MGMT",
+        "name": "Network Management Plane",
+        "cidr": "203.0.113.64/26",
+        "vlan": 190,
+        "purpose": "Out-of-band management plane",
+        "isolation_level": "Restricted",
+    },
+]
+
+
+def initialize_database(db: Session, target_engine=None) -> None:
+    """Create tables and seed workspace metadata + reference catalogs ONLY.
+    Never creates synthetic endpoint observations or assets.
+    """
+    Base.metadata.create_all(bind=target_engine or engine)
+    ensure_schema_migrations(target_engine or engine)
+
+    # Sequence counters for deterministic backend-managed display IDs
+    for counter_name in (
+        "asset_seq",
+        "agent_seq",
+        "report_seq",
+        "audit_seq",
+        "snapshot_seq",
+        "sim_host_seq",
+    ):
+        if db.get(SequenceCounter, counter_name) is None:
+            db.add(SequenceCounter(name=counter_name, next_value=1))
+
+    # Organization
+    if db.get(Organization, "ORG-NEXORA") is None:
+        db.add(
+            Organization(
+                id="ORG-NEXORA",
+                name="NEXORA TECHNOLOGIES",
+                industry="Enterprise Cloud & Software Engineering",
+                domain="nexora.internal (synthetic)",
+                is_synthetic=True,
+            )
+        )
+    db.flush()
+
+    # Logical Segments
+    for seg in SEGMENTS_SEED:
+        if db.get(NetworkSegment, seg["id"]) is None:
+            db.add(NetworkSegment(**seg))
+    db.flush()
+
+    # Default Assessment & Scope (starts with 0 assets)
+    if db.get(Assessment, DEFAULT_ASSESSMENT_ID) is None:
+        db.add(
+            Assessment(
+                id=DEFAULT_ASSESSMENT_ID,
+                organization_id="ORG-NEXORA",
+                name="Internal Attack Surface Baseline",
+                objective=(
+                    "Incrementally collect endpoint inventory, evaluate security configurations, "
+                    "correlate verified vulnerability references, and prioritize internal exposure."
+                ),
+                status="Active",
+                start_date="2026-12-06",
+                end_date="2026-12-31",
+                responsible_analyst="M. Vance (Principal Red Team Lead)",
+                is_synthetic=True,
+                revision=1,
+            )
+        )
+        db.flush()
+        db.add(
+            AssessmentScope(
+                assessment_id=DEFAULT_ASSESSMENT_ID,
+                departments_json=[
+                    "Software Development",
+                    "IT Infrastructure",
+                    "Security Operations",
+                    "Human Resources",
+                    "Finance",
+                    "Administration",
+                ],
+                segment_ids_json=[s["id"] for s in SEGMENTS_SEED],
+                excluded_notes="Production payment enclaves excluded from local prototype boundary.",
+                authorized_boundary="192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 (RFC 5737 documentation ranges)",
+            )
+        )
+        db.flush()
+
+    if db.get(SimulatorConfig, "default") is None:
+        db.add(
+            SimulatorConfig(
+                id="default",
+                target_assessment_id=DEFAULT_ASSESSMENT_ID,
+                updated_by="Initial Database Seed",
+            )
+        )
+
+    # Data Source registry metadata
+    if db.get(DataSource, "DS-SIM-AGENT") is None:
+        db.add(
+            DataSource(
+                id="DS-SIM-AGENT",
+                name="Synthetic Agent Communication Simulator",
+                source_type="SYNTHETIC_SIMULATOR",
+                schema_version="rtr.observation.v2",
+                description="Single-command CLI simulator submitting versioned synthetic endpoint JSON observations via POST /api/v1/ingest.",
+            )
+        )
+
+    # Configuration rules catalog
+    rules_path = settings.reference_dir / "configuration_rules.json"
+    if rules_path.exists():
+        rules_data = json.loads(rules_path.read_text(encoding="utf-8"))
+        for r in rules_data:
+            if db.get(ConfigurationRule, r["rule_id"]) is None:
+                db.add(ConfigurationRule(**r))
+
+    # Verified vulnerability reference catalog
+    vuln_path = settings.reference_dir / "vulnerability_catalog.json"
+    if vuln_path.exists():
+        vuln_data = json.loads(vuln_path.read_text(encoding="utf-8"))
+        for v in vuln_data:
+            if db.get(VulnerabilityReference, v["reference_id"]) is None:
+                db.add(
+                    VulnerabilityReference(
+                        reference_id=v["reference_id"],
+                        is_verified_cve=v["is_verified_cve"],
+                        vendor=v["vendor"],
+                        product=v["product"],
+                        product_aliases_json=v["product_aliases"],
+                        ecosystem=v["ecosystem"],
+                        affected_min=v["affected_min"],
+                        affected_max=v["affected_max"],
+                        patched_version=v["patched_version"],
+                        fixed_versions_json=v.get("fixed_versions", [v["patched_version"]]),
+                        severity=v["severity"],
+                        cvss_version=v.get("cvss_version"),
+                        cvss_score=v.get("cvss_score"),
+                        cvss_vector=v.get("cvss_vector"),
+                        title=v["title"],
+                        description=v["description"],
+                        patch_context=v.get("patch_context", ""),
+                        backport_notes=v.get("backport_notes", ""),
+                        applicability_limitation=v["applicability_limitation"],
+                        reference_source=v["reference_source"],
+                        reference_url=v["reference_url"],
+                        defensive_recommendation=v["defensive_recommendation"],
+                    )
+                )
+
+    db.commit()

@@ -1,0 +1,35 @@
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.api.routes import router
+from app.core.config import settings
+from app.database.seed import initialize_database
+from app.database.session import SessionLocal
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    db = SessionLocal()
+    try:
+        initialize_database(db)
+    finally:
+        db.close()
+    yield
+
+
+app = FastAPI(
+    title="RED TEAM RECON API",
+    description="Internal Attack Surface Intelligence & Reconnaissance Platform (Phase 2 Local Prototype)",
+    version="0.2.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins_list,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["*"],
+)
+
+app.include_router(router)

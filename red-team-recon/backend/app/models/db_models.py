@@ -1,0 +1,760 @@
+from datetime import datetime, timezone
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    JSON,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from app.database.session import Base
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class SequenceCounter(Base):
+    __tablename__ = "sequence_counters"
+
+    name: Mapped[str] = mapped_column(String(64), primary_key=True)
+    next_value: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+
+
+class Organization(Base):
+    __tablename__ = "organizations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    industry: Mapped[str] = mapped_column(String(160), nullable=False)
+    domain: Mapped[str] = mapped_column(String(160), nullable=False)
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+
+
+class NetworkSegment(Base):
+    __tablename__ = "network_segments"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    cidr: Mapped[str] = mapped_column(String(64), nullable=False)
+    vlan: Mapped[int] = mapped_column(Integer, nullable=False)
+    purpose: Mapped[str] = mapped_column(Text, nullable=False)
+    isolation_level: Mapped[str] = mapped_column(String(32), nullable=False)
+
+
+class Assessment(Base):
+    __tablename__ = "assessments"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    organization_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
+    )
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    objective: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="Active")
+    start_date: Mapped[str] = mapped_column(String(32), nullable=False)
+    end_date: Mapped[str] = mapped_column(String(32), nullable=False)
+    responsible_analyst: Mapped[str] = mapped_column(String(120), nullable=False)
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    scope: Mapped["AssessmentScope"] = relationship(
+        back_populates="assessment", cascade="all, delete-orphan", uselist=False
+    )
+
+
+class AssessmentScope(Base):
+    __tablename__ = "assessment_scopes"
+
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), primary_key=True
+    )
+    departments_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    segment_ids_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    excluded_notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    authorized_boundary: Mapped[str] = mapped_column(String(200), nullable=False)
+
+    assessment: Mapped[Assessment] = relationship(back_populates="scope")
+
+
+class SimulatorConfig(Base):
+    __tablename__ = "simulator_config"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default="default")
+    target_assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="RESTRICT"), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_by: Mapped[str] = mapped_column(String(120), nullable=False, default="System Default")
+
+
+class DataSource(Base):
+    __tablename__ = "data_sources"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    source_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    schema_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Asset(Base):
+    __tablename__ = "assets"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)  # UUID
+    display_id: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)  # AST-0001
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    hostname: Mapped[str] = mapped_column(String(120), nullable=False)
+    device_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    primary_ip: Mapped[str] = mapped_column(String(64), nullable=False)
+    department: Mapped[str] = mapped_column(String(80), nullable=False)
+    segment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("network_segments.id"), nullable=False
+    )
+    business_criticality: Mapped[str] = mapped_column(String(32), nullable=False)
+    collection_status: Mapped[str] = mapped_column(String(32), nullable=False, default="Complete")
+    data_source: Mapped[str] = mapped_column(String(160), nullable=False)
+    schema_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    vulnerability_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    config_failure_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    findings_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    risk_score: Mapped[int | None] = mapped_column(Integer, nullable=True, default=None)
+    investigation_priority: Mapped[str] = mapped_column(String(48), nullable=False, default="Not Assessed")
+    assessment_posture: Mapped[str] = mapped_column(String(64), nullable=False, default="Not Assessed")
+    aggregation_rationale: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+
+    __table_args__ = (
+        UniqueConstraint("assessment_id", "hostname", name="uq_asset_assessment_hostname"),
+        UniqueConstraint("assessment_id", "primary_ip", name="uq_asset_assessment_ip"),
+    )
+
+
+class SimulatedAgent(Base):
+    __tablename__ = "simulated_agents"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)  # agent UUID
+    display_id: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False
+    )
+    hostname: Mapped[str] = mapped_column(String(120), nullable=False)
+    os_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    data_source: Mapped[str] = mapped_column(String(160), nullable=False)
+    first_received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    submission_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    last_ingestion_status: Mapped[str] = mapped_column(String(32), nullable=False)
+
+
+class AssetSnapshot(Base):
+    __tablename__ = "asset_snapshots"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    label: Mapped[str] = mapped_column(String(160), nullable=False)
+    captured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    is_immutable: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    asset_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    workstation_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    server_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    network_device_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    received_submissions: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    latest_ingestion_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    source_label: Mapped[str] = mapped_column(String(160), nullable=False)
+    submission_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+
+class SnapshotAssetRecord(Base):
+    __tablename__ = "snapshot_asset_records"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    snapshot_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("asset_snapshots.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    observation_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    hostname: Mapped[str] = mapped_column(String(120), nullable=False)
+    device_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    department: Mapped[str] = mapped_column(String(80), nullable=False)
+    asset_json: Mapped[dict] = mapped_column(JSON, nullable=False)
+    vulnerabilities_json: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    configurations_json: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    risks_json: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    relationships_json: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    exposures_json: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    evidence_json: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    correlations_json: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    coverage_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+
+    __table_args__ = (
+        UniqueConstraint("snapshot_id", "asset_id", name="uq_snapshot_asset_membership"),
+    )
+
+
+class IngestionSubmission(Base):
+    __tablename__ = "ingestion_submissions"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    submission_id: Mapped[str] = mapped_column(String(128), unique=True, nullable=False, index=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    data_source_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("data_sources.id"), nullable=True
+    )
+    agent_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    asset_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="SET NULL"), nullable=True
+    )
+    hostname: Mapped[str] = mapped_column(String(120), nullable=False)
+    source_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    schema_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    collected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    ingestion_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    analysis_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    accepted_observations: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    rejected_observations: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    validation_errors_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    payload_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    raw_payload_json: Mapped[dict] = mapped_column(JSON, nullable=False)
+    analysis_policy_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    analyzed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    observation_order_status: Mapped[str] = mapped_column(String(32), nullable=False, default="CURRENT")
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+
+
+class IpReservation(Base):
+    __tablename__ = "ip_reservations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    segment_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    ip_address: Mapped[str] = mapped_column(String(64), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+
+    __table_args__ = (
+        UniqueConstraint("assessment_id", "ip_address", name="uq_ip_res_assessment_ip"),
+    )
+
+
+class AssetObservation(Base):
+    __tablename__ = "asset_observations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    submission_id: Mapped[str] = mapped_column(
+        String(128), ForeignKey("ingestion_submissions.submission_id", ondelete="CASCADE"), nullable=False
+    )
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False
+    )
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    collection_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    is_superseded: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    raw_evidence_json: Mapped[dict] = mapped_column(JSON, nullable=False)
+
+
+class OperatingSystemObservation(Base):
+    __tablename__ = "os_observations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, unique=True
+    )
+    family: Mapped[str] = mapped_column(String(32), nullable=False)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    version: Mapped[str] = mapped_column(String(64), nullable=False)
+    build: Mapped[str] = mapped_column(String(120), nullable=False)
+    architecture: Mapped[str] = mapped_column(String(32), nullable=False)
+    uptime_hours: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class HardwareObservation(Base):
+    __tablename__ = "hardware_observations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, unique=True
+    )
+    manufacturer: Mapped[str] = mapped_column(String(120), nullable=False)
+    model: Mapped[str] = mapped_column(String(120), nullable=False)
+    cpu: Mapped[str] = mapped_column(String(160), nullable=False)
+    cpu_cores: Mapped[int] = mapped_column(Integer, nullable=False)
+    ram_gb: Mapped[int] = mapped_column(Integer, nullable=False)
+    available_ram_gb: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    storage_gb: Mapped[int] = mapped_column(Integer, nullable=False)
+    available_storage_gb: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    chassis: Mapped[str] = mapped_column(String(80), nullable=False)
+
+
+class NetworkInterfaceObservation(Base):
+    __tablename__ = "network_interface_observations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(64), nullable=False)
+    ip_address: Mapped[str] = mapped_column(String(64), nullable=False)
+    subnet_cidr: Mapped[str] = mapped_column(String(64), nullable=False)
+    mac_synthetic: Mapped[str] = mapped_column(String(32), nullable=False)
+    vlan_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+
+
+class SoftwareObservation(Base):
+    __tablename__ = "software_observations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    vendor: Mapped[str] = mapped_column(String(160), nullable=False)
+    version: Mapped[str] = mapped_column(String(64), nullable=False)
+    ecosystem: Mapped[str] = mapped_column(String(64), nullable=False)
+    install_path: Mapped[str] = mapped_column(String(300), nullable=False)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class ProcessObservation(Base):
+    __tablename__ = "process_observations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    pid: Mapped[int] = mapped_column(Integer, nullable=False)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    user_context: Mapped[str] = mapped_column(String(120), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    cpu_percent: Mapped[float | None] = mapped_column(Float, nullable=True)
+    memory_mb: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class ServiceObservation(Base):
+    __tablename__ = "service_observations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    display_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    startup_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    bound_port: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    protocol: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    listen_scope: Mapped[str] = mapped_column(String(32), nullable=False)
+    associated_product: Mapped[str] = mapped_column(String(160), nullable=False)
+
+
+class LocalNetworkObservation(Base):
+    __tablename__ = "local_network_observations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    protocol: Mapped[str] = mapped_column(String(16), nullable=False)
+    local_port: Mapped[int] = mapped_column(Integer, nullable=False)
+    bind_address: Mapped[str] = mapped_column(String(64), nullable=False)
+    process_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    listen_scope: Mapped[str] = mapped_column(String(32), nullable=False)
+
+
+class SecurityConfigObservation(Base):
+    __tablename__ = "security_config_observations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    setting_key: Mapped[str] = mapped_column(String(120), nullable=False)
+    category: Mapped[str] = mapped_column(String(64), nullable=False)
+    observed_value: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class AccessPolicyObservation(Base):
+    __tablename__ = "access_policy_observations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, unique=True
+    )
+    privilege_model: Mapped[str] = mapped_column(String(120), nullable=False)
+    mfa_enforced: Mapped[str] = mapped_column(String(32), nullable=False)
+    remote_admin_policy: Mapped[str] = mapped_column(String(160), nullable=False)
+    notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+
+
+class EvidenceRecord(Base):
+    __tablename__ = "evidence_records"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    observation_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    observation_category: Mapped[str] = mapped_column(String(64), nullable=False)
+    observed_value: Mapped[str] = mapped_column(Text, nullable=False)
+    collected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    data_source: Mapped[str] = mapped_column(String(160), nullable=False)
+    reference_or_rule_id: Mapped[str] = mapped_column(String(120), nullable=False)
+    analysis_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AttackSurfaceExposure(Base):
+    __tablename__ = "attack_surface_exposures"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    observation_id: Mapped[str] = mapped_column(String(64), nullable=False, default="", index=True)
+    is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    service_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    service_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    protocol: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    local_port: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    bind_address: Mapped[str] = mapped_column(String(64), nullable=False)
+    listen_scope: Mapped[str] = mapped_column(String(32), nullable=False)
+    service_category: Mapped[str] = mapped_column(String(64), nullable=False)
+    exposure_classification: Mapped[str] = mapped_column(String(80), nullable=False)
+    confidence_coverage: Mapped[int] = mapped_column(Integer, nullable=False, default=100)
+    limitations: Mapped[str] = mapped_column(Text, nullable=False)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    evidence_id: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class ConfigurationRule(Base):
+    __tablename__ = "configuration_rules"
+
+    rule_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    rule_title: Mapped[str] = mapped_column(String(200), nullable=False)
+    rule_description: Mapped[str] = mapped_column(Text, nullable=False)
+    category: Mapped[str] = mapped_column(String(64), nullable=False)
+    applicable_systems: Mapped[str] = mapped_column(String(160), nullable=False)
+    setting_key: Mapped[str] = mapped_column(String(120), nullable=False)
+    expected_value: Mapped[str] = mapped_column(String(160), nullable=False)
+    severity: Mapped[str] = mapped_column(String(32), nullable=False)
+    rationale: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    recommendation: Mapped[str] = mapped_column(Text, nullable=False)
+    reference_doc: Mapped[str] = mapped_column(String(240), nullable=False, default="Project Security Baseline")
+    rule_version: Mapped[str] = mapped_column(String(32), nullable=False, default="2.0")
+
+
+class VulnerabilityReference(Base):
+    __tablename__ = "vulnerability_references"
+
+    reference_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    is_verified_cve: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    vendor: Mapped[str] = mapped_column(String(120), nullable=False)
+    product: Mapped[str] = mapped_column(String(160), nullable=False)
+    product_aliases_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    ecosystem: Mapped[str] = mapped_column(String(64), nullable=False)
+    affected_min: Mapped[str] = mapped_column(String(64), nullable=False)
+    affected_max: Mapped[str] = mapped_column(String(64), nullable=False)
+    patched_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    fixed_versions_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    severity: Mapped[str] = mapped_column(String(32), nullable=False)
+    cvss_version: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    cvss_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    cvss_vector: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    title: Mapped[str] = mapped_column(String(240), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    patch_context: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    backport_notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    applicability_limitation: Mapped[str] = mapped_column(Text, nullable=False)
+    reference_source: Mapped[str] = mapped_column(String(200), nullable=False)
+    reference_url: Mapped[str] = mapped_column(String(300), nullable=False)
+    defensive_recommendation: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class VulnerabilityFinding(Base):
+    __tablename__ = "vulnerability_findings"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    reference_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("vulnerability_references.reference_id"), nullable=False
+    )
+    software_evidence_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    evidence_id: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    affected_product: Mapped[str] = mapped_column(String(160), nullable=False)
+    installed_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    severity: Mapped[str] = mapped_column(String(32), nullable=False)
+    cvss_version: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    cvss_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    applicability_status: Mapped[str] = mapped_column(String(64), nullable=False)
+    matching_rationale: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    patch_context: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    investigation_priority: Mapped[str] = mapped_column(String(32), nullable=False)
+    risk_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    observation_id: Mapped[str] = mapped_column(String(64), nullable=False, default="", index=True)
+    is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ConfigurationFinding(Base):
+    __tablename__ = "configuration_findings"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    rule_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("configuration_rules.rule_id"), nullable=False
+    )
+    rule_version: Mapped[str] = mapped_column(String(32), nullable=False, default="2.0")
+    evidence_id: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    observed_value: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    expected_value: Mapped[str] = mapped_column(String(160), nullable=False)
+    result: Mapped[str] = mapped_column(String(32), nullable=False)
+    severity: Mapped[str] = mapped_column(String(32), nullable=False)
+    evidence: Mapped[str] = mapped_column(Text, nullable=False)
+    observation_id: Mapped[str] = mapped_column(String(64), nullable=False, default="", index=True)
+    is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    evaluated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class InfrastructureRelationship(Base):
+    __tablename__ = "infrastructure_relationships"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    source_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    source_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    target_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    target_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    relationship_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    evidence_id: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    evidence_ref: Mapped[str] = mapped_column(String(200), nullable=False)
+    confidence_status: Mapped[str] = mapped_column(String(32), nullable=False, default="Observed")
+    observation_id: Mapped[str] = mapped_column(String(64), nullable=False, default="", index=True)
+    is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    note: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class RiskAssessment(Base):
+    __tablename__ = "risk_assessments"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    finding_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    evidence_id: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    finding_title: Mapped[str] = mapped_column(String(240), nullable=False)
+    finding_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    severity: Mapped[str] = mapped_column(String(32), nullable=False)
+    business_criticality: Mapped[str] = mapped_column(String(32), nullable=False)
+    severity_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    business_criticality_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    observed_exposure_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    threat_context_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    original_weights_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    effective_weights_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    composite_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    priority_band: Mapped[str] = mapped_column(String(32), nullable=False)
+    score_coverage_percent: Mapped[int] = mapped_column(Integer, nullable=False)
+    insufficient_evidence: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    policy_version: Mapped[str] = mapped_column(String(64), nullable=False, default="rtr.risk.v2.0")
+    missing_factors_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    evidence_confidence: Mapped[str] = mapped_column(String(32), nullable=False)
+    observation_id: Mapped[str] = mapped_column(String(64), nullable=False, default="", index=True)
+    is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    explanation: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class HistoricalEvent(Base):
+    __tablename__ = "historical_events"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    observation_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    evidence_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    asset_hostname: Mapped[str] = mapped_column(String(120), nullable=False)
+    department: Mapped[str] = mapped_column(String(80), nullable=False)
+    snapshot_id: Mapped[str] = mapped_column(String(64), nullable=False, default="current")
+    change_category: Mapped[str] = mapped_column(String(32), nullable=False)
+    change_state: Mapped[str] = mapped_column(String(32), nullable=False)
+    attribute: Mapped[str] = mapped_column(String(120), nullable=False)
+    before_value: Mapped[str | None] = mapped_column(String(240), nullable=True)
+    after_value: Mapped[str | None] = mapped_column(String(240), nullable=True)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    note: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class ReportRecord(Base):
+    __tablename__ = "reports"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    report_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    snapshot_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    generated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    generated_by: Mapped[str] = mapped_column(String(120), nullable=False)
+    includes_synthetic_disclaimer: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    data_revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    filter_params_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    structured_report_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    ai_narrative_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    summary_metrics_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+
+
+class CorrelatedFinding(Base):
+    __tablename__ = "correlated_findings"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    observation_id: Mapped[str] = mapped_column(String(64), nullable=False, default="", index=True)
+    is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    correlation_rule_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    title: Mapped[str] = mapped_column(String(240), nullable=False)
+    related_finding_ids_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    evidence_references_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    explanation: Mapped[str] = mapped_column(Text, nullable=False)
+    investigation_priority: Mapped[str] = mapped_column(String(32), nullable=False)
+    evidence_coverage: Mapped[int] = mapped_column(Integer, nullable=False, default=100)
+    limitations: Mapped[str] = mapped_column(Text, nullable=False)
+    analysis_policy_version: Mapped[str] = mapped_column(
+        String(64), nullable=False, default="rtr.intelligence.v2.0"
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    __table_args__ = (
+        UniqueConstraint(
+            "asset_id", "observation_id", "correlation_rule_id", name="uq_corr_asset_obs_rule"
+        ),
+    )
+
+
+class FindingLifecycle(Base):
+    __tablename__ = "finding_lifecycles"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    stable_key: Mapped[str] = mapped_column(String(200), unique=True, nullable=False, index=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    finding_category: Mapped[str] = mapped_column(String(32), nullable=False)
+    reference_or_rule_id: Mapped[str] = mapped_column(String(120), nullable=False)
+    current_finding_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    auto_status: Mapped[str] = mapped_column(String(48), nullable=False, default="Open")
+    analyst_status: Mapped[str] = mapped_column(String(48), nullable=False, default="Open")
+    analyst_locked: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    analyst_notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    resolution_evidence: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    first_observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    current_observation_id: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    historical_observations_json: Mapped[list[dict]] = mapped_column(
+        JSON, nullable=False, default=list
+    )
+    status_history_json: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    updated_by: Mapped[str] = mapped_column(String(120), nullable=False, default="Recon Engine")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class AssetCoverageRecord(Base):
+    __tablename__ = "asset_coverage_records"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    observation_id: Mapped[str] = mapped_column(String(64), nullable=False, default="", index=True)
+    is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    collection_coverage_pct: Mapped[int] = mapped_column(Integer, nullable=False)
+    config_coverage_pct: Mapped[int] = mapped_column(Integer, nullable=False)
+    vulnerability_coverage_pct: Mapped[int] = mapped_column(Integer, nullable=False)
+    catalog_coverage_pct: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    risk_factor_coverage_pct: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    details_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    evaluated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class AuditEventRecord(Base):
+    __tablename__ = "audit_events"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    event_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    actor: Mapped[str] = mapped_column(String(120), nullable=False)
+    assessment_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    result: Mapped[str] = mapped_column(String(32), nullable=False)
+    details: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+Index("ix_assets_assessment_priority", Asset.assessment_id, Asset.investigation_priority)

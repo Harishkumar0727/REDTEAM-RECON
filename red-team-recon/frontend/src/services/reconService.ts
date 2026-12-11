@@ -1,0 +1,367 @@
+import { ENV_CONFIG } from '@/config/constants';
+import { apiClient } from '@/services/api/client';
+import type {
+  AiProviderStatus,
+  AiStructuredResponse,
+  ApiResponse,
+  Assessment,
+  AssessmentCoverageSummary,
+  Asset,
+  AssetCoverageMetrics,
+  AttackSurfaceExposure,
+  AuditEvent,
+  ConfigurationFinding,
+  CorrelatedFinding,
+  EvidenceRecord,
+  FindingLifecycle,
+  HealthStatus,
+  HistoricalChange,
+  IngestionStatusData,
+  IngestionSubmission,
+  NetworkRelationship,
+  NetworkSegment,
+  Organization,
+  OverviewSummaryData,
+  RemediationActionGroup,
+  Report,
+  RiskAssessment,
+  SimulatedAgent,
+  SimulatorConfig,
+  SnapshotSummary,
+  VulnerabilityFinding,
+} from '@/types/domain';
+
+export const reconService = {
+  getHealth: (signal?: AbortSignal): Promise<ApiResponse<HealthStatus>> =>
+    apiClient.request('/health', { signal }),
+
+  getOrganization: (signal?: AbortSignal): Promise<ApiResponse<Organization>> =>
+    apiClient.request('/organization', { signal }),
+
+  getSegments: (signal?: AbortSignal): Promise<ApiResponse<NetworkSegment[]>> =>
+    apiClient.request('/segments', { signal }),
+
+  getAssessments: (signal?: AbortSignal): Promise<ApiResponse<Assessment[]>> =>
+    apiClient.request('/assessments', { signal }),
+
+  createAssessment: (
+    input: Omit<Assessment, 'id' | 'organizationId' | 'snapshotIds' | 'isSynthetic'>,
+  ): Promise<ApiResponse<Assessment>> =>
+    apiClient.request('/assessments', { method: 'POST', body: input }),
+
+  updateAssessment: (
+    id: string,
+    patch: Partial<Omit<Assessment, 'id' | 'organizationId' | 'isSynthetic'>>,
+  ): Promise<ApiResponse<Assessment>> =>
+    apiClient.request(`/assessments/${id}`, { method: 'PATCH', body: patch }),
+
+  archiveAssessment: (id: string): Promise<ApiResponse<Assessment>> =>
+    apiClient.request(`/assessments/${id}/archive`, { method: 'POST' }),
+
+  getSnapshots: (
+    assessmentId?: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<SnapshotSummary[]>> =>
+    apiClient.request('/snapshots', { params: { assessmentId }, signal }),
+
+  createSnapshot: (input: {
+    assessmentId: string;
+    label?: string;
+  }): Promise<ApiResponse<SnapshotSummary>> =>
+    apiClient.request('/snapshots', { method: 'POST', body: input }),
+
+  getSimulatorConfig: (signal?: AbortSignal): Promise<ApiResponse<SimulatorConfig>> =>
+    apiClient.request('/simulator/config', { signal }),
+
+  updateSimulatorConfig: (input: {
+    targetAssessmentId: string;
+    updatedBy?: string;
+  }): Promise<ApiResponse<SimulatorConfig>> =>
+    apiClient.request('/simulator/config', { method: 'PUT', body: input }),
+
+  getOverview: (
+    assessmentId: string,
+    snapshotId = 'current',
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<OverviewSummaryData>> =>
+    apiClient.request('/overview', { params: { assessmentId, snapshotId }, signal }),
+
+  getAssets: (
+    assessmentId: string,
+    snapshotId = 'current',
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<Asset[]>> =>
+    apiClient.request('/assets', { params: { assessmentId, snapshotId }, signal }),
+
+  getAssetById: (
+    assessmentId: string,
+    snapshotId: string,
+    assetId: string,
+    signal?: AbortSignal,
+  ): Promise<
+    ApiResponse<{
+      asset: Asset;
+      vulnerabilities: VulnerabilityFinding[];
+      configurations: ConfigurationFinding[];
+      risks: RiskAssessment[];
+      relationships: NetworkRelationship[];
+      exposures?: AttackSurfaceExposure[];
+      evidence?: EvidenceRecord[];
+      correlations?: CorrelatedFinding[];
+      lifecycles?: FindingLifecycle[];
+      remediation?: { groupedActions: RemediationActionGroup[] };
+      history: HistoricalChange[];
+    }>
+  > =>
+    apiClient.request(`/assets/${assetId}`, {
+      params: { assessmentId, snapshotId },
+      signal,
+    }),
+
+  getAttackSurfaceGraph: (
+    assessmentId: string,
+    snapshotId = 'current',
+    signal?: AbortSignal,
+  ): Promise<
+    ApiResponse<{
+      segments: NetworkSegment[];
+      assets: Asset[];
+      relationships: NetworkRelationship[];
+      exposures?: AttackSurfaceExposure[];
+      vulnerabilities: VulnerabilityFinding[];
+      configurations: ConfigurationFinding[];
+    }>
+  > =>
+    apiClient.request('/attack-surface', { params: { assessmentId, snapshotId }, signal }),
+
+  getExposures: (
+    assessmentId: string,
+    snapshotId = 'current',
+    assetId?: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<AttackSurfaceExposure[]>> =>
+    apiClient.request('/exposures', { params: { assessmentId, snapshotId, assetId }, signal }),
+
+  getEvidence: (
+    assessmentId: string,
+    snapshotId = 'current',
+    assetId?: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<EvidenceRecord[]>> =>
+    apiClient.request('/evidence', { params: { assessmentId, snapshotId, assetId }, signal }),
+
+  reprocessSubmission: (submissionId: string): Promise<ApiResponse<Record<string, unknown>>> =>
+    apiClient.request(`/ingestion/submissions/${submissionId}/reprocess`, { method: 'POST' }),
+
+  getVulnerabilities: (
+    assessmentId: string,
+    snapshotId = 'current',
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<VulnerabilityFinding[]>> =>
+    apiClient.request('/vulnerabilities', { params: { assessmentId, snapshotId }, signal }),
+
+  getConfigurations: (
+    assessmentId: string,
+    snapshotId = 'current',
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<ConfigurationFinding[]>> =>
+    apiClient.request('/configurations', { params: { assessmentId, snapshotId }, signal }),
+
+  getRiskAssessments: (
+    assessmentId: string,
+    snapshotId = 'current',
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<RiskAssessment[]>> =>
+    apiClient.request('/risks', { params: { assessmentId, snapshotId }, signal }),
+
+  getSnapshotComparison: (
+    assessmentId: string,
+    fromSnapshotId: string,
+    toSnapshotId: string,
+    signal?: AbortSignal,
+  ): Promise<
+    ApiResponse<{
+      fromSnapshot: SnapshotSummary;
+      toSnapshot: SnapshotSummary;
+      changes: HistoricalChange[];
+    }>
+  > =>
+    apiClient.request('/history/compare', {
+      params: { assessmentId, fromSnapshotId, toSnapshotId },
+      signal,
+    }),
+
+  getIngestionSubmissions: (
+    assessmentId?: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<IngestionSubmission[]>> =>
+    apiClient.request('/ingestion/submissions', { params: { assessmentId }, signal }),
+
+  getIngestionStatus: (
+    assessmentId?: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<IngestionStatusData>> =>
+    apiClient.request('/ingestion/status', { params: { assessmentId }, signal }),
+
+  getSimulatedAgents: (
+    assessmentId?: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<SimulatedAgent[]>> =>
+    apiClient.request('/agents', { params: { assessmentId }, signal }),
+
+  getReports: (
+    assessmentId?: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<Report[]>> =>
+    apiClient.request('/reports', { params: { assessmentId }, signal }),
+
+  getReportById: (
+    reportId: string,
+    assessmentId?: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<Report>> =>
+    apiClient.request(`/reports/${reportId}`, { params: { assessmentId }, signal }),
+
+  getReportDownloadUrl: (reportId: string, format: 'pdf' | 'json' = 'pdf', assessmentId?: string): string => {
+    const q = new URLSearchParams({ format });
+    if (assessmentId) q.set('assessmentId', assessmentId);
+    return `${ENV_CONFIG.apiBaseUrl}/reports/${encodeURIComponent(reportId)}/download?${q.toString()}`;
+  },
+
+  getReportExportUrl: (
+    reportId: string,
+    dataset: 'assets' | 'software' | 'vulnerabilities' | 'configurations' | 'risks' | 'history' | 'correlations',
+    format: 'csv' | 'json' = 'csv',
+    assessmentId?: string,
+  ): string => {
+    const q = new URLSearchParams({ dataset, format });
+    if (assessmentId) q.set('assessmentId', assessmentId);
+    return `${ENV_CONFIG.apiBaseUrl}/reports/${encodeURIComponent(reportId)}/export?${q.toString()}`;
+  },
+
+  generateReport: (input: {
+    title: string;
+    reportType: Report['reportType'];
+    assessmentId: string;
+    snapshotId: string;
+    assetIds?: string[];
+    findingCategories?: string[];
+    priorityLevels?: string[];
+    sections?: string[];
+    includeAiNarrative?: boolean;
+  }): Promise<ApiResponse<Report>> =>
+    apiClient.request('/reports', { method: 'POST', body: input }),
+
+  getCorrelations: (
+    assessmentId: string,
+    snapshotId = 'current',
+    assetId?: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<CorrelatedFinding[]>> =>
+    apiClient.request('/correlations', { params: { assessmentId, snapshotId, assetId }, signal }),
+
+  getCoverage: (
+    assessmentId: string,
+    snapshotId = 'current',
+    assetId?: string,
+    signal?: AbortSignal,
+  ): Promise<
+    ApiResponse<{
+      assessment: AssessmentCoverageSummary;
+      assets?: AssetCoverageMetrics[];
+      asset?: AssetCoverageMetrics | null;
+    }>
+  > => apiClient.request('/coverage', { params: { assessmentId, snapshotId, assetId }, signal }),
+
+  getFindingLifecycles: (
+    assessmentId: string,
+    assetId?: string,
+    status?: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<FindingLifecycle[]>> =>
+    apiClient.request('/finding-lifecycles', { params: { assessmentId, assetId, status }, signal }),
+
+  updateFindingLifecycle: (
+    lifecycleId: string,
+    input: { analystStatus: string; analystNotes?: string },
+  ): Promise<ApiResponse<FindingLifecycle>> =>
+    apiClient.request(`/finding-lifecycles/${lifecycleId}`, { method: 'PATCH', body: input }),
+
+  getRemediation: (
+    assessmentId: string,
+    assetId?: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<{ groupedActions: RemediationActionGroup[] }>> =>
+    apiClient.request('/remediation', { params: { assessmentId, assetId }, signal }),
+
+  getSummary: (
+    assessmentId: string,
+    snapshotId = 'current',
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<Record<string, unknown>>> =>
+    apiClient.request('/summary', { params: { assessmentId, snapshotId }, signal }),
+
+  getAiStatus: (signal?: AbortSignal): Promise<ApiResponse<AiProviderStatus>> =>
+    apiClient.request('/ai/status', { signal }),
+
+  askAi: (
+    input: {
+      assessmentId: string;
+      snapshotId?: string;
+      assetId?: string;
+      question: string;
+    },
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<AiStructuredResponse>> =>
+    apiClient.request('/ai/ask', { method: 'POST', body: input, signal }),
+
+  summarizeAssessmentAi: (
+    input: {
+      assessmentId: string;
+      snapshotId?: string;
+    },
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<AiStructuredResponse>> =>
+    apiClient.request('/ai/summarize-assessment', { method: 'POST', body: input, signal }),
+
+  explainFindingAi: (
+    input: {
+      assessmentId: string;
+      findingId: string;
+      snapshotId?: string;
+    },
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<AiStructuredResponse>> =>
+    apiClient.request('/ai/explain-finding', { method: 'POST', body: input, signal }),
+
+  explainRiskAi: (
+    input: {
+      assessmentId: string;
+      riskId: string;
+      snapshotId?: string;
+    },
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<AiStructuredResponse>> =>
+    apiClient.request('/ai/explain-risk', { method: 'POST', body: input, signal }),
+
+  compareSnapshotsAi: (
+    input: {
+      assessmentId: string;
+      fromSnapshotId: string;
+      toSnapshotId: string;
+    },
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<AiStructuredResponse>> =>
+    apiClient.request('/ai/compare-snapshots', { method: 'POST', body: input, signal }),
+
+  getAuditEvents: (
+    assessmentId?: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<AuditEvent[]>> =>
+    apiClient.request('/audit-logs', { params: { assessmentId }, signal }),
+
+  recordAuditEvent: (...args: [string, string, string]): Promise<void> => {
+    void args;
+    return Promise.resolve();
+  },
+};

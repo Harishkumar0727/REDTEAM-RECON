@@ -1,0 +1,43 @@
+# RED TEAM RECON — API Contract (`/api/v1`)
+
+All JSON endpoints live under `/api/v1` (`backend/app/api/routes.py`) and return `{ "data": ..., "meta": { "mode": "api", "isSynthetic": true, ... } }`.
+
+## 1. Health, Workspace & Simulator
+- `GET /api/v1/health` — Backend health, DB status, active `assetCount`, `submissionCount`.
+- `GET /api/v1/organization` — Workspace organization metadata.
+- `GET /api/v1/segments` — Network segment definitions.
+- `GET /api/v1/assessments`, `POST /api/v1/assessments`, `PATCH /api/v1/assessments/{id}`, `POST /api/v1/assessments/{id}/archive`
+- `GET /api/v1/simulator/config`, `PUT /api/v1/simulator/config` — Persistent target `assessmentId`.
+- `POST /api/v1/simulator/allocate` *(requires `X-Ingestion-Token`)* — Allocates monotonic hostname & transactional RFC 5737 `IpReservation`.
+
+## 2. Ingestion & Snapshots
+- `POST /api/v1/ingest` *(requires `X-Ingestion-Token`)* — Validates schema (`rtr.observation.v2`, optional per-category `category_statuses`), RFC 5737 scope boundary, chronological bounds, stores immutable observation bundle, and executes deterministic Recon Intelligence Pipeline (`Phase A + Phase B`).
+- `POST /api/v1/ingestion/submissions/{submission_id}/reprocess` — Deterministically re-evaluates persisted observation (`HISTORICAL_OUT_OF_ORDER` protected).
+- `GET /api/v1/ingestion/status`, `GET /api/v1/ingestion/submissions`, `GET /api/v1/agents`
+- `GET /api/v1/snapshots`, `POST /api/v1/snapshots` — Lists and freezes immutable `AssetSnapshot` checkpoints.
+
+## 3. Core & Phase B Intelligence Queries
+- `GET /api/v1/overview?assessmentId=...&snapshotId=current`
+- `GET /api/v1/assets`, `GET /api/v1/assets/{asset_id}?assessmentId=...&snapshotId=current`
+- `GET /api/v1/attack-surface`, `GET /api/v1/exposures`
+- `GET /api/v1/evidence?assessmentId=...&snapshotId=...&assetId=...&includeHistorical=false`
+- `GET /api/v1/vulnerabilities`, `GET /api/v1/configurations`, `GET /api/v1/risks`
+- `GET /api/v1/correlations`, `GET /api/v1/remediation`, `GET /api/v1/summary`, `GET /api/v1/investigate/search`
+- `GET /api/v1/coverage?assessmentId=...&snapshotId=...&assetId=...` — Exposes `collectionCoveragePercent`, `configurationCoveragePercent`, `vulnerabilityCoveragePercent` (`versionParseabilityPercent`), `catalogProductCoveragePercent`, `advisoryEvaluationCoveragePercent`, `patchContextAvailabilityPercent`, and nullable `riskFactorCoveragePercent`.
+- `GET /api/v1/finding-lifecycles`, `PATCH /api/v1/finding-lifecycles/{lifecycle_id}`
+- `GET /api/v1/history/compare?assessmentId=...&fromSnapshotId=...&toSnapshotId=...`
+- `GET /api/v1/audit-logs`
+
+## 4. Phase C Grounded AI Endpoints *(Snapshot-Validated; `404` on Unknown `snapshotId`)*
+- `GET /api/v1/ai/status` — Reports `aiEnabled`, `providerConfigured`, `connectionVerified`, `fallbackActive`, `aiState` (`AI_DISABLED` | `PROVIDER_NOT_CONFIGURED` | `PROVIDER_CONFIGURED`), `provider`, `model`, `modeLabel`, `externalTransmission`.
+- `POST /api/v1/ai/ask` — Granular intent routing (`firewall_enabled`, `disabled_firewalls`, `firewall_unknown`, `firewall_coverage`, `firewall_changes`, `software_cve_query`, `unsupported_question`, `out_of_scope_safety`, etc.) + snapshot-isolated retrieval + request-scoped grounding validation.
+- `POST /api/v1/ai/summarize-assessment`
+- `POST /api/v1/ai/explain-finding`
+- `POST /api/v1/ai/explain-risk`
+- `POST /api/v1/ai/compare-snapshots`
+
+## 5. Phase D Reporting & Export Endpoints
+- `GET /api/v1/reports`, `POST /api/v1/reports` — Validates `findingCategories` & `priorityLevels` (`422` invalid), computes snapshot- and filter-scoped metrics/remediation/AI summary, freezes `structured_report_json`.
+- `GET /api/v1/reports/{report_id}` — Immutable full frozen report object.
+- `GET /api/v1/reports/{report_id}/download?format=pdf|json` — Streams binary A4 ReportLab PDF (`application/pdf`) or raw JSON.
+- `GET /api/v1/reports/{report_id}/export?dataset=<assets|software|vulnerabilities|configurations|risks|history|correlations>&format=csv|json` — Streams formula-neutralized CSV/JSON datasets.
