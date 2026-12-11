@@ -206,6 +206,8 @@ export interface Asset {
   aggregationRationale?: string;
   coverage?: AssetCoverageMetrics | null;
   dataSource: string;
+  isSynthetic?: boolean;
+  collectorMode?: 'SYNTHETIC_SIMULATOR' | 'ENDPOINT_AGENT';
   firstSeenAt?: string;
   lastObservedAt: string;
   syntheticProfileProvenance?: {
@@ -412,6 +414,7 @@ export interface IngestionSubmission {
   rejectedObservations: number;
   validationErrors: string[];
   errorMessage: string | null;
+  isSynthetic?: boolean;
 }
 
 export interface IngestionStatusData {
@@ -433,6 +436,8 @@ export interface SimulatedAgent {
   hostname: string;
   osName: string;
   dataSource: string;
+  isSynthetic?: boolean;
+  collectorMode?: 'SYNTHETIC_SIMULATOR' | 'ENDPOINT_AGENT';
   firstReceivedAt: string;
   lastReceivedAt: string;
   submissionCount: number;
@@ -642,6 +647,8 @@ export interface HealthStatus {
   status: string;
   database: string;
   assetCount: number;
+  syntheticAssetCount?: number;
+  realAssetCount?: number;
   submissionCount: number;
 }
 

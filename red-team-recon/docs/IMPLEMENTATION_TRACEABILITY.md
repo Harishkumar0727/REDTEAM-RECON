@@ -5,7 +5,7 @@ Maintained across all blueprint phases (Section 12).
 | Requirement | Expected Code Area | Status | Verification Artifact |
 | :--- | :--- | :--- | :--- |
 | Baseline freeze & audit | `docs/baseline/`, git tag `baseline-before-real-agents` | **DONE (Phase 0)** | `docs/baseline/BASELINE_REPORT.md`, `BASELINE_TEST_OUTPUTS.txt` |
-| Real endpoint collection | `agents/rtr-agent/` collectors & packaging | **PENDING (Phase 1)** | Agent unit fixtures + Windows/Linux integration results |
+| Real endpoint collection | `agents/rtr-agent/` collectors & packaging | **DONE (Phase 1)** | `agents/rtr-agent/tests/` (7/7), `backend/tests/test_phase_1_real_agent.py`, live `WindowsCollector` `diagnose` |
 | Device identity | Backend models/services/security; agent key store | **PENDING (Phase 2)** | Enrollment, signature, rotation & revocation tests |
 | Versioned observation | `schemas/ingestion.py` + API contract | **PARTIAL (`v2` done, `v3` Phase 2)** | `docs/baseline/SCHEMA_RTR_OBSERVATION_V2.md`; contract fixtures for v2 & v3 |
 | Threat feed sync | `backend/app/threat_intel/` or `services/feeds/` | **PENDING (Phase 3)** | Pinned fixture sync tests + feed health report |

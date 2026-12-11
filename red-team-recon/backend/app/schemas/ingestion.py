@@ -136,7 +136,16 @@ class CollectionMetadataPayload(BaseModel):
     notes: str = Field(default="", max_length=500)
     category_statuses: dict[
         str,
-        Literal["Collected", "Empty", "NotCollected", "Failed", "Unsupported", "NotApplicable"],
+        Literal[
+            "Collected",
+            "Complete",
+            "Partial",
+            "Empty",
+            "NotCollected",
+            "Failed",
+            "Unsupported",
+            "NotApplicable",
+        ],
     ] = Field(default_factory=dict)
     requested_profile: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"] | None = None
     profile_template_id: str | None = Field(default=None, max_length=64)

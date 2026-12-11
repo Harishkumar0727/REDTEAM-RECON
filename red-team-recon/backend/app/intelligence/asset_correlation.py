@@ -120,9 +120,10 @@ def correlate_asset_and_agent(
 
     if existing_agent is None:
         agent_seq = next_sequence(db, "agent_seq")
+        prefix = "SIM-AGENT" if norm.is_synthetic else "AGT"
         agent = SimulatedAgent(
             id=norm.agent_uid,
-            display_id=f"SIM-AGENT-{agent_seq:03d}",
+            display_id=f"{prefix}-{agent_seq:03d}",
             assessment_id=assessment.id,
             asset_id=asset.id,
             hostname=asset.hostname,

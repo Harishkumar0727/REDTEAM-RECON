@@ -3,7 +3,7 @@
 All JSON endpoints live under `/api/v1` (`backend/app/api/routes.py`) and return `{ "data": ..., "meta": { "mode": "api", "isSynthetic": true, ... } }`.
 
 ## 1. Health, Workspace & Simulator
-- `GET /api/v1/health` — Backend health, DB status, active `assetCount`, `submissionCount`.
+- `GET /api/v1/health` — Backend health, DB status, active `assetCount`, `syntheticAssetCount`, `realAssetCount`, `submissionCount`.
 - `GET /api/v1/organization` — Workspace organization metadata.
 - `GET /api/v1/segments` — Network segment definitions.
 - `GET /api/v1/assessments`, `POST /api/v1/assessments`, `PATCH /api/v1/assessments/{id}`, `POST /api/v1/assessments/{id}/archive`
@@ -11,9 +11,9 @@ All JSON endpoints live under `/api/v1` (`backend/app/api/routes.py`) and return
 - `POST /api/v1/simulator/allocate` *(requires `X-Ingestion-Token`)* — Allocates monotonic hostname & transactional RFC 5737 `IpReservation`.
 
 ## 2. Ingestion & Snapshots
-- `POST /api/v1/ingest` *(requires `X-Ingestion-Token`)* — Validates schema (`rtr.observation.v2`, optional per-category `category_statuses`), RFC 5737 scope boundary, chronological bounds, stores immutable observation bundle, and executes deterministic Recon Intelligence Pipeline (`Phase A + Phase B`).
+- `POST /api/v1/ingest` *(requires `X-Ingestion-Token`)* — Validates schema (`rtr.observation.v2`, optional per-category `category_statuses` including `Complete`/`Partial`/`Collected`/`Empty`/`NotCollected`/`Failed`/`Unsupported`/`NotApplicable`), scope boundary, chronological bounds, stores immutable observation bundle, and executes deterministic Recon Intelligence Pipeline (`Phase A + Phase B`).
 - `POST /api/v1/ingestion/submissions/{submission_id}/reprocess` — Deterministically re-evaluates persisted observation (`HISTORICAL_OUT_OF_ORDER` protected).
-- `GET /api/v1/ingestion/status`, `GET /api/v1/ingestion/submissions`, `GET /api/v1/agents`
+- `GET /api/v1/ingestion/status`, `GET /api/v1/ingestion/submissions`, `GET /api/v1/agents` *(returns `isSynthetic` and `collectorMode` per asset/agent)*
 - `GET /api/v1/snapshots`, `POST /api/v1/snapshots` — Lists and freezes immutable `AssetSnapshot` checkpoints.
 
 ## 3. Core & Phase B Intelligence Queries

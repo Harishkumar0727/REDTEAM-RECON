@@ -62,12 +62,22 @@ export function AgentManagementPage() {
   const columns: Array<ColumnDef<SimulatedAgent, unknown>> = [
     {
       accessorKey: 'displayId',
-      header: 'Simulator Identity',
-      cell: ({ row }) => (
-        <span className="font-mono-tech text-[13px] font-medium text-[#D4D4D4]">
-          {row.original.displayId}
-        </span>
-      ),
+      header: 'Agent Identity',
+      cell: ({ row }) => {
+        const isSynth = row.original.isSynthetic !== false;
+        return (
+          <div className="flex items-center gap-2">
+            <span className="font-mono-tech text-[13px] font-medium text-[#D4D4D4]">
+              {row.original.displayId}
+            </span>
+            <DataSourceIndicator
+              compact
+              label={isSynth ? 'Synthetic' : 'Real Agent'}
+              variant={isSynth ? 'info' : 'success'}
+            />
+          </div>
+        );
+      },
     },
     {
       accessorKey: 'hostname',
@@ -87,7 +97,7 @@ export function AgentManagementPage() {
     },
     {
       accessorKey: 'osName',
-      header: 'Simulated OS',
+      header: 'Operating System',
       cell: ({ row }) => (
         <span className="text-[14px] text-[#A3A3A3]">{row.original.osName}</span>
       ),
@@ -170,12 +180,26 @@ export function AgentManagementPage() {
   }
 
   const totalSubmissions = agents.reduce((acc, a) => acc + a.submissionCount, 0);
+  const realAgentsCount = agents.filter((a) => a.isSynthetic === false).length;
+  const synthAgentsCount = agents.length - realAgentsCount;
+  const headerBadge =
+    realAgentsCount > 0 && synthAgentsCount > 0
+      ? `${realAgentsCount} Real · ${synthAgentsCount} Synthetic`
+      : realAgentsCount > 0
+        ? 'Real Endpoint Agents'
+        : 'Synthetic Agents';
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Agent Management"
-        meta={<DataSourceIndicator compact label="Synthetic Agents" variant="info" />}
+        meta={
+          <DataSourceIndicator
+            compact
+            label={headerBadge}
+            variant={realAgentsCount > 0 ? 'success' : 'info'}
+          />
+        }
         actions={
           <Button
             variant="secondary"

@@ -19,6 +19,9 @@ export function TopNavigation({ onOpenMobileMenu }: { onOpenMobileMenu: () => vo
   const backendUnavailable = healthQuery.isError || ingestionQuery.isError;
   const assetCount = ingestionQuery.data?.data?.assetCount ?? healthQuery.data?.data?.assetCount ?? 0;
 
+  const realCount = healthQuery.data?.data?.realAssetCount ?? 0;
+  const synthCount = healthQuery.data?.data?.syntheticAssetCount ?? assetCount;
+
   const statusPill = healthQuery.isLoading && !healthQuery.data
     ? { label: 'Connecting...', variant: 'info' as const, title: 'Checking local backend API' }
     : backendUnavailable
@@ -31,12 +34,12 @@ export function TopNavigation({ onOpenMobileMenu }: { onOpenMobileMenu: () => vo
         ? {
             label: 'Awaiting Ingestion',
             variant: 'warning' as const,
-            title: 'Backend connected (0 assets). Open Data Sources to ingest observations.',
+            title: 'Backend connected (0 assets). Enroll an endpoint agent or run the simulator.',
           }
         : {
             label: `Live · ${assetCount} Asset${assetCount === 1 ? '' : 's'}`,
             variant: 'success' as const,
-            title: `Backend connected — ${assetCount} persisted synthetic endpoint(s)`,
+            title: `Backend connected — ${realCount} real endpoint(s), ${synthCount} synthetic endpoint(s)`,
           };
 
   const handleGlobalSearchSubmit = (e: React.FormEvent) => {

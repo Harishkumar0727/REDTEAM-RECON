@@ -267,9 +267,19 @@ export function AssetInventoryPage() {
     {
       accessorKey: 'dataSource',
       header: 'Data Source',
-      cell: ({ row }) => (
-        <span className="text-[13px] text-[#858585]">{row.original.dataSource}</span>
-      ),
+      cell: ({ row }) => {
+        const isSynth = row.original.isSynthetic !== false;
+        return (
+          <div className="flex flex-col gap-1">
+            <DataSourceIndicator
+              compact
+              label={isSynth ? 'Synthetic' : 'Real Agent'}
+              variant={isSynth ? 'info' : 'success'}
+            />
+            <span className="text-[12px] text-[#858585]">{row.original.dataSource}</span>
+          </div>
+        );
+      },
     },
   ];
 

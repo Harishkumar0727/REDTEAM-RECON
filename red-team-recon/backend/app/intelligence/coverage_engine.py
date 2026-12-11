@@ -71,8 +71,9 @@ def evaluate_asset_coverage(
     ]
     collected_cats = [
         k for k in applicable_cats
-        if cat_statuses.get(k) in ("Collected", "Empty")
+        if cat_statuses.get(k) in ("Collected", "Complete", "Partial", "Empty")
     ]
+    partial_cats = [k for k in applicable_cats if cat_statuses.get(k) == "Partial"]
     empty_collected_cats = [k for k in applicable_cats if cat_statuses.get(k) == "Empty"]
     missing_or_failed_cats = [
         k for k in applicable_cats if cat_statuses.get(k) in ("NotCollected", "Failed")
@@ -139,6 +140,7 @@ def evaluate_asset_coverage(
             "received": len(collected_cats),
             "expected": len(applicable_cats),
             "presentCategories": collected_cats,
+            "partialCategories": partial_cats,
             "emptyCollectedCategories": empty_collected_cats,
             "missingOrFailedCategories": missing_or_failed_cats,
             "categoryStatuses": cat_statuses,

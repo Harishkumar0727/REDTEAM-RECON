@@ -165,6 +165,16 @@ def initialize_database(db: Session, target_engine=None) -> None:
                 description="Single-command CLI simulator submitting versioned synthetic endpoint JSON observations via POST /api/v1/ingest.",
             )
         )
+    if db.get(DataSource, "DS-RTR-AGENT") is None:
+        db.add(
+            DataSource(
+                id="DS-RTR-AGENT",
+                name="RED TEAM RECON Endpoint Agent",
+                source_type="ENDPOINT_AGENT",
+                schema_version="rtr.observation.v2",
+                description="Read-only Windows and Linux endpoint inventory collector submitting outbound telemetry via POST /api/v1/ingest.",
+            )
+        )
 
     # Configuration rules catalog
     rules_path = settings.reference_dir / "configuration_rules.json"

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rtr-agent"
+version = "0.1.0"
+description = "RED TEAM RECON read-only endpoint inventory & security posture collector (Windows & Linux)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "cryptography>=42.0.0",
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.0"]
+
+[project.scripts]
+rtr-agent = "rtr_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["rtr_agent*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"

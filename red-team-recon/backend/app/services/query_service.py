@@ -99,7 +99,14 @@ def serialize_assessment(db: Session, a: Assessment) -> dict:
             "excludedNotes": scope.excluded_notes if scope else "",
             "authorizedBoundary": scope.authorized_boundary if scope else "",
         },
-        "isSynthetic": True,
+        "isSynthetic": (
+            all(
+                row[0]
+                for row in db.query(Asset.is_synthetic).filter(Asset.assessment_id == a.id).all()
+            )
+            if asset_ids
+            else a.is_synthetic
+        ),
     }
 
 
@@ -162,7 +169,7 @@ def get_snapshots_for_assessment(db: Session, assessment_id: str | None) -> list
         "importBatchId": "CURRENT-ACCUMULATED",
         "sourceLabel": "Backend Persistent Inventory" if assets else "Awaiting Endpoint Ingestion",
         "isImmutable": False,
-        "isSynthetic": True,
+        "isSynthetic": all(a.is_synthetic for a in assets) if assets else assessment.is_synthetic,
     }
 
     stored = (
@@ -282,6 +289,8 @@ def serialize_asset(db: Session, asset: Asset) -> dict:
             .first()
         ),
         "dataSource": asset.data_source,
+        "isSynthetic": asset.is_synthetic,
+        "collectorMode": "SYNTHETIC_SIMULATOR" if asset.is_synthetic else "ENDPOINT_AGENT",
         "firstSeenAt": _iso(asset.first_seen_at),
         "lastObservedAt": _iso(asset.last_observed_at),
         "operatingSystem": {
@@ -674,7 +683,7 @@ def create_immutable_snapshot(
         label=label or f"Checkpoint #{seq} ({len(assets)} assets)",
         captured_at=now,
         is_immutable=True,
-        is_synthetic=True,
+        is_synthetic=all(a.is_synthetic for a in assets) if assets else True,
         asset_count=len(assets),
         workstation_count=sum(1 for a in assets if a.device_type == "Workstation"),
         server_count=sum(1 for a in assets if a.device_type == "Server"),

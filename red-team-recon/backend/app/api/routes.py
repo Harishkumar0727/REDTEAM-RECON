@@ -153,6 +153,8 @@ def _resolve_assessment_id(db: Session, assessment_id: str | None) -> str:
 @router.get("/health")
 def health_check(db: Session = Depends(get_db)):
     asset_count = db.query(Asset).count()
+    synthetic_count = db.query(Asset).filter(Asset.is_synthetic.is_(True)).count()
+    real_count = asset_count - synthetic_count
     sub_count = db.query(IngestionSubmission).count()
     target = get_simulator_target_assessment(db)
     return envelope(
@@ -160,6 +162,8 @@ def health_check(db: Session = Depends(get_db)):
             "status": "ok",
             "database": "connected",
             "assetCount": asset_count,
+            "syntheticAssetCount": synthetic_count,
+            "realAssetCount": real_count,
             "submissionCount": sub_count,
             "simulatorTargetAssessmentId": target.id,
         }
@@ -530,6 +534,7 @@ def get_ingestion_submissions(
                 "rejectedObservations": s.rejected_observations,
                 "validationErrors": s.validation_errors_json,
                 "errorMessage": s.error_message,
+                "isSynthetic": s.is_synthetic,
             }
             for s in subs
         ],
@@ -638,6 +643,10 @@ def get_simulated_agents(
         .order_by(SimulatedAgent.first_received_at.asc())
         .all()
     )
+    asset_synth_map = {
+        row[0]: row[1]
+        for row in db.query(Asset.id, Asset.is_synthetic).filter(Asset.assessment_id == aid).all()
+    }
     return envelope(
         [
             {
@@ -648,6 +657,10 @@ def get_simulated_agents(
                 "hostname": ag.hostname,
                 "osName": ag.os_name,
                 "dataSource": ag.data_source,
+                "isSynthetic": asset_synth_map.get(ag.asset_id, True),
+                "collectorMode": (
+                    "SYNTHETIC_SIMULATOR" if asset_synth_map.get(ag.asset_id, True) else "ENDPOINT_AGENT"
+                ),
                 "firstReceivedAt": _iso(ag.first_received_at),
                 "lastReceivedAt": _iso(ag.last_received_at),
                 "submissionCount": ag.submission_count,

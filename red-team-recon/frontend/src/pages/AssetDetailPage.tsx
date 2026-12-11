@@ -161,7 +161,11 @@ export function AssetDetailPage() {
               </span>
             )}
             <CollectionStatusIndicator status={asset.collectionStatus} />
-            <DataSourceIndicator compact label="Synthetic Data" />
+            <DataSourceIndicator
+              compact
+              label={asset.isSynthetic === false ? 'Real Endpoint Agent' : 'Synthetic Data'}
+              variant={asset.isSynthetic === false ? 'success' : 'info'}
+            />
           </div>
         }
         actions={

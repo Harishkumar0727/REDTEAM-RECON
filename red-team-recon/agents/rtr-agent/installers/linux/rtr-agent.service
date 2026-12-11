@@ -1,0 +1,21 @@
+[Unit]
+Description=RED TEAM RECON Read-Only Endpoint Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rtr-agent
+Group=rtr-agent
+ExecStart=/opt/rtr-agent/venv/bin/rtr-agent --state-dir /var/lib/rtr-agent daemon
+Restart=on-failure
+RestartSec=30
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/rtr-agent
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

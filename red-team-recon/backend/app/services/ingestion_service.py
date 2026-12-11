@@ -465,7 +465,11 @@ def _process_ingestion_locked(db: Session, payload: EndpointObservationIngestion
         id=f"SUB-{uuid.uuid4().hex[:12].upper()}",
         submission_id=payload.submission_id,
         assessment_id=assessment.id,
-        data_source_id="DS-SIM-AGENT",
+        data_source_id=(
+            "DS-RTR-AGENT"
+            if payload.collection_metadata.collector_mode == "ENDPOINT_AGENT"
+            else "DS-SIM-AGENT"
+        ),
         agent_id=agent.id,
         asset_id=asset.id,
         hostname=asset.hostname,

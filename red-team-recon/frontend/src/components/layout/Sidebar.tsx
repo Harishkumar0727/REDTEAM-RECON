@@ -217,7 +217,7 @@ export function Sidebar({
         {/* Bottom Environment Indicator */}
         {!collapsed && (
           <div className="shrink-0 border-t border-[#303030] px-4 py-2 text-[12px] text-[#858585]">
-            <span className="font-semibold text-[#A3A3A3]">Live Backend</span> · Synthetic Telemetry
+            <span className="font-semibold text-[#A3A3A3]">Live Backend</span> · Endpoint Telemetry
           </div>
         )}
       </aside>
