@@ -9,6 +9,9 @@ class AiStructuredResponse(BaseModel):
     evidence_items: list[dict] = Field(default_factory=list)
     recommendations: list[str] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
+    caveats: list[str] = Field(default_factory=list)
+    confidence: str = "Moderate"  # High | Moderate | Limited
+    mode: str = "deterministic_fallback"  # deterministic_fallback | external_llm_grounded | external_rejected_fallback
     context_metadata: dict = Field(default_factory=dict)
     response_source: str
     assessment_id: str

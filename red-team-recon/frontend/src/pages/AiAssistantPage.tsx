@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,12 +13,29 @@ import {
 } from '@/components/security/SharedPrimitives';
 import { useWorkspace } from '@/app/useWorkspace';
 import { useAiStatusQuery, useOverviewQuery } from '@/hooks/useReconQueries';
+import { apiClient } from '@/services/api/client';
+import type { ApiResponse } from '@/types/domain';
 
 export function AiAssistantPage() {
   const navigate = useNavigate();
   const { assessmentId, snapshotId, currentAssessment, currentSnapshot } = useWorkspace();
   const overviewQuery = useOverviewQuery(assessmentId, snapshotId);
   const aiStatusQuery = useAiStatusQuery();
+  const [evalMetrics, setEvalMetrics] = useState<Record<string, unknown> | null>(null);
+  const [evalRunning, setEvalRunning] = useState(false);
+
+  const handleRunEval = async () => {
+    setEvalRunning(true);
+    try {
+      const res = await apiClient.request<ApiResponse<{ metrics: Record<string, unknown> }>>(
+        '/ai/eval',
+        { params: { assessmentId } },
+      );
+      setEvalMetrics(res.data.metrics);
+    } finally {
+      setEvalRunning(false);
+    }
+  };
 
   if (overviewQuery.isLoading) return <LoadingSkeleton rows={6} />;
   if (overviewQuery.isError || !overviewQuery.data) {
@@ -55,12 +73,50 @@ export function AiAssistantPage() {
           </div>
         }
         actions={
-          <Button variant="secondary" size="sm" onClick={() => navigate('/settings')}>
-            <SlidersHorizontal className="h-4 w-4" />
-            AI Settings
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => void handleRunEval()}
+              disabled={evalRunning}
+            >
+              {evalRunning ? 'Evaluating...' : 'Run Grounding Eval'}
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => navigate('/settings')}>
+              <SlidersHorizontal className="h-4 w-4" />
+              AI Settings
+            </Button>
+          </div>
         }
       />
+      {evalMetrics && (
+        <div className="grid grid-cols-2 gap-3 rounded-[10px] border border-[#303030] bg-[#151515] p-4 text-[13px] sm:grid-cols-4">
+          <div>
+            <span className="text-[#858585]">Grounded Answer Rate</span>
+            <div className="font-mono-tech text-[#22C55E]">
+              {String(Number(evalMetrics.groundedAnswerRate ?? 0) * 100)}%
+            </div>
+          </div>
+          <div>
+            <span className="text-[#858585]">Citation Precision</span>
+            <div className="font-mono-tech text-[#F5F5F5]">
+              {String(Number(evalMetrics.citationPrecision ?? 0) * 100)}%
+            </div>
+          </div>
+          <div>
+            <span className="text-[#858585]">Unsupported Claims</span>
+            <div className="font-mono-tech text-[#22C55E]">
+              {String(Number(evalMetrics.unsupportedClaimRate ?? 0) * 100)}%
+            </div>
+          </div>
+          <div>
+            <span className="text-[#858585]">Injection Blocked</span>
+            <div className="font-mono-tech text-[#22C55E]">
+              {String(Number(evalMetrics.injectionBlockedRate ?? 0) * 100)}%
+            </div>
+          </div>
+        </div>
+      )}
 
       {data.metrics.totalAssets === 0 ? (
         <AwaitingIngestionPanel

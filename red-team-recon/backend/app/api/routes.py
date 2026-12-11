@@ -935,6 +935,69 @@ def ai_provider_status():
     return envelope(get_ai_status())
 
 
+@router.get("/ai/policy")
+def get_ai_policy(db: Session = Depends(get_db)):
+    from app.models.db_models import AiRuntimePolicy
+    pol = db.get(AiRuntimePolicy, "default")
+    return envelope(
+        {
+            "externalTransmissionAllowed": pol.external_transmission_allowed if pol else True,
+            "requireStrictCitations": pol.require_strict_citations if pol else True,
+            "updatedBy": pol.updated_by if pol else "System Default",
+        }
+    )
+
+
+@router.put("/ai/policy")
+def update_ai_policy(payload: dict, db: Session = Depends(get_db)):
+    from datetime import datetime, timezone
+    from app.models.db_models import AiRuntimePolicy
+    allowed = bool(payload.get("externalTransmissionAllowed", False))
+    strict_cit = bool(payload.get("requireStrictCitations", True))
+    actor = str(payload.get("actor", "M. Vance (Platform Admin)"))
+    pol = db.get(AiRuntimePolicy, "default")
+    if pol is None:
+        pol = AiRuntimePolicy(
+            id="default",
+            external_transmission_allowed=allowed,
+            require_strict_citations=strict_cit,
+            updated_by=actor,
+            updated_at=datetime.now(timezone.utc),
+        )
+        db.add(pol)
+    else:
+        pol.external_transmission_allowed = allowed
+        pol.require_strict_citations = strict_cit
+        pol.updated_by = actor
+        pol.updated_at = datetime.now(timezone.utc)
+    record_audit(
+        db,
+        "AI_POLICY_UPDATED",
+        actor,
+        "SYSTEM",
+        "Success",
+        f"AI externalTransmissionAllowed={allowed}, requireStrictCitations={strict_cit}",
+    )
+    db.commit()
+    return envelope(
+        {
+            "externalTransmissionAllowed": pol.external_transmission_allowed,
+            "requireStrictCitations": pol.require_strict_citations,
+            "updatedBy": pol.updated_by,
+        }
+    )
+
+
+@router.get("/ai/eval")
+def run_ai_evaluation(
+    assessmentId: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    from app.ai.eval_harness import run_ai_evaluation_corpus
+    aid = _resolve_assessment_id(db, assessmentId)
+    return envelope(run_ai_evaluation_corpus(db, assessment_id=aid), assessment_id=aid)
+
+
 @router.post("/ai/ask")
 def ai_ask(payload: AiAskInput, db: Session = Depends(get_db)):
     aid = _resolve_assessment_id(db, payload.assessmentId)

@@ -112,7 +112,11 @@ def _execute_with_provider_or_fallback(
         )
 
     configured = ConfiguredOpenAiCompatibleProvider()
-    if configured.is_configured():
+    from app.models.db_models import AiRuntimePolicy
+    runtime_pol = db.get(AiRuntimePolicy, "default")
+    transmission_allowed = runtime_pol.external_transmission_allowed if runtime_pol is not None else True
+
+    if configured.is_configured() and transmission_allowed:
         try:
             ai_res = configured.generate(
                 intent=intent,

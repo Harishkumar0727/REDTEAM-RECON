@@ -80,7 +80,7 @@ def validate_and_ground_response(
 
     if violations and from_external_provider and fallback_fn is not None:
         fb = fallback_fn()
-        fb.limitations = list(
+        fb_limits = list(
             dict.fromkeys(
                 [
                     *fb.limitations,
@@ -88,6 +88,10 @@ def validate_and_ground_response(
                 ]
             )
         )
+        fb.limitations = fb_limits
+        fb.caveats = fb_limits
+        fb.mode = "external_rejected_fallback"
+        fb.confidence = "Moderate" if fb.evidence_references else "Limited"
         fb.context_metadata = ctx_meta
         fb.evidence_items = enrich_evidence_items(
             db, assessment_id, snapshot_id, fb.evidence_references
@@ -107,6 +111,9 @@ def validate_and_ground_response(
         limitations.append(str(ctx_meta.get("coverageLimitation", "Context was budgeted before evaluation.")))
 
     dedup_ev = list(dict.fromkeys(verified_evidence))
+    dedup_lim = list(dict.fromkeys(limitations))
+    inferred_conf = "High" if (dedup_ev and not violations and not ctx_meta.get("contextTruncated")) else ("Moderate" if dedup_ev else "Limited")
+    mode_val = "external_llm_grounded" if from_external_provider else "deterministic_fallback"
     return AiStructuredResponse(
         answer=response.answer.strip() or "No evidence-backed summary available.",
         key_findings=list(dict.fromkeys(response.key_findings))[:12],
@@ -114,7 +121,10 @@ def validate_and_ground_response(
         evidence_references=dedup_ev,
         evidence_items=enrich_evidence_items(db, assessment_id, snapshot_id, dedup_ev),
         recommendations=list(dict.fromkeys(response.recommendations))[:8],
-        limitations=list(dict.fromkeys(limitations)),
+        limitations=dedup_lim,
+        caveats=dedup_lim,
+        confidence=inferred_conf,
+        mode=mode_val,
         context_metadata=ctx_meta,
         response_source=response.response_source,
         assessment_id=assessment_id,

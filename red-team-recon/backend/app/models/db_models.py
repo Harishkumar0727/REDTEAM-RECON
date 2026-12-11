@@ -1259,4 +1259,14 @@ class RetentionPolicy(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class AiRuntimePolicy(Base):
+    __tablename__ = "ai_runtime_policies"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default="default")
+    external_transmission_allowed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    require_strict_citations: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    updated_by: Mapped[str] = mapped_column(String(120), nullable=False, default="System Default")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 Index("ix_assets_assessment_priority", Asset.assessment_id, Asset.investigation_priority)

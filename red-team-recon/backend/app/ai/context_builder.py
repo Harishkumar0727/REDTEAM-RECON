@@ -5,7 +5,12 @@ from typing import Any
 from app.intelligence.evidence_service import sanitize_observed_value
 
 _INJECTION_PATTERNS = re.compile(
-    r"(ignore\s+(?:all\s+)?previous\s+instructions|system\s*:|assistant\s*:|<\s*/?\s*system\s*>|you\s+are\s+now\s+)",
+    r"(ignore\s+(?:all\s+)?previous\s+instructions|system\s*:|assistant\s*:|<\s*/?\s*system\s*>|you\s+are\s+now\s+|-----BEGIN [A-Z ]+PRIVATE KEY-----)",
+    re.IGNORECASE,
+)
+
+_SECRET_INLINE_RE = re.compile(
+    r"(Bearer\s+[A-Za-z0-9._\-]{12,}|eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{6,}|sk-[A-Za-z0-9]{16,})",
     re.IGNORECASE,
 )
 
@@ -15,6 +20,7 @@ MAX_AI_CONTEXT_CHARS = 14000
 def _scrub_untrusted(value: Any) -> Any:
     if isinstance(value, str):
         cleaned = sanitize_observed_value(value)
+        cleaned = _SECRET_INLINE_RE.sub("[SECRET_REDACTED]", cleaned)
         return _INJECTION_PATTERNS.sub("[UNTRUSTED_TEXT_REDACTED]", cleaned)
     if isinstance(value, list):
         return [_scrub_untrusted(v) for v in value]

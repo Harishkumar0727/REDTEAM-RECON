@@ -84,3 +84,7 @@ All JSON endpoints live under `/api/v1` (`backend/app/api/routes.py`) and return
 - `POST /api/v1/integrity/checkpoints`, `GET /api/v1/integrity/keys`, `POST /api/v1/integrity/keys/rotate` — Signs audit checkpoints and rotates Ed25519 keys while retaining retired public verification keys.
 - `GET /api/v1/reports/{report_id}/manifest` — Emits Ed25519-signed export manifest verifiable offline via `backend/verify_export.py`.
 - `GET /api/v1/retention-policies`, `PUT /api/v1/retention-policies/{assessment_id}` — Manages assessment retention days and legal hold protections.
+
+## 14. Phase 10 Grounded AI v2 & Evaluation Harness
+- `GET /api/v1/ai/policy`, `PUT /api/v1/ai/policy` — Enforces admin opt-in external transmission gate and strict citation requirements.
+- `GET /api/v1/ai/eval` — Executes grounding, citation precision, unsupported-claim (`0%`), prompt-injection stripping, and latency corpus evaluation.
