@@ -9,6 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.intelligence.asset_correlation import correlate_asset_and_agent
 from app.intelligence.change_engine import detect_observation_changes
+from app.intelligence.drift_engine import evaluate_drift_and_timeseries
 from app.intelligence.engine import run_recon_intelligence_for_asset
 from app.intelligence.evidence_service import record_evidence
 from app.intelligence.normalizer import normalize_observation
@@ -642,7 +643,7 @@ def _process_ingestion_locked(db: Session, payload: EndpointObservationIngestion
             )
             .all()
         )
-        detect_observation_changes(
+        chg_events = detect_observation_changes(
             db,
             asset=asset,
             is_new_asset=is_new_asset,
@@ -653,6 +654,15 @@ def _process_ingestion_locked(db: Session, payload: EndpointObservationIngestion
             new_vulns=new_vulns,
             new_configs=new_configs,
             observation_id=obs_record.id,
+        )
+        evaluate_drift_and_timeseries(
+            db,
+            asset=asset,
+            observation_id=obs_record.id,
+            observed_at=payload.collected_at,
+            change_events=chg_events,
+            new_vulns=new_vulns,
+            new_configs_fail_count=sum(1 for c in new_configs if c.result == "FAIL"),
         )
         sub_record.analysis_status = engine_summary.get("lifecycleStatus", "COMPLETED")
         sub_record.analyzed_at = datetime.now(timezone.utc)

@@ -28,6 +28,9 @@ import {
 } from '@/config/chartTheme';
 import {
   useCreateSnapshotMutation,
+  useDriftAlertsQuery,
+  useDriftFeedbackMutation,
+  useDriftPredictionsQuery,
   useOverviewQuery,
   useSnapshotComparisonQuery,
 } from '@/hooks/useReconQueries';
@@ -42,6 +45,9 @@ export function ReconHistoryPage() {
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [stateFilter, setStateFilter] = useState<'ALL' | ChangeState>('ALL');
   const overviewQuery = useOverviewQuery(assessmentId, snapshotId);
+  const driftAlertsQuery = useDriftAlertsQuery(assessmentId);
+  const driftPredictionsQuery = useDriftPredictionsQuery(assessmentId);
+  const driftFeedbackMut = useDriftFeedbackMutation(assessmentId);
 
   const trend = useMemo(
     () => overviewQuery.data?.data?.historicalTrend ?? [],
@@ -362,6 +368,102 @@ export function ReconHistoryPage() {
             actionLabel="Compare Snapshots"
             deterministicSummary={`Comparing ${data.fromSnapshot.label} (${data.fromSnapshot.assetCount} assets) against ${data.toSnapshot.label} (${data.toSnapshot.assetCount} assets) surfaces ${data.changes.length} recorded changes: ${newlyObserved} newly observed assets, ${softwareChanges} package updates, and ${configChanges} configuration state transitions.`}
           />
+
+          {/* Drift Anomaly Alerts & Predictive Risk Forecasts (Phase 7) */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <section className="space-y-3 rounded-[10px] border border-[#303030] bg-[#151515] p-5">
+              <div>
+                <h3 className="text-[16px] font-semibold text-[#F5F5F5]">
+                  Drift & Anomaly Alerts ({driftAlertsQuery.data?.data?.length ?? 0})
+                </h3>
+                <p className="text-[12px] text-[#858585]">
+                  Deduplicated 60-minute window alerts with immutable underlying telemetry and analyst feedback.
+                </p>
+              </div>
+              {(driftAlertsQuery.data?.data ?? []).slice(0, 6).map((alert) => (
+                <div
+                  key={alert.id}
+                  className="space-y-2 rounded-[8px] border border-[#303030] bg-[#111111] p-3 text-[13px]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-[#F5F5F5]">{alert.title}</span>
+                    <span className="font-mono-tech text-[11px] text-[#F59E0B]">
+                      {alert.ruleCode} ×{alert.occurrenceCount}
+                    </span>
+                  </div>
+                  <p className="text-[12px] text-[#A3A3A3]">{alert.explanation}</p>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {alert.analystFeedback ? (
+                      <span className="rounded border border-[#22C55E]/40 bg-[#22C55E]/10 px-2 py-0.5 text-[11px] text-[#86EFAC]">
+                        Feedback: {alert.analystFeedback}
+                      </span>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            driftFeedbackMut.mutate({ alertId: alert.id, feedback: 'true_positive' })
+                          }
+                          className="rounded border border-[#444444] bg-[#222222] px-2 py-0.5 text-[11px] text-[#F5F5F5] hover:bg-[#303030]"
+                        >
+                          Confirm True Positive
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            driftFeedbackMut.mutate({ alertId: alert.id, feedback: 'false_positive' })
+                          }
+                          className="rounded border border-[#303030] bg-[#151515] px-2 py-0.5 text-[11px] text-[#A3A3A3] hover:bg-[#222222]"
+                        >
+                          Mark False Positive
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {(driftAlertsQuery.data?.data ?? []).length === 0 && (
+                <div className="text-[13px] text-[#858585]">
+                  No security control regressions or exposure spikes detected in current window.
+                </div>
+              )}
+            </section>
+
+            <section className="space-y-3 rounded-[10px] border border-[#303030] bg-[#151515] p-5">
+              <div>
+                <h3 className="text-[16px] font-semibold text-[#F5F5F5]">
+                  Predictive Risk Forecasts (Coverage & History Gated)
+                </h3>
+                <p className="text-[12px] text-[#858585]">
+                  Forecasts require &gt;=4 historical observations and &gt;=70% coverage and are strictly separated from observed facts.
+                </p>
+              </div>
+              {(driftPredictionsQuery.data?.data?.assetForecasts ?? []).slice(0, 6).map((fc) => (
+                <div
+                  key={fc.assetId}
+                  className="rounded-[8px] border border-[#303030] bg-[#111111] p-3 text-[13px]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-[#F5F5F5]">{fc.label}</span>
+                    {fc.forecastAvailable ? (
+                      <span className="rounded border border-[#3B82F6]/40 bg-[#3B82F6]/15 px-2 py-0.5 font-mono-tech text-[11px] text-[#93C5FD]">
+                        Predicted: {fc.predictedNextScore}/100 ({fc.trendDirection})
+                      </span>
+                    ) : (
+                      <span className="rounded border border-[#303030] bg-[#1C1C1C] px-2 py-0.5 text-[11px] text-[#A3A3A3]">
+                        Gated ({fc.observationCount}/{fc.requiredObservations} obs)
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1 text-[11px] text-[#858585]">
+                    {fc.forecastAvailable
+                      ? `${fc.estimateNotice} · Slope: ${fc.slopePerObservation}/obs`
+                      : fc.gateReason}
+                  </div>
+                </div>
+              ))}
+            </section>
+          </div>
         </>
       )}
 

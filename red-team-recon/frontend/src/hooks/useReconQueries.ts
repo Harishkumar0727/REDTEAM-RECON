@@ -41,6 +41,8 @@ export const reconKeys = {
   advisories: (q = '', kevOnly = false) => ['advisories', q, kevOnly] as const,
   attackPaths: (assessmentId: string, includeInferred = true) =>
     ['attack-paths', assessmentId, includeInferred] as const,
+  driftAlerts: (assessmentId: string) => ['drift-alerts', assessmentId] as const,
+  driftPredictions: (assessmentId: string) => ['drift-predictions', assessmentId] as const,
   policies: ['policies'] as const,
   ruleExceptions: (assessmentId?: string) => ['rule-exceptions', assessmentId ?? 'all'] as const,
   reports: (assessmentId?: string) => ['reports', assessmentId ?? 'all'] as const,
@@ -567,6 +569,41 @@ export function useToggleCrownJewelMutation() {
       void qc.invalidateQueries({ queryKey: ['assets'] });
       void qc.invalidateQueries({ queryKey: ['attack-surface'] });
       void qc.invalidateQueries({ queryKey: ['attack-paths'] });
+    },
+  });
+}
+
+export function useDriftAlertsQuery(assessmentId: string) {
+  return useQuery({
+    queryKey: reconKeys.driftAlerts(assessmentId),
+    queryFn: ({ signal }) => reconService.getDriftAlerts(assessmentId, signal),
+    enabled: Boolean(assessmentId),
+  });
+}
+
+export function useDriftPredictionsQuery(assessmentId: string) {
+  return useQuery({
+    queryKey: reconKeys.driftPredictions(assessmentId),
+    queryFn: ({ signal }) => reconService.getDriftPredictions(assessmentId, signal),
+    enabled: Boolean(assessmentId),
+  });
+}
+
+export function useDriftFeedbackMutation(assessmentId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      alertId,
+      feedback,
+      note,
+    }: {
+      alertId: string;
+      feedback: 'true_positive' | 'false_positive' | 'expected_change';
+      note?: string;
+    }) => reconService.submitDriftFeedback(alertId, feedback, note ?? ''),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: reconKeys.driftAlerts(assessmentId) });
+      void qc.invalidateQueries({ queryKey: ['audit-logs'] });
     },
   });
 }

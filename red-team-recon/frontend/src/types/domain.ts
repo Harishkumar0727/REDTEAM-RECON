@@ -912,6 +912,44 @@ export interface AttackPathsResponse {
   }>;
 }
 
+export interface DriftAlertItem {
+  id: string;
+  assessmentId: string;
+  assetId: string;
+  assetHostname: string;
+  dedupKey: string;
+  ruleCode: string;
+  severity: SeverityLevel;
+  title: string;
+  explanation: string;
+  occurrenceCount: number;
+  analystFeedback: string | null;
+  feedbackNote: string;
+  lastSeenAt: string | null;
+}
+
+export interface PredictiveRiskForecast {
+  assessmentId: string;
+  policy: { minHistoryPoints: number; minCoveragePct: number };
+  assetForecasts: Array<{
+    scopeType: string;
+    assetId: string;
+    label: string;
+    isPredicted: boolean;
+    estimateNotice?: string;
+    forecastAvailable: boolean;
+    observationCount: number;
+    requiredObservations: number;
+    averageCoveragePct: number;
+    gateReason: string | null;
+    latestObservedScore?: number;
+    slopePerObservation?: number;
+    predictedNextScore: number | null;
+    trendDirection: string | null;
+  }>;
+  departmentForecasts: Array<Record<string, unknown>>;
+}
+
 export interface HealthStatus {
   status: string;
   database: string;

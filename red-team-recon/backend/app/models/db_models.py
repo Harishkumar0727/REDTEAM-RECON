@@ -1114,4 +1114,48 @@ class GraphEdge(Base):
     is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
 
 
+class DriftAlert(Base):
+    __tablename__ = "drift_alerts"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    dedup_key: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
+    rule_code: Mapped[str] = mapped_column(String(64), nullable=False)  # SECURITY_CONTROL_DISABLED|NEW_EXPOSURE_LISTENER|RISK_SPIKE|CRITICAL_FINDING_REGRESSION
+    severity: Mapped[str] = mapped_column(String(32), nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    explanation: Mapped[str] = mapped_column(Text, nullable=False)
+    historical_event_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    occurrence_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    suppression_until: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    analyst_feedback: Mapped[str | None] = mapped_column(String(32), nullable=True)  # true_positive|false_positive|expected_change
+    feedback_note: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    feedback_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class RiskTimeSeriesPoint(Base):
+    __tablename__ = "risk_timeseries_points"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    department: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
+    observation_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    risk_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    vuln_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    config_fail_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    coverage_pct: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+
+
 Index("ix_assets_assessment_priority", Asset.assessment_id, Asset.investigation_priority)

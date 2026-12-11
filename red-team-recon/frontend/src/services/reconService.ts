@@ -14,6 +14,7 @@ import type {
   AuditEvent,
   ConfigurationFinding,
   CorrelatedFinding,
+  DriftAlertItem,
   EnrolledEndpointAgent,
   EnrollmentTokenSummary,
   EvidenceRecord,
@@ -27,6 +28,7 @@ import type {
   NetworkSegment,
   Organization,
   OverviewSummaryData,
+  PredictiveRiskForecast,
   RemediationActionGroup,
   Report,
   RiskAssessment,
@@ -482,4 +484,26 @@ export const reconService = {
       method: 'PUT',
       body: { isCrownJewel },
     }),
+
+  getDriftAlerts: (
+    assessmentId: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<DriftAlertItem[]>> =>
+    apiClient.request('/drift/alerts', { params: { assessmentId }, signal }),
+
+  submitDriftFeedback: (
+    alertId: string,
+    feedback: 'true_positive' | 'false_positive' | 'expected_change',
+    note = '',
+  ): Promise<ApiResponse<DriftAlertItem>> =>
+    apiClient.request(`/drift/alerts/${alertId}/feedback`, {
+      method: 'POST',
+      body: { feedback, note },
+    }),
+
+  getDriftPredictions: (
+    assessmentId: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<PredictiveRiskForecast>> =>
+    apiClient.request('/drift/predictions', { params: { assessmentId }, signal }),
 };

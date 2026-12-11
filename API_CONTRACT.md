@@ -67,3 +67,8 @@ All JSON endpoints live under `/api/v1` (`backend/app/api/routes.py`) and return
 - `GET /api/v1/attack-paths` — Computes bounded multi-hop exposure paths (`maxDepth`, `maxPaths`, `includeInferred`) to crown-jewel targets with provenance classification (`observed` vs `inferred`), explicit `unknown_control` upstream ACL/firewall caveats, and ranked remediation breakpoints.
 - `GET /api/v1/graph/elements` — Returns typed graph nodes (`asset`, `network_segment`, `service`, `package`, `finding`, `unknown_control`) and provenance-qualified edges.
 - `PUT /api/v1/assets/{asset_id}/crown-jewel` — Tags/untags an asset as a crown-jewel target with audit logging.
+
+## 11. Phase 7 Drift Anomaly Detection, Suppression & Gated Predictive Risk
+- `GET /api/v1/drift/alerts` — Lists deduplicated drift/anomaly alerts (`SECURITY_CONTROL_DISABLED`, `NEW_EXPOSURE_LISTENER`, `CRITICAL_FINDING_REGRESSION`, `RISK_SPIKE`) with suppression window counters.
+- `POST /api/v1/drift/alerts/{alert_id}/feedback` — Records analyst feedback (`true_positive | false_positive | expected_change`) without altering raw telemetry/history.
+- `GET /api/v1/drift/timeseries`, `GET /api/v1/drift/predictions` — Per-asset/department time series and strictly gated trend forecasts (`>=4` observations, `>=70%` coverage) labeled `Predicted Trend Estimate (Not Observed Fact)`.
