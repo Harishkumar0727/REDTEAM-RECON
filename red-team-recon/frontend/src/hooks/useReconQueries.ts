@@ -39,6 +39,8 @@ export const reconKeys = {
   enrollmentTokens: (assessmentId?: string) => ['enrollment-tokens', assessmentId ?? 'all'] as const,
   threatFeeds: ['threat-feeds'] as const,
   advisories: (q = '', kevOnly = false) => ['advisories', q, kevOnly] as const,
+  policies: ['policies'] as const,
+  ruleExceptions: (assessmentId?: string) => ['rule-exceptions', assessmentId ?? 'all'] as const,
   reports: (assessmentId?: string) => ['reports', assessmentId ?? 'all'] as const,
   reportDetail: (reportId?: string) => ['report-detail', reportId ?? 'none'] as const,
   correlations: (assessmentId: string, snapshotId: string, assetId?: string) =>
@@ -492,6 +494,39 @@ export function useAdvisoriesQuery(q = '', kevOnly = false) {
   return useQuery({
     queryKey: reconKeys.advisories(q, kevOnly),
     queryFn: ({ signal }) => reconService.getAdvisories(q, kevOnly, signal),
+  });
+}
+
+export function usePolicyPacksQuery() {
+  return useQuery({
+    queryKey: reconKeys.policies,
+    queryFn: ({ signal }) => reconService.getPolicyPacks(signal),
+  });
+}
+
+export function useRuleExceptionsQuery(assessmentId?: string) {
+  return useQuery({
+    queryKey: reconKeys.ruleExceptions(assessmentId),
+    queryFn: ({ signal }) => reconService.getRuleExceptions(assessmentId, signal),
+  });
+}
+
+export function useCreateRuleExceptionMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: {
+      assessmentId: string;
+      assetId?: string;
+      ruleId: string;
+      owner: string;
+      reason: string;
+      expiresDays?: number;
+    }) => reconService.createRuleException(input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['rule-exceptions'] });
+      void qc.invalidateQueries({ queryKey: ['configurations'] });
+      void qc.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
   });
 }
 

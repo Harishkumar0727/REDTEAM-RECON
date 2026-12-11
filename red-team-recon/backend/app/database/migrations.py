@@ -114,3 +114,26 @@ def ensure_schema_migrations(target_engine: Engine) -> None:
             ):
                 if col_name not in vf_cols:
                     conn.execute(text(ddl))
+
+        asm_cols = _column_info(conn, "assessments")
+        if asm_cols:
+            for col_name, ddl in (
+                ("policy_profile", "ALTER TABLE assessments ADD COLUMN policy_profile VARCHAR(32) NOT NULL DEFAULT 'baseline'"),
+                ("policy_version", "ALTER TABLE assessments ADD COLUMN policy_version VARCHAR(32) NOT NULL DEFAULT '2.1.0'"),
+            ):
+                if col_name not in asm_cols:
+                    conn.execute(text(ddl))
+
+        cfg_cols = _column_info(conn, "configuration_findings")
+        if cfg_cols:
+            for col_name, ddl in (
+                ("policy_pack_id", "ALTER TABLE configuration_findings ADD COLUMN policy_pack_id VARCHAR(64) NOT NULL DEFAULT 'baseline'"),
+                ("policy_version", "ALTER TABLE configuration_findings ADD COLUMN policy_version VARCHAR(32) NOT NULL DEFAULT '2.1.0'"),
+                ("rule_family", "ALTER TABLE configuration_findings ADD COLUMN rule_family VARCHAR(64) NOT NULL DEFAULT 'General'"),
+                ("unknown_reason", "ALTER TABLE configuration_findings ADD COLUMN unknown_reason VARCHAR(64)"),
+                ("exception_id", "ALTER TABLE configuration_findings ADD COLUMN exception_id VARCHAR(64)"),
+                ("exception_status", "ALTER TABLE configuration_findings ADD COLUMN exception_status VARCHAR(32)"),
+                ("benchmark_ref", "ALTER TABLE configuration_findings ADD COLUMN benchmark_ref VARCHAR(240)"),
+            ):
+                if col_name not in cfg_cols:
+                    conn.execute(text(ddl))

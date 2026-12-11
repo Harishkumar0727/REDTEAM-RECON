@@ -30,21 +30,41 @@ import {
   CHART_SPLIT_LINE,
   CHART_TOOLTIP_BASE,
 } from '@/config/chartTheme';
-import { useConfigurationsQuery } from '@/hooks/useReconQueries';
-import type { ConfigCheckResult, ConfigurationFinding, DepartmentName } from '@/types/domain';
+import {
+  useConfigurationsQuery,
+  useCreateRuleExceptionMutation,
+  usePolicyPacksQuery,
+  useRuleExceptionsQuery,
+} from '@/hooks/useReconQueries';
+import type {
+  ConfigCheckResult,
+  ConfigurationFinding,
+  DepartmentName,
+  SeverityLevel,
+} from '@/types/domain';
 
 export function ConfigurationsPage() {
   const navigate = useNavigate();
   const { assessmentId, snapshotId } = useWorkspace();
   const cfgQuery = useConfigurationsQuery(assessmentId, snapshotId);
+  const packsQuery = usePolicyPacksQuery();
+  const exceptionsQuery = useRuleExceptionsQuery(assessmentId);
+  const createExceptionMutation = useCreateRuleExceptionMutation();
 
   const [search, setSearch] = useState('');
   const [resultFilter, setResultFilter] = useState<'ALL' | ConfigCheckResult>('ALL');
+  const [severityFilter, setSeverityFilter] = useState<'ALL' | SeverityLevel>('ALL');
+  const [packFilter, setPackFilter] = useState('ALL');
+  const [familyFilter, setFamilyFilter] = useState('ALL');
+  const [exceptionFilter, setExceptionFilter] = useState<'ALL' | 'WITH_EXCEPTION' | 'NO_EXCEPTION'>('ALL');
   const [departmentFilter, setDepartmentFilter] = useState<'ALL' | DepartmentName>('ALL');
   const [ruleFilter, setRuleFilter] = useState('ALL');
   const [selectedRule, setSelectedRule] = useState<ConfigurationFinding | null>(null);
+  const [excReason, setExcReason] = useState('');
 
   const items = useMemo(() => cfgQuery.data?.data ?? [], [cfgQuery.data]);
+  const packs = useMemo(() => packsQuery.data?.data ?? [], [packsQuery.data]);
+  const exceptions = useMemo(() => exceptionsQuery.data?.data ?? [], [exceptionsQuery.data]);
 
   const counts = useMemo(
     () => ({
@@ -57,11 +77,27 @@ export function ConfigurationsPage() {
   );
 
   const ruleIds = useMemo(() => Array.from(new Set(items.map((i) => i.ruleId))).sort(), [items]);
+  const families = useMemo(
+    () => Array.from(new Set(items.map((i) => i.ruleFamily ?? i.category))).sort(),
+    [items],
+  );
+  const packIds = useMemo(
+    () =>
+      Array.from(
+        new Set([...packs.map((p) => p.id), ...items.map((i) => i.policyPackId ?? 'baseline')]),
+      ).sort(),
+    [packs, items],
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((c) => {
       if (resultFilter !== 'ALL' && c.result !== resultFilter) return false;
+      if (severityFilter !== 'ALL' && c.severity !== severityFilter) return false;
+      if (packFilter !== 'ALL' && (c.policyPackId ?? 'baseline') !== packFilter) return false;
+      if (familyFilter !== 'ALL' && (c.ruleFamily ?? c.category) !== familyFilter) return false;
+      if (exceptionFilter === 'WITH_EXCEPTION' && !c.exceptionStatus) return false;
+      if (exceptionFilter === 'NO_EXCEPTION' && Boolean(c.exceptionStatus)) return false;
       if (departmentFilter !== 'ALL' && c.department !== departmentFilter) return false;
       if (ruleFilter !== 'ALL' && c.ruleId !== ruleFilter) return false;
       if (!q) return true;
@@ -72,7 +108,17 @@ export function ConfigurationsPage() {
         (c.observedValue ?? '').toLowerCase().includes(q)
       );
     });
-  }, [items, search, resultFilter, departmentFilter, ruleFilter]);
+  }, [
+    items,
+    search,
+    resultFilter,
+    severityFilter,
+    packFilter,
+    familyFilter,
+    exceptionFilter,
+    departmentFilter,
+    ruleFilter,
+  ]);
 
   const deptOption = useMemo<EChartsOption>(() => {
     const depts: DepartmentName[] = [
@@ -174,7 +220,21 @@ export function ConfigurationsPage() {
     {
       accessorKey: 'result',
       header: 'Result',
-      cell: ({ row }) => <ConfigResultIndicator result={row.original.result} />,
+      cell: ({ row }) => (
+        <div className="flex flex-col gap-1">
+          <ConfigResultIndicator result={row.original.result} />
+          {row.original.unknownReason && (
+            <span className="font-mono-tech text-[11px] text-[#A3A3A3]">
+              {row.original.unknownReason}
+            </span>
+          )}
+          {row.original.exceptionStatus && (
+            <span className="inline-block w-fit rounded border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-1.5 py-0.5 text-[10px] font-medium text-[#F59E0B]">
+              Exc: {row.original.exceptionStatus}
+            </span>
+          )}
+        </div>
+      ),
     },
     {
       accessorKey: 'severity',
@@ -246,6 +306,52 @@ export function ConfigurationsPage() {
               className="w-72"
             />
             <NativeSelect
+              aria-label="Filter by policy pack"
+              value={packFilter}
+              onChange={(e) => setPackFilter(e.target.value)}
+            >
+              <option value="ALL">All Policy Packs</option>
+              {packIds.map((p) => (
+                <option key={p} value={p}>
+                  Pack: {p}
+                </option>
+              ))}
+            </NativeSelect>
+            <NativeSelect
+              aria-label="Filter by rule family"
+              value={familyFilter}
+              onChange={(e) => setFamilyFilter(e.target.value)}
+            >
+              <option value="ALL">All Families</option>
+              {families.map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </NativeSelect>
+            <NativeSelect
+              aria-label="Filter by severity"
+              value={severityFilter}
+              onChange={(e) => setSeverityFilter(e.target.value as 'ALL' | SeverityLevel)}
+            >
+              <option value="ALL">All Severities</option>
+              <option value="CRITICAL">Critical</option>
+              <option value="HIGH">High</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="LOW">Low</option>
+            </NativeSelect>
+            <NativeSelect
+              aria-label="Filter by exception state"
+              value={exceptionFilter}
+              onChange={(e) =>
+                setExceptionFilter(e.target.value as 'ALL' | 'WITH_EXCEPTION' | 'NO_EXCEPTION')
+              }
+            >
+              <option value="ALL">All Exceptions ({exceptions.length})</option>
+              <option value="WITH_EXCEPTION">Has Approved Exception</option>
+              <option value="NO_EXCEPTION">No Exception</option>
+            </NativeSelect>
+            <NativeSelect
               aria-label="Filter by result"
               value={resultFilter}
               onChange={(e) => setResultFilter(e.target.value as 'ALL' | ConfigCheckResult)}
@@ -312,11 +418,35 @@ export function ConfigurationsPage() {
             </div>
             <div className="space-y-2.5 rounded-[10px] border border-[#303030] bg-[#111111] p-4 text-[14px]">
               <div className="flex justify-between gap-4">
-                <span className="text-[#858585]">Rule Version & Reference</span>
+                <span className="text-[#858585]">Policy Pack & Family</span>
                 <span className="text-right font-mono-tech text-[13px] text-[#F5F5F5]">
-                  v{selectedRule.ruleVersion ?? '2.0'} · {selectedRule.referenceDoc ?? 'Project Baseline'}
+                  {selectedRule.policyPackId ?? 'baseline'} v{selectedRule.policyVersion ?? '2.1.0'} ·{' '}
+                  {selectedRule.ruleFamily ?? selectedRule.category}
                 </span>
               </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-[#858585]">Rule Version & Benchmark Ref</span>
+                <span className="text-right font-mono-tech text-[13px] text-[#F5F5F5]">
+                  v{selectedRule.ruleVersion ?? '2.1'} ·{' '}
+                  {selectedRule.benchmarkRef ?? selectedRule.referenceDoc ?? 'Project Baseline'}
+                </span>
+              </div>
+              {selectedRule.unknownReason && (
+                <div className="flex justify-between gap-4">
+                  <span className="text-[#858585]">Unknown Telemetry Reason</span>
+                  <span className="font-mono-tech text-[13px] text-[#F59E0B]">
+                    {selectedRule.unknownReason}
+                  </span>
+                </div>
+              )}
+              {selectedRule.exceptionId && (
+                <div className="flex justify-between gap-4">
+                  <span className="text-[#858585]">Active Rule Exception</span>
+                  <span className="font-mono-tech text-[13px] text-[#F59E0B]">
+                    {selectedRule.exceptionId} ({selectedRule.exceptionStatus})
+                  </span>
+                </div>
+              )}
               {selectedRule.evidenceId && (
                 <div className="flex justify-between gap-4">
                   <span className="text-[#858585]">Evidence Record ID</span>
@@ -360,9 +490,44 @@ export function ConfigurationsPage() {
               <h3 className="mb-1.5 text-[13px] font-semibold text-[#858585]">Recommendation</h3>
               <p className="text-[#F5F5F5]">{selectedRule.recommendation}</p>
               <p className="mt-2.5 text-[12px] text-[#858585]">
-                Passive baseline rule check only; not a formal regulatory compliance certification.
+                Advisory mapping only; passive baseline rule check does not represent formal CIS,
+                NIST, or ISO compliance certification.
               </p>
             </div>
+            {selectedRule.result === 'FAIL' && !selectedRule.exceptionId && snapshotId === 'current' && (
+              <div className="space-y-2 rounded-[10px] border border-[#303030] bg-[#111111] p-4">
+                <h3 className="text-[13px] font-semibold text-[#F5F5F5]">
+                  Request Time-Bounded Rule Exception
+                </h3>
+                <input
+                  type="text"
+                  value={excReason}
+                  onChange={(e) => setExcReason(e.target.value)}
+                  placeholder="Justification (compensating control & expiry rationale)..."
+                  className="w-full rounded border border-[#303030] bg-[#090909] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                />
+                <button
+                  type="button"
+                  disabled={excReason.trim().length < 5 || createExceptionMutation.isPending}
+                  onClick={() => {
+                    createExceptionMutation.mutate(
+                      {
+                        assessmentId,
+                        assetId: selectedRule.assetId,
+                        ruleId: selectedRule.ruleId,
+                        owner: 'Security Engineering',
+                        reason: excReason.trim(),
+                        expiresDays: 30,
+                      },
+                      { onSuccess: () => setExcReason('') },
+                    );
+                  }}
+                  className="rounded border border-[#444444] bg-[#222222] px-3 py-1.5 text-[12px] font-medium text-[#F5F5F5] hover:bg-[#303030] disabled:opacity-50"
+                >
+                  {createExceptionMutation.isPending ? 'Submitting...' : 'Submit 30-Day Exception Request'}
+                </button>
+              </div>
+            )}
           </div>
         )}
       </DetailDrawer>

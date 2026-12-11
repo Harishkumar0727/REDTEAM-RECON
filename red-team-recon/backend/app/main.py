@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.agent_routes import agent_router
+from app.api.policy_routes import policy_router
 from app.api.routes import router
 from app.api.threat_intel_routes import threat_intel_router
 from app.core.config import settings
@@ -36,4 +37,5 @@ app.add_middleware(
 
 app.include_router(agent_router)
 app.include_router(threat_intel_router)
+app.include_router(policy_router)
 app.include_router(router)

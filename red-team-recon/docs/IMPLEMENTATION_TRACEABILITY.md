@@ -10,7 +10,7 @@ Maintained across all blueprint phases (Section 12).
 | Versioned observation | `schemas/ingestion.py` + API contract | **DONE (Phase 2)** | `docs/baseline/SCHEMA_RTR_OBSERVATION_V2.md`; `rtr.observation.v3` contract & tests |
 | Threat feed sync | `backend/app/services/threat_intel_service.py` + `threat_intel_routes.py` | **DONE (Phase 3)** | `backend/tests/test_phase_3_threat_intel.py` (NVD/OSV/KEV/EPSS sync, quarantine, ETag, outage safety) |
 | Distro patch context | `vulnerability_engine.py` + `version_utils.py` + `VendorPatchStatus` | **DONE (Phase 3)** | Epochs/prereleases/distro suffixes & Ubuntu backport re-evaluation tests |
-| Policy packs | `configuration_engine.py` + `data/policies/` | **PARTIAL (Phase 4)** | Rule schema validation & policy regression report |
+| Policy packs | `configuration_engine.py` + `policy_schema.py` + `data/policies/` + `policy_routes.py` | **DONE (Phase 4)** | `backend/tests/test_phase_4_policies.py` (schema validation, OS/version applicability, unknown_reason preservation, snapshot policy immutability, rule exceptions) |
 | Risk v2 | `risk_engine.py` + risk policy data | **PARTIAL (Phase 5)** | Reproducibility & missing-data tests |
 | Attack paths | `relationship_engine.py` / `attack_surface.py` / graph service | **PARTIAL (Phase 6)** | Path provenance & bounded-computation tests |
 | Drift/anomaly | `change_engine.py` + history services | **PARTIAL (Phase 7)** | Time-series & insufficient-history tests |

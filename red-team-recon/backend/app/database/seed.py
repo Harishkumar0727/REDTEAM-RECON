@@ -237,6 +237,49 @@ def initialize_database(db: Session, target_engine=None) -> None:
                     )
                 )
 
+    # Declarative Policy Packs (Phase 4)
+    db.flush()
+    from app.intelligence.policy_schema import load_policy_packs_from_dir
+    from app.models.db_models import PolicyPack
+
+    for pack in load_policy_packs_from_dir(settings.policies_dir):
+        if db.get(PolicyPack, pack.pack_id) is None:
+            db.add(
+                PolicyPack(
+                    id=pack.pack_id,
+                    name=pack.name,
+                    profile=pack.profile,
+                    version=pack.version,
+                    description=pack.description,
+                    rules_json=[r.model_dump(mode="json") for r in pack.rules],
+                    is_active=True,
+                )
+            )
+        for rule in pack.rules:
+            if db.get(ConfigurationRule, rule.id) is None:
+                ref_str = (
+                    f"{rule.references[0].framework} {rule.references[0].control} (Advisory Only)"
+                    if rule.references
+                    else "Project Security Baseline"
+                )
+                db.add(
+                    ConfigurationRule(
+                        rule_id=rule.id,
+                        rule_title=rule.title,
+                        rule_description=rule.expected_evidence,
+                        category=rule.family,
+                        applicable_systems=", ".join(rule.applicability.os_families),
+                        setting_key=rule.check_logic.setting_key,
+                        expected_value=rule.check_logic.expected_value,
+                        severity=rule.severity,
+                        rationale=rule.rationale,
+                        recommendation=rule.remediation,
+                        reference_doc=ref_str,
+                        rule_version=rule.version,
+                    )
+                )
+                db.flush()
+
     # Default Advisory Sources (Phase 3)
     from app.models.db_models import AdvisorySource
 

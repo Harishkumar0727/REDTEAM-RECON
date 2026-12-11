@@ -25,7 +25,9 @@ def _classify_config_status(observed_value: str | None) -> tuple[str | None, Obs
         return None, "Not collected"
     if low in {"unknown", "uncollected", "pending"}:
         return None, "Unknown"
-    if low in {"n/a", "na", "not_applicable", "not applicable"}:
+    if low in {"parse_error", "parser_failure", "invalid"}:
+        return None, "Invalid observation"
+    if low in {"n/a", "na", "not_applicable", "not applicable", "unsupported"}:
         return "N/A", "Not applicable"
     return cleaned, "Observed"
 

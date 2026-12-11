@@ -33,6 +33,8 @@ import type {
   SimulatorConfig,
   SnapshotSummary,
   ThreatFeedHealthResponse,
+  PolicyPackSummary,
+  RuleExceptionSummary,
   VulnerabilityFinding,
 } from '@/types/domain';
 
@@ -425,4 +427,26 @@ export const reconService = {
     signal?: AbortSignal,
   ): Promise<ApiResponse<AdvisorySummary[]>> =>
     apiClient.request('/advisories', { params: { q, kevOnly }, signal }),
+
+  getPolicyPacks: (signal?: AbortSignal): Promise<ApiResponse<PolicyPackSummary[]>> =>
+    apiClient.request('/policies', { signal }),
+
+  getRuleExceptions: (
+    assessmentId?: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<RuleExceptionSummary[]>> =>
+    apiClient.request('/rule-exceptions', { params: { assessmentId }, signal }),
+
+  createRuleException: (input: {
+    assessmentId: string;
+    assetId?: string;
+    ruleId: string;
+    owner: string;
+    reason: string;
+    expiresDays?: number;
+  }): Promise<ApiResponse<RuleExceptionSummary>> =>
+    apiClient.request('/rule-exceptions', { method: 'POST', body: input }),
+
+  approveRuleException: (exceptionId: string): Promise<ApiResponse<RuleExceptionSummary>> =>
+    apiClient.request(`/rule-exceptions/${exceptionId}/approve`, { method: 'POST', body: {} }),
 };

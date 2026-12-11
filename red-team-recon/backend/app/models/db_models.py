@@ -62,6 +62,8 @@ class Assessment(Base):
     responsible_analyst: Mapped[str] = mapped_column(String(120), nullable=False)
     is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    policy_profile: Mapped[str] = mapped_column(String(32), nullable=False, default="baseline")
+    policy_version: Mapped[str] = mapped_column(String(32), nullable=False, default="2.1.0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     scope: Mapped["AssessmentScope"] = relationship(
@@ -561,6 +563,13 @@ class ConfigurationFinding(Base):
     observation_id: Mapped[str] = mapped_column(String(64), nullable=False, default="", index=True)
     is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
     evaluated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    policy_pack_id: Mapped[str] = mapped_column(String(64), nullable=False, default="baseline")
+    policy_version: Mapped[str] = mapped_column(String(32), nullable=False, default="2.1.0")
+    rule_family: Mapped[str] = mapped_column(String(64), nullable=False, default="General")
+    unknown_reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    exception_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    exception_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    benchmark_ref: Mapped[str | None] = mapped_column(String(240), nullable=True)
 
 
 class InfrastructureRelationship(Base):
@@ -1009,6 +1018,39 @@ class VendorPatchStatus(Base):
     advisory_ref: Mapped[str] = mapped_column(String(200), nullable=False, default="")
     notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class PolicyPack(Base):
+    __tablename__ = "policy_packs"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    profile: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    version: Mapped[str] = mapped_column(String(32), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    rules_json: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class RuleException(Base):
+    __tablename__ = "rule_exceptions"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    rule_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    owner: Mapped[str] = mapped_column(String(120), nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="Pending")  # Pending|Approved|Rejected|Expired|Revoked
+    approved_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 Index("ix_assets_assessment_priority", Asset.assessment_id, Asset.investigation_priority)

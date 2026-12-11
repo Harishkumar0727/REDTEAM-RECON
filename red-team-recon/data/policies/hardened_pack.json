@@ -1,0 +1,37 @@
+{
+  "pack_id": "hardened",
+  "name": "RED TEAM RECON Hardened Server & Workstation Pack",
+  "profile": "hardened",
+  "version": "1.0.0",
+  "description": "Strict OS- and version-aware hardening rules extending baseline controls (advisory mapping only; not formal CIS certification).",
+  "rules": [
+    {
+      "id": "RTR-CFG-101",
+      "version": "1.0",
+      "family": "EndpointHardening",
+      "title": "Windows Credential Guard / LSA Protection",
+      "rationale": "Protects LSASS secrets against credential extraction on Windows 10/11 and Server 2022+.",
+      "applicability": {"os_families": ["Windows"], "device_types": ["Workstation", "Server"], "min_os_version": "10.0"},
+      "severity": "HIGH",
+      "check_logic": {"setting_key": "lsa_protection", "operator": "equals", "expected_value": "enabled"},
+      "expected_evidence": "RunAsPPL / Credential Guard registry or DeviceGuard CIM status",
+      "remediation": "Enable LSA Protection (RunAsPPL) and Credential Guard via GPO/MDM.",
+      "references": [{"framework": "CIS Microsoft Windows 11 Benchmark", "control": "18.9.4", "note": "Advisory mapping only — not formal CIS certification"}],
+      "profiles": ["hardened", "server", "workstation"]
+    },
+    {
+      "id": "RTR-CFG-102",
+      "version": "1.0",
+      "family": "Authentication",
+      "title": "Linux SSH Root Login Disabled",
+      "rationale": "Disabling direct root SSH login enforces individual accountability via sudo audit trails.",
+      "applicability": {"os_families": ["Linux"], "device_types": ["Workstation", "Server"]},
+      "severity": "HIGH",
+      "check_logic": {"setting_key": "ssh_root_login", "operator": "equals", "expected_value": "disabled"},
+      "expected_evidence": "/etc/ssh/sshd_config PermitRootLogin no directive",
+      "remediation": "Set PermitRootLogin no in /etc/ssh/sshd_config and reload sshd.",
+      "references": [{"framework": "CIS Distribution Independent Linux", "control": "5.2.10", "note": "Advisory mapping only — not formal CIS certification"}],
+      "profiles": ["hardened", "server"]
+    }
+  ]
+}

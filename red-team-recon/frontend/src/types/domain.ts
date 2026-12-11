@@ -332,6 +332,9 @@ export interface ConfigurationFinding {
   snapshotId: string;
   ruleId: string;
   ruleVersion?: string;
+  ruleFamily?: string;
+  policyPackId?: string;
+  policyVersion?: string;
   ruleTitle: string;
   ruleDescription: string;
   category: SecurityConfiguration['category'];
@@ -342,9 +345,13 @@ export interface ConfigurationFinding {
   observedValue: string | null;
   expectedValue: string;
   result: ConfigCheckResult;
+  unknownReason?: string | null;
   severity: SeverityLevel;
   evidence: string;
   evidenceId?: string;
+  exceptionId?: string | null;
+  exceptionStatus?: string | null;
+  benchmarkRef?: string | null;
   rationale?: string;
   referenceDoc?: string;
   recommendation: string;
@@ -792,6 +799,33 @@ export interface AdvisorySummary {
   sourcePayloadHash: string;
   parserVersion: string;
   referenceUrl: string;
+}
+
+export interface PolicyPackSummary {
+  id: string;
+  name: string;
+  profile: string;
+  version: string;
+  description: string;
+  ruleCount: number;
+  isActive: boolean;
+  createdAt?: string | null;
+}
+
+export interface RuleExceptionSummary {
+  id: string;
+  assessmentId: string;
+  assetId: string | null;
+  ruleId: string;
+  owner: string;
+  reason: string;
+  status: string;
+  approvedBy: string | null;
+  approvedAt: string | null;
+  expiresAt: string;
+  expiringSoon: boolean;
+  daysRemaining: number;
+  createdAt: string | null;
 }
 
 export interface HealthStatus {

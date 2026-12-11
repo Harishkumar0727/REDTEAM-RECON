@@ -53,5 +53,9 @@ class Settings(BaseSettings):
     def reference_dir(self) -> Path:
         return PROJECT_ROOT / "data" / "reference"
 
+    @property
+    def policies_dir(self) -> Path:
+        return PROJECT_ROOT / "data" / "policies"
+
 
 settings = Settings()
