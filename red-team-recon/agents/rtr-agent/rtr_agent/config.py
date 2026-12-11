@@ -35,6 +35,11 @@ class AgentConfig:
     ingestion_token: str = ""
     asset_uid: str = ""
     agent_uid: str = ""
+    enrolled_agent_id: str = ""
+    active_key_id: str = ""
+    sequence_number: int = 0
+    policy_version: int = 1
+    category_allowlist: list[str] | None = None
     collection_interval_seconds: int = 300
     use_osquery: bool = False
     osquery_path: str = "osqueryi"
@@ -54,6 +59,10 @@ class AgentConfig:
         data = asdict(self)
         data["ingestion_token"] = "<redacted>" if self.ingestion_token else "<unset>"
         return data
+
+    def next_sequence_number(self) -> int:
+        self.sequence_number += 1
+        return self.sequence_number
 
 
 def load_or_init_config(config_path: Path | None = None, state_dir: Path | None = None) -> AgentConfig:
@@ -87,6 +96,11 @@ def load_or_init_config(config_path: Path | None = None, state_dir: Path | None 
         ingestion_token=str(env_overrides["ingestion_token"] or raw.get("ingestion_token") or ""),
         asset_uid=str(raw.get("asset_uid") or uuid.uuid4()),
         agent_uid=str(raw.get("agent_uid") or uuid.uuid4()),
+        enrolled_agent_id=str(raw.get("enrolled_agent_id") or ""),
+        active_key_id=str(raw.get("active_key_id") or ""),
+        sequence_number=int(raw.get("sequence_number", 0)),
+        policy_version=int(raw.get("policy_version", 1)),
+        category_allowlist=list(raw["category_allowlist"]) if isinstance(raw.get("category_allowlist"), list) else None,
         collection_interval_seconds=max(30, int(raw.get("collection_interval_seconds", 300))),
         use_osquery=(
             str(env_overrides["use_osquery"]).lower() in {"1", "true", "yes"}

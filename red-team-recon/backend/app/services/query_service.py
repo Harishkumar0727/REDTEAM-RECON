@@ -53,10 +53,11 @@ def envelope(
     snapshot_id: str | None = None,
     revision: int | None = None,
     pagination: dict | None = None,
+    is_synthetic: bool = True,
 ) -> dict:
     meta: dict = {
         "mode": "api",
-        "isSynthetic": True,
+        "isSynthetic": is_synthetic,
         "generatedAt": _iso(datetime.now(timezone.utc)),
     }
     if assessment_id is not None:

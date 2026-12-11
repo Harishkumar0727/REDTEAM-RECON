@@ -12,12 +12,15 @@ import type {
   AuditEvent,
   ConfigurationFinding,
   CorrelatedFinding,
+  EnrolledEndpointAgent,
+  EnrollmentTokenSummary,
   EvidenceRecord,
   FindingLifecycle,
   HealthStatus,
   HistoricalChange,
   IngestionStatusData,
   IngestionSubmission,
+  IssuedEnrollmentToken,
   NetworkRelationship,
   NetworkSegment,
   Organization,
@@ -208,6 +211,49 @@ export const reconService = {
     signal?: AbortSignal,
   ): Promise<ApiResponse<SimulatedAgent[]>> =>
     apiClient.request('/agents', { params: { assessmentId }, signal }),
+
+  getFleetAgents: (
+    assessmentId?: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<EnrolledEndpointAgent[]>> =>
+    apiClient.request('/fleet/agents', { params: { assessmentId }, signal }),
+
+  getEnrolledAgentDetail: (
+    agentId: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<EnrolledEndpointAgent>> =>
+    apiClient.request(`/agents/${agentId}`, { signal }),
+
+  getEnrollmentTokens: (
+    assessmentId?: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<EnrollmentTokenSummary[]>> =>
+    apiClient.request('/agents/enrollment-tokens', { params: { assessmentId }, signal }),
+
+  createEnrollmentToken: (input: {
+    assessmentId: string;
+    ttlMinutes?: number;
+    allowedSegmentId?: string;
+    allowedDepartment?: string;
+  }): Promise<ApiResponse<IssuedEnrollmentToken>> =>
+    apiClient.request('/agents/enrollment-tokens', { method: 'POST', body: input }),
+
+  updateAgentPolicy: (
+    agentId: string,
+    input: {
+      collectionIntervalSeconds: number;
+      heartbeatOnlineSeconds?: number;
+      heartbeatStaleSeconds?: number;
+      heartbeatOfflineSeconds?: number;
+    },
+  ): Promise<ApiResponse<Record<string, unknown>>> =>
+    apiClient.request(`/agents/${agentId}/policy`, { method: 'PUT', body: input }),
+
+  revokeAgent: (
+    agentId: string,
+    reason: string,
+  ): Promise<ApiResponse<Record<string, unknown>>> =>
+    apiClient.request(`/agents/${agentId}/revoke`, { method: 'POST', body: { reason } }),
 
   getReports: (
     assessmentId?: string,

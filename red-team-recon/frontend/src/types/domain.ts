@@ -444,6 +444,96 @@ export interface SimulatedAgent {
   lastIngestionStatus: string;
 }
 
+export interface AgentPolicyConfig {
+  id: string;
+  assessmentId: string;
+  name: string;
+  version: number;
+  collectionIntervalSeconds: number;
+  categoryAllowlist: string[];
+  heartbeatOnlineSeconds: number;
+  heartbeatStaleSeconds: number;
+  heartbeatOfflineSeconds: number;
+  updatedBy: string;
+  updatedAt: string;
+}
+
+export interface EnrolledEndpointAgent {
+  id: string;
+  displayId: string;
+  assessmentId: string;
+  assetId: string | null;
+  assetUid: string;
+  hostname: string;
+  osFamily: string;
+  osName: string;
+  agentVersion: string;
+  status: 'Pending' | 'Enrolled' | 'Active' | 'Suspended' | 'Revoked';
+  livenessStatus: 'online' | 'stale' | 'offline' | 'revoked' | 'suspended' | 'unhealthy' | 'enrolled';
+  policyVersion: number;
+  pendingUpdateVersion?: string | null;
+  lastSequenceNumber: number;
+  lastHeartbeatAt: string | null;
+  lastTelemetryAt: string | null;
+  enrolledAt: string;
+  revokedAt?: string | null;
+  revokeReason?: string | null;
+  activeKeyId?: string | null;
+  keyStatus: string;
+  collectorStatuses: Record<string, string>;
+  isSynthetic: boolean;
+  collectorMode: 'ENDPOINT_AGENT';
+  policy?: AgentPolicyConfig;
+  keys?: Array<{
+    id: string;
+    keyId: string;
+    algorithm: string;
+    status: string;
+    createdAt: string;
+    rotatedAt?: string | null;
+    revokedAt?: string | null;
+  }>;
+  recentHeartbeats?: Array<{
+    id: string;
+    receivedAt: string;
+    agentVersion: string;
+    policyVersion: number;
+    queueDepth: number;
+    collectorStatuses: Record<string, string>;
+  }>;
+  recentSubmissions?: Array<{
+    submissionId: string;
+    collectedAt: string;
+    receivedAt: string;
+    ingestionStatus: string;
+    analysisStatus: string;
+    schemaVersion: string;
+  }>;
+}
+
+export interface EnrollmentTokenSummary {
+  id: string;
+  assessmentId: string;
+  allowedSegmentId?: string | null;
+  allowedDepartment?: string | null;
+  issuedBy: string;
+  issuedAt: string;
+  expiresAt: string;
+  usedAt?: string | null;
+  status: string;
+  enrolledAgentId?: string | null;
+}
+
+export interface IssuedEnrollmentToken {
+  enrollmentId: string;
+  enrollmentToken: string;
+  assessmentId: string;
+  allowedSegmentId?: string | null;
+  allowedDepartment?: string | null;
+  expiresAt: string;
+  status: string;
+}
+
 export interface CorrelatedFinding {
   id: string;
   snapshotId: string;

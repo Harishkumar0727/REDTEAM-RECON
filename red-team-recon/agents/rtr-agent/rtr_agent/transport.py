@@ -53,12 +53,15 @@ class OutboundTransport:
             return False, str(exc)
 
     def send_observation(self, payload: dict) -> DeliveryResult:
-        url = f"{self.cfg.backend_url.rstrip('/')}/api/v1/ingest"
+        is_v3 = payload.get("schema_version") == "rtr.observation.v3"
+        path = "/api/v1/agents/ingest" if is_v3 else "/api/v1/ingest"
+        url = f"{self.cfg.backend_url.rstrip('/')}{path}"
         headers = {
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "X-Ingestion-Token": self.cfg.ingestion_token,
         }
+        if not is_v3 and self.cfg.ingestion_token:
+            headers["X-Ingestion-Token"] = self.cfg.ingestion_token
 
         max_attempts = max(1, self.cfg.max_retries + 1)
         last_err = ""
@@ -102,3 +105,61 @@ class OutboundTransport:
             error=last_err or "Delivery failed after retries",
             attempts=max_attempts,
         )
+
+    def enroll(
+        self,
+        *,
+        enrollment_token: str,
+        asset_uid: str,
+        hostname: str,
+        os_family: str,
+        os_name: str,
+        agent_version: str,
+        public_key_pem: str,
+    ) -> dict:
+        url = f"{self.cfg.backend_url.rstrip('/')}/api/v1/agents/enroll"
+        resp = self._client.post(
+            url,
+            json={
+                "enrollmentToken": enrollment_token,
+                "assetUid": asset_uid,
+                "hostname": hostname,
+                "osFamily": os_family,
+                "osName": os_name,
+                "agentVersion": agent_version,
+                "publicKeyPem": public_key_pem,
+            },
+        )
+        resp.raise_for_status()
+        return resp.json()["data"]
+
+    def send_heartbeat(
+        self,
+        *,
+        agent_id: str,
+        key_id: str,
+        private_key_pem: str,
+        agent_version: str,
+        os_name: str,
+        policy_version: int,
+        collector_statuses: dict,
+        queue_depth: int,
+    ) -> dict:
+        from rtr_agent.crypto import generate_nonce, sign_payload_dict, utc_now_iso
+
+        unsigned = {
+            "agent_id": agent_id,
+            "agent_version": agent_version,
+            "os_name": os_name,
+            "policy_version": policy_version,
+            "collector_statuses": collector_statuses,
+            "queue_depth": queue_depth,
+            "sent_at": utc_now_iso(),
+            "nonce": generate_nonce(),
+        }
+        sig = sign_payload_dict(private_key_pem, unsigned)
+        body = {**unsigned, "integrity": {"key_id": key_id, "signature": sig}}
+        url = f"{self.cfg.backend_url.rstrip('/')}/api/v1/agents/{agent_id}/heartbeat"
+        resp = self._client.post(url, json=body)
+        resp.raise_for_status()
+        return resp.json()["data"]

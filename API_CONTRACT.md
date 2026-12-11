@@ -41,3 +41,10 @@ All JSON endpoints live under `/api/v1` (`backend/app/api/routes.py`) and return
 - `GET /api/v1/reports/{report_id}` — Immutable full frozen report object.
 - `GET /api/v1/reports/{report_id}/download?format=pdf|json` — Streams binary A4 ReportLab PDF (`application/pdf`) or raw JSON.
 - `GET /api/v1/reports/{report_id}/export?dataset=<assets|software|vulnerabilities|configurations|risks|history|correlations>&format=csv|json` — Streams formula-neutralized CSV/JSON datasets.
+
+## 6. Phase 2 Agent Fleet, Enrollment & Signed `rtr.observation.v3` Endpoints
+- `POST /api/v1/agents/enrollment-tokens`, `GET /api/v1/agents/enrollment-tokens` — Issues/lists single-use SHA-256 hashed enrollment tokens scoped to an assessment.
+- `POST /api/v1/agents/enroll` — Exchanges a valid one-time token + Ed25519 public key for bound `EndpointAgent` (`AGT-*`) and initial `AgentPolicy`.
+- `POST /api/v1/agents/ingest` (`POST /api/v1/ingest/v3`) — Verifies body size (<=2 MiB), Ed25519 canonical JSON signature, revocation status, replay nonce, monotonic sequence number, and scope before normalized pipeline execution.
+- `GET /api/v1/fleet/agents`, `GET /api/v1/agents/{id}` — Fleet inventory and detail with separate `lastHeartbeatAt`, `lastTelemetryAt`, and configurable policy liveness (`online|stale|offline|unhealthy|revoked|enrolled`).
+- `POST /api/v1/agents/{id}/heartbeat`, `GET/PUT /api/v1/agents/{id}/policy`, `POST /api/v1/agents/{id}/rotate-key`, `POST /api/v1/agents/{id}/revoke` — Signed heartbeat, policy management, key rotation, and immediate revocation.

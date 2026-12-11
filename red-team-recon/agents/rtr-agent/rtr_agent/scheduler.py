@@ -4,12 +4,14 @@ import platform
 import time
 from typing import Callable
 
+from rtr_agent import __version__
 from rtr_agent.collectors.base import BaseCollector
 from rtr_agent.collectors.linux import LinuxCollector
 from rtr_agent.collectors.osquery_adapter import OsqueryCollector
 from rtr_agent.collectors.windows import WindowsCollector
-from rtr_agent.config import AgentConfig
-from rtr_agent.normalizer import bundle_to_v2_payload
+from rtr_agent.config import AgentConfig, save_config
+from rtr_agent.crypto import load_private_key
+from rtr_agent.normalizer import bundle_to_v2_payload, bundle_to_v3_signed_payload
 from rtr_agent.queue import EncryptedLocalQueue
 from rtr_agent.transport import OutboundTransport
 
@@ -55,7 +57,12 @@ def run_collection_cycle(
 
         # 2. Collect fresh endpoint telemetry
         bundle = active_collector.collect_all()
-        payload = bundle_to_v2_payload(bundle, cfg)
+        priv_pem = load_private_key(cfg.resolved_state_dir())
+        if cfg.enrolled_agent_id and cfg.active_key_id and priv_pem:
+            payload = bundle_to_v3_signed_payload(bundle, cfg, priv_pem)
+            save_config(cfg)
+        else:
+            payload = bundle_to_v2_payload(bundle, cfg)
 
         # 3. Attempt immediate delivery; queue encrypted payload on retryable failure
         res = active_transport.send_observation(payload)
@@ -63,6 +70,31 @@ def run_collection_cycle(
         if not res.delivered and res.retryable:
             active_queue.enqueue(payload)
             queued = True
+
+        # 4. Send signed heartbeat if enrolled (keeps heartbeat separate from telemetry)
+        if cfg.enrolled_agent_id and cfg.active_key_id and priv_pem:
+            try:
+                os_name = bundle.os_result.data.name if bundle.os_result.data else "Unknown"
+                hb_res = active_transport.send_heartbeat(
+                    agent_id=cfg.enrolled_agent_id,
+                    key_id=cfg.active_key_id,
+                    private_key_pem=priv_pem,
+                    agent_version=__version__,
+                    os_name=os_name,
+                    policy_version=cfg.policy_version,
+                    collector_statuses=bundle.category_statuses(),
+                    queue_depth=active_queue.stats()["pendingCount"],
+                )
+                pol = hb_res.get("policy") or {}
+                if pol.get("version") and int(pol["version"]) != cfg.policy_version:
+                    cfg.policy_version = int(pol["version"])
+                    cfg.collection_interval_seconds = int(
+                        pol.get("collectionIntervalSeconds", cfg.collection_interval_seconds)
+                    )
+                    cfg.category_allowlist = pol.get("categoryAllowlist")
+                    save_config(cfg)
+            except Exception:
+                pass
 
         return {
             "delivered": res.delivered,

@@ -757,4 +757,127 @@ class AuditEventRecord(Base):
     details: Mapped[str] = mapped_column(Text, nullable=False)
 
 
+class AgentPolicy(Base):
+    __tablename__ = "agent_policies"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(160), nullable=False, default="Default Collection Policy")
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    collection_interval_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=300)
+    category_allowlist_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    heartbeat_online_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=300)
+    heartbeat_stale_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=900)
+    heartbeat_offline_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=3600)
+    updated_by: Mapped[str] = mapped_column(String(120), nullable=False, default="System Default")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class EndpointAgent(Base):
+    __tablename__ = "endpoint_agents"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    display_id: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    organization_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, default="ORG-NEXORA"
+    )
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    asset_uid: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    hostname: Mapped[str] = mapped_column(String(120), nullable=False)
+    os_family: Mapped[str] = mapped_column(String(32), nullable=False)
+    os_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    agent_version: Mapped[str] = mapped_column(String(32), nullable=False, default="0.1.0")
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="Enrolled")  # Pending|Enrolled|Active|Suspended|Revoked
+    policy_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("agent_policies.id", ondelete="SET NULL"), nullable=True
+    )
+    policy_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    pending_update_version: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    last_sequence_number: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    last_heartbeat_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_telemetry_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_collector_statuses_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    enrolled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    revoke_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class AgentEnrollment(Base):
+    __tablename__ = "agent_enrollments"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    organization_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, default="ORG-NEXORA"
+    )
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    allowed_segment_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    allowed_department: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    issued_by: Mapped[str] = mapped_column(String(120), nullable=False)
+    issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="Pending")  # Pending|Enrolled|Expired|Revoked
+    enrolled_agent_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+
+class AgentKey(Base):
+    __tablename__ = "agent_keys"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    agent_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("endpoint_agents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    key_id: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    algorithm: Mapped[str] = mapped_column(String(32), nullable=False, default="Ed25519")
+    public_key_pem: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="Active")  # Active|Rotated|Revoked
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    rotated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AgentHeartbeat(Base):
+    __tablename__ = "agent_heartbeats"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    agent_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("endpoint_agents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    assessment_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    agent_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    os_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    policy_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    collector_statuses_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    pending_update_version: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    queue_depth: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class AgentNonceRecord(Base):
+    __tablename__ = "agent_nonces"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    agent_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("endpoint_agents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    nonce: Mapped[str] = mapped_column(String(128), nullable=False)
+    seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+
+    __table_args__ = (
+        UniqueConstraint("agent_id", "nonce", name="uq_agent_nonce"),
+    )
+
+
 Index("ix_assets_assessment_priority", Asset.assessment_id, Asset.investigation_priority)

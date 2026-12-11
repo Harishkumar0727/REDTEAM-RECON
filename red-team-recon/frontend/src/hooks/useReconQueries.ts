@@ -34,6 +34,9 @@ export const reconKeys = {
   ingestionStatus: (assessmentId?: string) => ['ingestion-status', assessmentId ?? 'all'] as const,
   simulatorConfig: ['simulator-config'] as const,
   agents: (assessmentId?: string) => ['agents', assessmentId ?? 'all'] as const,
+  fleetAgents: (assessmentId?: string) => ['fleet-agents', assessmentId ?? 'all'] as const,
+  agentDetail: (agentId: string) => ['agent-detail', agentId] as const,
+  enrollmentTokens: (assessmentId?: string) => ['enrollment-tokens', assessmentId ?? 'all'] as const,
   reports: (assessmentId?: string) => ['reports', assessmentId ?? 'all'] as const,
   reportDetail: (reportId?: string) => ['report-detail', reportId ?? 'none'] as const,
   correlations: (assessmentId: string, snapshotId: string, assetId?: string) =>
@@ -401,6 +404,76 @@ export function useReprocessSubmissionMutation() {
       void qc.invalidateQueries({ queryKey: ['risks'] });
       void qc.invalidateQueries({ queryKey: ['correlations'] });
       void qc.invalidateQueries({ queryKey: ['coverage'] });
+      void qc.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
+  });
+}
+
+export function useFleetAgentsQuery(assessmentId?: string) {
+  return useQuery({
+    queryKey: reconKeys.fleetAgents(assessmentId),
+    queryFn: ({ signal }) => reconService.getFleetAgents(assessmentId, signal),
+    refetchInterval: ENV_CONFIG.pollingIntervalMs,
+  });
+}
+
+export function useEnrolledAgentDetailQuery(agentId: string) {
+  return useQuery({
+    queryKey: reconKeys.agentDetail(agentId),
+    queryFn: ({ signal }) => reconService.getEnrolledAgentDetail(agentId, signal),
+    enabled: Boolean(agentId),
+  });
+}
+
+export function useEnrollmentTokensQuery(assessmentId?: string) {
+  return useQuery({
+    queryKey: reconKeys.enrollmentTokens(assessmentId),
+    queryFn: ({ signal }) => reconService.getEnrollmentTokens(assessmentId, signal),
+  });
+}
+
+export function useCreateEnrollmentTokenMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: {
+      assessmentId: string;
+      ttlMinutes?: number;
+      allowedSegmentId?: string;
+      allowedDepartment?: string;
+    }) => reconService.createEnrollmentToken(input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['enrollment-tokens'] });
+      void qc.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
+  });
+}
+
+export function useUpdateAgentPolicyMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      agentId,
+      collectionIntervalSeconds,
+    }: {
+      agentId: string;
+      collectionIntervalSeconds: number;
+    }) => reconService.updateAgentPolicy(agentId, { collectionIntervalSeconds }),
+    onSuccess: (_res, vars) => {
+      void qc.invalidateQueries({ queryKey: reconKeys.agentDetail(vars.agentId) });
+      void qc.invalidateQueries({ queryKey: ['fleet-agents'] });
+      void qc.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
+  });
+}
+
+export function useRevokeAgentMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ agentId, reason }: { agentId: string; reason: string }) =>
+      reconService.revokeAgent(agentId, reason),
+    onSuccess: (_res, vars) => {
+      void qc.invalidateQueries({ queryKey: reconKeys.agentDetail(vars.agentId) });
+      void qc.invalidateQueries({ queryKey: ['fleet-agents'] });
       void qc.invalidateQueries({ queryKey: ['audit-logs'] });
     },
   });

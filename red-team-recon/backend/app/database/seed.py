@@ -80,6 +80,7 @@ def initialize_database(db: Session, target_engine=None) -> None:
     for counter_name in (
         "asset_seq",
         "agent_seq",
+        "endpoint_agent_seq",
         "report_seq",
         "audit_seq",
         "snapshot_seq",
@@ -150,6 +151,25 @@ def initialize_database(db: Session, target_engine=None) -> None:
             SimulatorConfig(
                 id="default",
                 target_assessment_id=DEFAULT_ASSESSMENT_ID,
+                updated_by="Initial Database Seed",
+            )
+        )
+
+    from app.models.db_models import AgentPolicy
+    from app.intelligence.coverage_engine import EXPECTED_TELEMETRY_CATEGORIES
+
+    if db.get(AgentPolicy, "POL-DEFAULT") is None:
+        db.add(
+            AgentPolicy(
+                id="POL-DEFAULT",
+                assessment_id=DEFAULT_ASSESSMENT_ID,
+                name="Default Endpoint Collection Policy",
+                version=1,
+                collection_interval_seconds=300,
+                category_allowlist_json=list(EXPECTED_TELEMETRY_CATEGORIES),
+                heartbeat_online_seconds=300,
+                heartbeat_stale_seconds=900,
+                heartbeat_offline_seconds=3600,
                 updated_by="Initial Database Seed",
             )
         )

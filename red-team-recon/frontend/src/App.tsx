@@ -45,6 +45,9 @@ const ReportsPage = lazy(() =>
 const AgentManagementPage = lazy(() =>
   import('@/pages/AgentManagementPage').then((m) => ({ default: m.AgentManagementPage })),
 );
+const AgentDetailPage = lazy(() =>
+  import('@/pages/AgentDetailPage').then((m) => ({ default: m.AgentDetailPage })),
+);
 const AuditLogsPage = lazy(() =>
   import('@/pages/AuditLogsPage').then((m) => ({ default: m.AuditLogsPage })),
 );
@@ -88,6 +91,7 @@ export function App() {
                   <Route path="/history" element={<ReconHistoryPage />} />
                   <Route path="/reports" element={<ReportsPage />} />
                   <Route path="/agents" element={<AgentManagementPage />} />
+                  <Route path="/agents/:agentId" element={<AgentDetailPage />} />
                   <Route path="/audit-logs" element={<AuditLogsPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />

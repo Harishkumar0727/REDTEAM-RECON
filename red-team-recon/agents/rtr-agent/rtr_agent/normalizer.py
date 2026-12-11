@@ -228,3 +228,64 @@ def bundle_to_v2_payload(
             "category_statuses": {k: _map_category_status_v2(v) for k, v in cat_statuses.items()},
         },
     }
+
+
+def bundle_to_v3_signed_payload(
+    bundle: CollectedTelemetryBundle,
+    cfg: AgentConfig,
+    private_key_pem: str,
+    *,
+    submission_id: str | None = None,
+    sequence_number: int | None = None,
+    nonce: str | None = None,
+) -> dict:
+    """Build signed rtr.observation.v3 canonical envelope bound to enrolled agent_id + key_id."""
+    from rtr_agent.crypto import generate_nonce, sign_payload_dict, utc_now_iso
+
+    v2 = bundle_to_v2_payload(bundle, cfg, submission_id=submission_id)
+    cat_statuses = bundle.category_statuses()
+    seq = sequence_number if sequence_number is not None else cfg.next_sequence_number()
+    fam_raw = str(v2["operating_system"]["family"]).lower()
+    plat_family = fam_raw if fam_raw in ("windows", "linux", "macos") else "linux"
+
+    unsigned = {
+        "schema_version": "rtr.observation.v3",
+        "submission_id": v2["submission_id"],
+        "agent_id": cfg.enrolled_agent_id or cfg.agent_uid,
+        "agent_version": __version__,
+        "assessment_id": cfg.assessment_id,
+        "asset_uid": cfg.asset_uid,
+        "collected_at": bundle.collected_at,
+        "sent_at": utc_now_iso(),
+        "sequence_number": seq,
+        "nonce": nonce or generate_nonce(),
+        "platform": {
+            "family": plat_family,
+            "version": v2["operating_system"]["version"],
+        },
+        "category_statuses": cat_statuses,
+        "telemetry": {
+            "identity": {
+                **v2["identity"],
+                "agent_uid": cfg.enrolled_agent_id or cfg.agent_uid,
+            },
+            "operating_system": v2["operating_system"],
+            "hardware": v2["hardware"],
+            "network_interfaces": v2["network_interfaces"],
+            "installed_software": v2["installed_software"],
+            "running_processes": v2["running_processes"],
+            "system_services": v2["system_services"],
+            "local_network_observations": v2["local_network_observations"],
+            "security_configuration": v2["security_configuration"],
+            "access_policy": v2["access_policy"],
+        },
+    }
+    signature = sign_payload_dict(private_key_pem, unsigned)
+    return {
+        **unsigned,
+        "integrity": {
+            "canonicalization": "RFC8785-canonical-json-v1",
+            "key_id": cfg.active_key_id,
+            "signature": signature,
+        },
+    }
