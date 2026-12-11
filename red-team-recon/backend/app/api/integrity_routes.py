@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.database.session import get_db
 from app.models.db_models import IntegritySigningKey, RetentionPolicy
+from app.services.auth_service import Principal, enforce_tenant_assessment_scope, get_current_principal
 from app.services.integrity_service import (
     build_signed_report_manifest,
     create_audit_checkpoint,
@@ -71,8 +72,13 @@ def list_signing_keys(db: Session = Depends(get_db)):
 
 
 @integrity_router.post("/integrity/keys/rotate")
-def rotate_signing_key_endpoint(payload: ActorInput | None = None, db: Session = Depends(get_db)):
-    k = rotate_integrity_signing_key(db, actor=payload.actor if payload else "Admin")
+def rotate_signing_key_endpoint(
+    payload: ActorInput | None = None,
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(get_current_principal),
+):
+    enforce_tenant_assessment_scope(db, principal, required_perm="*")
+    k = rotate_integrity_signing_key(db, actor=payload.actor if payload else principal.display_name)
     return envelope(
         {
             "id": k.id,

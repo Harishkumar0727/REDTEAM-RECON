@@ -300,6 +300,59 @@ def initialize_database(db: Session, target_engine=None) -> None:
             )
         )
 
+    # Default RBAC Roles, Teams & Development Identities (Phase 11)
+    from app.models.db_models import OrganizationMembership, Role, Team, User
+    from app.services.auth_service import hash_password
+
+    role_defs = {
+        "PlatformAdmin": ("Full cross-tenant platform administration", ["*"]),
+        "OrgAdmin": ("Organization administrator across assessments and fleet", ["org:read", "org:write", "assessment:read", "assessment:write", "policy:write", "risk:write", "remediation:write", "report:write", "ai:ask", "integrity:verify", "audit:read"]),
+        "SecurityAnalyst": ("Analyst triaging vulnerabilities, configurations, risks, and remediations", ["assessment:read", "assessment:write", "policy:write", "risk:write", "remediation:write", "report:write", "ai:ask", "audit:read"]),
+        "AssetOwner": ("Endpoint/service owner managing assigned remediation tasks", ["assessment:read", "remediation:write", "exception:request"]),
+        "Auditor": ("Read-only compliance & integrity verifier", ["assessment:read", "report:read", "audit:read", "integrity:verify"]),
+    }
+    for role_id, (desc, perms) in role_defs.items():
+        if db.get(Role, role_id) is None:
+            db.add(Role(id=role_id, description=desc, permissions_json=perms))
+    db.flush()
+
+    if db.get(Team, "TEAM-SECOPS") is None:
+        db.add(Team(id="TEAM-SECOPS", organization_id="ORG-NEXORA", name="Security Operations"))
+    if db.get(Team, "TEAM-INFRA") is None:
+        db.add(Team(id="TEAM-INFRA", organization_id="ORG-NEXORA", name="IT Infrastructure"))
+    db.flush()
+
+    demo_users = [
+        ("USR-ADMIN", "admin@nexora.local", "M. Vance (Platform Admin)", "PlatformAdmin", "TEAM-SECOPS"),
+        ("USR-ANALYST", "analyst@nexora.local", "R. Chen (Lead Security Analyst)", "SecurityAnalyst", "TEAM-SECOPS"),
+        ("USR-AUDITOR", "auditor@nexora.local", "E. Sato (Internal Auditor)", "Auditor", "TEAM-SECOPS"),
+        ("USR-OWNER", "owner@nexora.local", "D. Patel (Infrastructure Owner)", "AssetOwner", "TEAM-INFRA"),
+    ]
+    for uid, email, disp, r_id, t_id in demo_users:
+        if db.get(User, uid) is None:
+            db.add(
+                User(
+                    id=uid,
+                    email=email,
+                    display_name=disp,
+                    password_hash=hash_password("nexora-dev-2026"),
+                    is_active=True,
+                    mfa_enabled=True,
+                    auth_provider="local",
+                )
+            )
+            db.flush()
+            db.add(
+                OrganizationMembership(
+                    id=f"MEM-{uid[4:]}",
+                    user_id=uid,
+                    organization_id="ORG-NEXORA",
+                    role_id=r_id,
+                    team_id=t_id,
+                    allowed_assessment_ids_json=[],
+                )
+            )
+
     # Default Advisory Sources (Phase 3)
     from app.models.db_models import AdvisorySource
 

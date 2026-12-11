@@ -88,3 +88,8 @@ All JSON endpoints live under `/api/v1` (`backend/app/api/routes.py`) and return
 ## 14. Phase 10 Grounded AI v2 & Evaluation Harness
 - `GET /api/v1/ai/policy`, `PUT /api/v1/ai/policy` — Enforces admin opt-in external transmission gate and strict citation requirements.
 - `GET /api/v1/ai/eval` — Executes grounding, citation precision, unsupported-claim (`0%`), prompt-injection stripping, and latency corpus evaluation.
+
+## 15. Phase 11 Enterprise Identity, RBAC, Multi-Tenant Isolation & Schema Migrations
+- `POST /api/v1/auth/login`, `POST /api/v1/auth/oidc/callback`, `GET /api/v1/auth/me` — Local MFA + OIDC login issuing HMAC-SHA256 signed role/org-scoped bearer tokens.
+- `GET/POST /api/v1/orgs`, `GET/POST /api/v1/users`, `GET /api/v1/roles`, `GET/POST /api/v1/jobs` — Tenant/RBAC directory and paginated background job tracking with strict cross-tenant and read-only role enforcement (`403 Forbidden`).
+- `backend/migrate_db.py` — Versioned cross-dialect (SQLite / PostgreSQL) schema `upgrade`, `downgrade`, and pre-migration backup automation.

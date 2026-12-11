@@ -5,6 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 DEV_DEFAULT_TOKEN = "rtr-dev-ingest-token-2026"
+DEV_DEFAULT_SESSION_SECRET = "rtr-dev-session-secret-key-2026"
 
 
 class Settings(BaseSettings):
@@ -19,6 +20,8 @@ class Settings(BaseSettings):
     rtr_port: int = 8000
     rtr_database_url: str = f"sqlite:///{(BACKEND_ROOT / 'red_team_recon.db').as_posix()}"
     rtr_ingestion_token: str = DEV_DEFAULT_TOKEN
+    rtr_session_secret: str = DEV_DEFAULT_SESSION_SECRET
+    rtr_require_auth: bool = False
     rtr_cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # Optional External / Local OpenAI-Compatible AI Provider Settings
@@ -42,6 +45,12 @@ class Settings(BaseSettings):
             if len(self.rtr_ingestion_token) < 16:
                 raise ValueError(
                     "Outside 'development' mode, RTR_INGESTION_TOKEN must be at least 16 characters."
+                )
+            if self.rtr_require_auth and (
+                not self.rtr_session_secret or self.rtr_session_secret == DEV_DEFAULT_SESSION_SECRET
+            ):
+                raise ValueError(
+                    "With authentication enforced outside development, RTR_SESSION_SECRET must be non-default."
                 )
         return self
 

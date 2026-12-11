@@ -20,6 +20,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Users,
 } from 'lucide-react';
 import { APP_IDENTITY } from '@/config/constants';
 import { cn } from '@/utils/formatters';
@@ -72,6 +73,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'ADMINISTRATION',
     items: [
       { to: '/agents', label: 'Agent Management', icon: Activity },
+      { to: '/admin', label: 'Enterprise Admin', icon: Users },
       { to: '/audit-logs', label: 'Audit Logs', icon: History },
       { to: '/settings', label: 'Settings', icon: Settings },
     ],

@@ -35,6 +35,7 @@ from app.models.db_models import (
 )
 from app.schemas.ingestion import EndpointObservationIngestion
 from app.services.audit_service import record_audit
+from app.services.auth_service import Principal, enforce_tenant_assessment_scope, get_current_principal
 from app.services.ingestion_service import (
     allocate_simulator_identity,
     get_simulator_target_assessment,
@@ -205,8 +206,17 @@ def get_segments(db: Session = Depends(get_db)):
 
 
 @router.get("/assessments")
-def get_assessments(db: Session = Depends(get_db)):
-    rows = db.query(Assessment).order_by(Assessment.created_at.desc()).all()
+def get_assessments(
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(get_current_principal),
+):
+    enforce_tenant_assessment_scope(db, principal, required_perm="assessment:read")
+    q = db.query(Assessment)
+    if principal.is_authenticated and principal.role != "PlatformAdmin":
+        q = q.filter(Assessment.organization_id == principal.organization_id)
+    rows = q.order_by(Assessment.created_at.desc()).all()
+    if principal.is_authenticated and principal.role != "PlatformAdmin" and principal.allowed_assessment_ids:
+        rows = [a for a in rows if a.id in principal.allowed_assessment_ids]
     return envelope([serialize_assessment(db, a) for a in rows])
 
 

@@ -9,10 +9,9 @@ class Base(DeclarativeBase):
 
 
 def _build_engine(database_url: str):
-    connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
-    eng = create_engine(database_url, connect_args=connect_args, future=True)
-
     if database_url.startswith("sqlite"):
+        eng = create_engine(database_url, connect_args={"check_same_thread": False}, future=True)
+
         @event.listens_for(eng, "connect")
         def _set_sqlite_pragma(dbapi_connection, _connection_record):
             cursor = dbapi_connection.cursor()
@@ -20,7 +19,8 @@ def _build_engine(database_url: str):
             cursor.execute("PRAGMA journal_mode=WAL")
             cursor.close()
 
-    return eng
+        return eng
+    return create_engine(database_url, pool_pre_ping=True, future=True)
 
 
 engine = _build_engine(settings.rtr_database_url)

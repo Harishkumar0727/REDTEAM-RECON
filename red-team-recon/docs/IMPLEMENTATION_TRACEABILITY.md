@@ -17,7 +17,7 @@ Maintained across all blueprint phases (Section 12).
 | Remediation workflow | `remediation_ops_service.py` + `remediation_routes.py` + `RemediationQueuePage.tsx` | **DONE (Phase 8)** | `backend/tests/test_phase_8_remediation.py` (state machine, SLA, outbox, Partial block & Complete post-change verification) |
 | Evidence integrity | `evidence_service.py` + `audit_service.py` + `integrity_service.py` + `verify_export.py` | **DONE (Phase 9)** | `backend/tests/test_phase_9_integrity.py` (evidence SHA-256, audit hash-chain tamper detection, key rotation, signed manifest + offline CLI) |
 | Grounded AI | `backend/app/ai/` (`eval_harness.py`, `response_validator.py`, `context_builder.py`, `AiAssistantPage.tsx`) | **DONE (Phase 10)** | `backend/tests/test_phase_10_ai_v2.py` + `test_phase_c_ai.py` (transmission gate, hallucination rejection, prompt injection, eval corpus) |
-| RBAC/tenancy | `core/security.py`, dependencies, models, query services | **PENDING (Phase 11)** | Cross-tenant negative test matrix |
-| PostgreSQL/migrations | Database config + Alembic | **PENDING (Phase 11)** | Upgrade/restore rehearsal |
+| RBAC/tenancy | `auth_service.py` + `auth_routes.py` + `main.py` middleware + `AdminPage.tsx` | **DONE (Phase 11)** | `backend/tests/test_phase_11_rbac_tenancy.py` (negative RBAC role matrix + cross-tenant isolation tests) |
+| PostgreSQL/migrations | `session.py` + `schema_migrations.py` + `migrate_db.py` | **DONE (Phase 11)** | `test_schema_migration_upgrade_downgrade_and_backup_rehearsal` (backup + downgrade + re-upgrade) |
 | Integrations | `backend/app/integrations/` connectors | **PENDING (Phase 12)** | Connector contract tests & audit logs |
 | Operations | `deploy/`, Docker, monitoring, runbooks | **PENDING (Phase 13)** | Deployment, load & recovery test reports |
