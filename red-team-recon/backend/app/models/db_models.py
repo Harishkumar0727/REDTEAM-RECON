@@ -135,6 +135,7 @@ class Asset(Base):
     investigation_priority: Mapped[str] = mapped_column(String(48), nullable=False, default="Not Assessed")
     assessment_posture: Mapped[str] = mapped_column(String(64), nullable=False, default="Not Assessed")
     aggregation_rationale: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    is_crown_jewel: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     __table_args__ = (
@@ -1069,6 +1070,48 @@ class RiskPolicy(Base):
     risk_appetite_threshold: Mapped[int] = mapped_column(Integer, nullable=False, default=70)
     updated_by: Mapped[str] = mapped_column(String(120), nullable=False, default="Initial Database Seed")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class GraphNode(Base):
+    __tablename__ = "graph_nodes"
+
+    id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    node_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)  # asset|identity|service|package|network_segment|cloud_resource|finding|unknown_control
+    label: Mapped[str] = mapped_column(String(200), nullable=False)
+    is_crown_jewel: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    metadata_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    observation_id: Mapped[str] = mapped_column(String(64), nullable=False, default="", index=True)
+    is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class GraphEdge(Base):
+    __tablename__ = "graph_edges"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    asset_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    source_node_id: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    target_node_id: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    edge_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    provenance: Mapped[str] = mapped_column(String(32), nullable=False, default="observed")  # observed|inferred|unknown_control
+    confidence: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
+    evidence_id: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    valid_from: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    valid_to: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    note: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    observation_id: Mapped[str] = mapped_column(String(64), nullable=False, default="", index=True)
+    is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
 
 
 Index("ix_assets_assessment_priority", Asset.assessment_id, Asset.investigation_priority)

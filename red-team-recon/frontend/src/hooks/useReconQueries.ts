@@ -39,6 +39,8 @@ export const reconKeys = {
   enrollmentTokens: (assessmentId?: string) => ['enrollment-tokens', assessmentId ?? 'all'] as const,
   threatFeeds: ['threat-feeds'] as const,
   advisories: (q = '', kevOnly = false) => ['advisories', q, kevOnly] as const,
+  attackPaths: (assessmentId: string, includeInferred = true) =>
+    ['attack-paths', assessmentId, includeInferred] as const,
   policies: ['policies'] as const,
   ruleExceptions: (assessmentId?: string) => ['rule-exceptions', assessmentId ?? 'all'] as const,
   reports: (assessmentId?: string) => ['reports', assessmentId ?? 'all'] as const,
@@ -545,6 +547,27 @@ export function useWhatIfSimulationMutation() {
       riskAppetite?: number;
       assumePatchedFindingIds?: string[];
     }) => reconService.simulateRiskWhatIf(input),
+  });
+}
+
+export function useAttackPathsQuery(assessmentId: string, includeInferred = true) {
+  return useQuery({
+    queryKey: reconKeys.attackPaths(assessmentId, includeInferred),
+    queryFn: ({ signal }) => reconService.getAttackPaths(assessmentId, includeInferred, signal),
+    enabled: Boolean(assessmentId),
+  });
+}
+
+export function useToggleCrownJewelMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ assetId, isCrownJewel }: { assetId: string; isCrownJewel: boolean }) =>
+      reconService.toggleCrownJewel(assetId, isCrownJewel),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['assets'] });
+      void qc.invalidateQueries({ queryKey: ['attack-surface'] });
+      void qc.invalidateQueries({ queryKey: ['attack-paths'] });
+    },
   });
 }
 

@@ -12,7 +12,7 @@ Maintained across all blueprint phases (Section 12).
 | Distro patch context | `vulnerability_engine.py` + `version_utils.py` + `VendorPatchStatus` | **DONE (Phase 3)** | Epochs/prereleases/distro suffixes & Ubuntu backport re-evaluation tests |
 | Policy packs | `configuration_engine.py` + `policy_schema.py` + `data/policies/` + `policy_routes.py` | **DONE (Phase 4)** | `backend/tests/test_phase_4_policies.py` (schema validation, OS/version applicability, unknown_reason preservation, snapshot policy immutability, rule exceptions) |
 | Risk v2 | `risk_engine.py` + `risk_routes.py` + `RiskPolicy` + `RiskIntelligencePage.tsx` | **DONE (Phase 5)** | `backend/tests/test_phase_5_risk_v2.py` (reproducibility, KEV/EPSS gating, strict enum rejection, non-mutating what-if) |
-| Attack paths | `relationship_engine.py` / `attack_surface.py` / graph service | **PARTIAL (Phase 6)** | Path provenance & bounded-computation tests |
+| Attack paths | `attack_path_engine.py` + `graph_routes.py` + `AttackSurfaceMapPage.tsx` | **DONE (Phase 6)** | `backend/tests/test_phase_6_attack_paths.py` (typed graph elements, provenance separation, unknown ACL caveats, bounded paths, crown jewels) |
 | Drift/anomaly | `change_engine.py` + history services | **PARTIAL (Phase 7)** | Time-series & insufficient-history tests |
 | Remediation workflow | `remediation_engine.py` + task service/routes | **PARTIAL (Phase 8)** | State transition, SLA & verification tests |
 | Evidence integrity | `evidence_service.py` + audit service + verifier CLI | **PENDING (Phase 9)** | Tamper detection & key rotation report |

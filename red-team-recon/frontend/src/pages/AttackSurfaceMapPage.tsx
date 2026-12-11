@@ -22,7 +22,11 @@ import {
 } from '@/components/security/SharedPrimitives';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/input';
-import { useAttackSurfaceQuery } from '@/hooks/useReconQueries';
+import {
+  useAttackPathsQuery,
+  useAttackSurfaceQuery,
+  useToggleCrownJewelMutation,
+} from '@/hooks/useReconQueries';
 import type {
   Asset,
   ConfigurationFinding,
@@ -49,6 +53,9 @@ export function AttackSurfaceMapPage() {
   const [searchParams] = useSearchParams();
   const { assessmentId, snapshotId } = useWorkspace();
   const graphQuery = useAttackSurfaceQuery(assessmentId, snapshotId);
+  const [includeInferredPaths, setIncludeInferredPaths] = useState(true);
+  const pathsQuery = useAttackPathsQuery(assessmentId, includeInferredPaths);
+  const crownMutation = useToggleCrownJewelMutation();
 
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [search, setSearch] = useState('');
@@ -310,6 +317,92 @@ export function AttackSurfaceMapPage() {
             }}
           />
           <GraphLegend />
+
+          {/* Bounded Multi-Asset Attack Paths & Remediation Breakpoints (Phase 6) */}
+          {pathsQuery.data?.data && (
+            <section className="space-y-4 rounded-[10px] border border-[#303030] bg-[#151515] p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-[16px] font-semibold text-[#F5F5F5]">
+                    Bounded Multi-Asset Attack Paths ({pathsQuery.data.data.summary.attackPathCount})
+                  </h3>
+                  <p className="text-[12px] text-[#858585]">
+                    Observed edges: {pathsQuery.data.data.summary.observedEdges} · Inferred candidate edges:{' '}
+                    {pathsQuery.data.data.summary.inferredEdges} · Unknown upstream controls:{' '}
+                    {pathsQuery.data.data.summary.unknownControlNodes} · Crown jewels:{' '}
+                    {pathsQuery.data.data.summary.crownJewelCount}
+                  </p>
+                </div>
+                <label className="flex cursor-pointer items-center gap-2 text-[12px] text-[#A3A3A3]">
+                  <input
+                    type="checkbox"
+                    checked={includeInferredPaths}
+                    onChange={(e) => setIncludeInferredPaths(e.target.checked)}
+                  />
+                  Include Inferred Segment Candidates
+                </label>
+              </div>
+
+              {pathsQuery.data.data.unknownControlCaveats.length > 0 && (
+                <div className="rounded-[8px] border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-3.5 py-2.5 text-[12px] text-[#FCD34D]">
+                  Unknown Upstream Network Controls ({pathsQuery.data.data.unknownControlCaveats.length}):{' '}
+                  Firewall/ACL/VPN posture between host segments is uncollected and modeled explicitly as
+                  UNKNOWN rather than verified reachable or blocked.
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="space-y-2">
+                  <div className="text-[13px] font-semibold text-[#A3A3A3]">Top Paths to Targets</div>
+                  {pathsQuery.data.data.paths.slice(0, 6).map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setCenterAssetId(p.targetAssetId)}
+                      className="w-full rounded-[8px] border border-[#303030] bg-[#111111] p-3 text-left hover:border-[#DC2626]/60"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[13px]">
+                        <span className="font-mono-tech font-medium text-[#F5F5F5]">
+                          {p.id} → {p.targetHostname} {p.isCrownJewel ? '★ Crown Jewel' : ''}
+                        </span>
+                        <span className="font-mono-tech text-[12px] text-[#F59E0B]">
+                          {p.hopCount} hops · conf {Math.round(p.confidence * 100)}%
+                        </span>
+                      </div>
+                      <div className="mt-1 text-[12px] text-[#A3A3A3]">
+                        {p.steps.map((s) => s.label).join(' → ')}
+                      </div>
+                      <div className="mt-1 text-[11px] text-[#858585]">{p.caveat}</div>
+                    </button>
+                  ))}
+                  {pathsQuery.data.data.paths.length === 0 && (
+                    <div className="text-[13px] text-[#858585]">
+                      No bounded paths reach critical or crown-jewel targets under current edge filters.
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <div className="text-[13px] font-semibold text-[#A3A3A3]">
+                    Highest-Impact Remediation Breakpoints
+                  </div>
+                  {pathsQuery.data.data.remediationBreakpoints.slice(0, 5).map((bp) => (
+                    <div
+                      key={bp.nodeId}
+                      className="rounded-[8px] border border-[#303030] bg-[#111111] p-3 text-[12px]"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium text-[#F5F5F5]">{bp.label}</span>
+                        <span className="font-mono-tech text-[#22C55E]">
+                          Breaks {bp.pathsImpacted} path(s)
+                        </span>
+                      </div>
+                      <div className="mt-1 text-[#858585]">{bp.recommendation}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
         </div>
           </>
         )}
@@ -367,6 +460,21 @@ export function AttackSurfaceMapPage() {
                         priority={asset.investigationPriority}
                         score={asset.riskScore}
                       />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#858585]">Crown Jewel Target</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          crownMutation.mutate({
+                            assetId: asset.id,
+                            isCrownJewel: !asset.isCrownJewel,
+                          })
+                        }
+                        className="rounded border border-[#303030] bg-[#1C1C1C] px-2 py-0.5 text-[12px] text-[#F5F5F5] hover:border-[#DC2626]"
+                      >
+                        {asset.isCrownJewel ? '★ Tagged (Click to Untag)' : 'Tag as Crown Jewel'}
+                      </button>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-[#858585]">Department</span>

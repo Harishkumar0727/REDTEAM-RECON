@@ -148,3 +148,7 @@ def ensure_schema_migrations(target_engine: Engine) -> None:
             ):
                 if col_name not in ra_cols:
                     conn.execute(text(ddl))
+
+        asset_cols = _column_info(conn, "assets")
+        if asset_cols and "is_crown_jewel" not in asset_cols:
+            conn.execute(text("ALTER TABLE assets ADD COLUMN is_crown_jewel BOOLEAN NOT NULL DEFAULT 0"))

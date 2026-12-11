@@ -9,6 +9,7 @@ import type {
   AssessmentCoverageSummary,
   Asset,
   AssetCoverageMetrics,
+  AttackPathsResponse,
   AttackSurfaceExposure,
   AuditEvent,
   ConfigurationFinding,
@@ -465,4 +466,20 @@ export const reconService = {
     assumePatchedFindingIds?: string[];
   }): Promise<ApiResponse<WhatIfSimulationResult>> =>
     apiClient.request('/risks/what-if', { method: 'POST', body: input }),
+
+  getAttackPaths: (
+    assessmentId: string,
+    includeInferred = true,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<AttackPathsResponse>> =>
+    apiClient.request('/attack-paths', {
+      params: { assessmentId, includeInferred },
+      signal,
+    }),
+
+  toggleCrownJewel: (assetId: string, isCrownJewel: boolean): Promise<ApiResponse<Record<string, unknown>>> =>
+    apiClient.request(`/assets/${assetId}/crown-jewel`, {
+      method: 'PUT',
+      body: { isCrownJewel },
+    }),
 };

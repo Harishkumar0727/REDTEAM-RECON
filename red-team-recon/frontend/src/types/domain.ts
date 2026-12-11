@@ -199,6 +199,7 @@ export interface Asset {
   segmentId: SegmentId;
   segmentName: string;
   businessCriticality: BusinessCriticality;
+  isCrownJewel?: boolean;
   collectionStatus: CollectionStatus;
   insufficientCoverage?: boolean;
   unknownConfigCount?: number;
@@ -865,6 +866,50 @@ export interface RuleExceptionSummary {
   expiringSoon: boolean;
   daysRemaining: number;
   createdAt: string | null;
+}
+
+export interface AttackPathStep {
+  nodeId: string;
+  nodeType: string;
+  label: string;
+}
+
+export interface AttackPathItem {
+  id: string;
+  sourceNodeId: string;
+  targetAssetId: string;
+  targetHostname: string;
+  isCrownJewel: boolean;
+  hopCount: number;
+  confidence: number;
+  estimatedPathRisk: number;
+  hasInferredEdges: boolean;
+  hasUnknownUpstreamControls: boolean;
+  caveat: string;
+  steps: AttackPathStep[];
+}
+
+export interface AttackPathsResponse {
+  assessmentId: string;
+  bounds: { maxDepth: number; maxPaths: number; truncatedByBound: boolean };
+  summary: {
+    totalNodes: number;
+    totalEdges: number;
+    observedEdges: number;
+    inferredEdges: number;
+    unknownControlNodes: number;
+    crownJewelCount: number;
+    attackPathCount: number;
+  };
+  unknownControlCaveats: Array<{ nodeId: string; label: string; status: string }>;
+  paths: AttackPathItem[];
+  remediationBreakpoints: Array<{
+    nodeId: string;
+    label: string;
+    nodeType: string;
+    pathsImpacted: number;
+    recommendation: string;
+  }>;
 }
 
 export interface HealthStatus {

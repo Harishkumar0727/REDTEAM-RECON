@@ -62,3 +62,8 @@ All JSON endpoints live under `/api/v1` (`backend/app/api/routes.py`) and return
 ## 9. Phase 5 Explainable Risk Engine v2 & Non-Mutating What-If Endpoints
 - `GET /api/v1/risk-policies`, `PUT /api/v1/risk-policies/{assessment_id}` — Configures per-assessment versioned risk weights (validated to sum to 1.0), `rtr.risk.v3.0` / `rtr.risk.v2.0`, and organizational risk appetite thresholds without altering frozen snapshots.
 - `POST /api/v1/risks/what-if` — Pure non-mutating sensitivity simulation previewing weight adjustments, criticality overrides, appetite thresholds, or assumed remediations without altering persisted findings.
+
+## 10. Phase 6 Multi-Asset Typed Graph & Bounded Attack Paths
+- `GET /api/v1/attack-paths` — Computes bounded multi-hop exposure paths (`maxDepth`, `maxPaths`, `includeInferred`) to crown-jewel targets with provenance classification (`observed` vs `inferred`), explicit `unknown_control` upstream ACL/firewall caveats, and ranked remediation breakpoints.
+- `GET /api/v1/graph/elements` — Returns typed graph nodes (`asset`, `network_segment`, `service`, `package`, `finding`, `unknown_control`) and provenance-qualified edges.
+- `PUT /api/v1/assets/{asset_id}/crown-jewel` — Tags/untags an asset as a crown-jewel target with audit logging.

@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
 from app.intelligence.asset_priority import compute_asset_priority_rollup
+from app.intelligence.attack_path_engine import persist_asset_graph_elements
 from app.intelligence.attack_surface import analyze_attack_surface
 from app.intelligence.configuration_engine import evaluate_configurations
 from app.intelligence.correlation_engine import evaluate_correlations
@@ -191,7 +192,7 @@ def run_recon_intelligence_for_asset(
         exposures=exposures,
     )
 
-    # 6. Evidence-backed relationship mapping
+    # 6. Evidence-backed relationship mapping & typed graph elements (Phase 6)
     relationships = build_relationships(
         db,
         asset=asset,
@@ -201,6 +202,18 @@ def run_recon_intelligence_for_asset(
         software_rows=software_rows,
         service_rows=service_rows,
         local_net_rows=local_net_rows,
+        vuln_findings=vuln_result.findings,
+        config_findings=config_findings,
+    )
+    persist_asset_graph_elements(
+        db,
+        asset=asset,
+        observation_id=observation_id,
+        collected_at=effective_obs_time,
+        segment=segment,
+        software_rows=software_rows,
+        service_rows=service_rows,
+        exposures=exposures,
         vuln_findings=vuln_result.findings,
         config_findings=config_findings,
     )

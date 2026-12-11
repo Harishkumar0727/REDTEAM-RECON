@@ -278,6 +278,7 @@ def serialize_asset(db: Session, asset: Asset) -> dict:
         "segmentId": asset.segment_id,
         "segmentName": seg.name if seg else asset.segment_id,
         "businessCriticality": asset.business_criticality,
+        "isCrownJewel": bool(getattr(asset, "is_crown_jewel", False)),
         "collectionStatus": asset.collection_status,
         "insufficientCoverage": insufficient_coverage,
         "unknownConfigCount": unknown_cfg_count,
