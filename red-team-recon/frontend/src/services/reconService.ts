@@ -1,6 +1,7 @@
 import { ENV_CONFIG } from '@/config/constants';
 import { apiClient } from '@/services/api/client';
 import type {
+  AdvisorySummary,
   AiProviderStatus,
   AiStructuredResponse,
   ApiResponse,
@@ -31,6 +32,7 @@ import type {
   SimulatedAgent,
   SimulatorConfig,
   SnapshotSummary,
+  ThreatFeedHealthResponse,
   VulnerabilityFinding,
 } from '@/types/domain';
 
@@ -410,4 +412,17 @@ export const reconService = {
     void args;
     return Promise.resolve();
   },
+
+  getThreatFeeds: (signal?: AbortSignal): Promise<ApiResponse<ThreatFeedHealthResponse>> =>
+    apiClient.request('/threat-feeds', { signal }),
+
+  syncThreatFeed: (sourceId: string): Promise<ApiResponse<Record<string, unknown>>> =>
+    apiClient.request(`/threat-feeds/${sourceId}/sync`, { method: 'POST', body: {} }),
+
+  getAdvisories: (
+    q = '',
+    kevOnly = false,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<AdvisorySummary[]>> =>
+    apiClient.request('/advisories', { params: { q, kevOnly }, signal }),
 };

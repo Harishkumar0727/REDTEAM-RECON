@@ -48,3 +48,8 @@ All JSON endpoints live under `/api/v1` (`backend/app/api/routes.py`) and return
 - `POST /api/v1/agents/ingest` (`POST /api/v1/ingest/v3`) — Verifies body size (<=2 MiB), Ed25519 canonical JSON signature, revocation status, replay nonce, monotonic sequence number, and scope before normalized pipeline execution.
 - `GET /api/v1/fleet/agents`, `GET /api/v1/agents/{id}` — Fleet inventory and detail with separate `lastHeartbeatAt`, `lastTelemetryAt`, and configurable policy liveness (`online|stale|offline|unhealthy|revoked|enrolled`).
 - `POST /api/v1/agents/{id}/heartbeat`, `GET/PUT /api/v1/agents/{id}/policy`, `POST /api/v1/agents/{id}/rotate-key`, `POST /api/v1/agents/{id}/revoke` — Signed heartbeat, policy management, key rotation, and immediate revocation.
+
+## 7. Phase 3 Threat Intelligence Feeds & Advisory Provenance Endpoints
+- `GET /api/v1/threat-feeds` — Upstream feed health (`Healthy|Stale|Error|NeverSynced`), sync history, record counts, and staleness thresholds.
+- `POST /api/v1/threat-feeds/{source_id}/sync` — Controlled synchronization (`NVD`, `OSV`, `CISA_KEV`, `FIRST_EPSS`, `VENDOR_ADVISORY`) with ETag/If-Modified-Since, quarantining, outage safety, and automatic asset re-evaluation.
+- `GET /api/v1/advisories`, `GET /api/v1/advisories/{advisory_id}` — Provenance-tracked advisory search and full detail (affected products, version ranges, fixed versions, distro patch status, EPSS, CISA KEV).

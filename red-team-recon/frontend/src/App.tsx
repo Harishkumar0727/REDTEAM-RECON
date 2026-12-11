@@ -27,6 +27,9 @@ const AttackSurfaceMapPage = lazy(() =>
 const VulnerabilitiesPage = lazy(() =>
   import('@/pages/VulnerabilitiesPage').then((m) => ({ default: m.VulnerabilitiesPage })),
 );
+const ThreatFeedsPage = lazy(() =>
+  import('@/pages/ThreatFeedsPage').then((m) => ({ default: m.ThreatFeedsPage })),
+);
 const ConfigurationsPage = lazy(() =>
   import('@/pages/ConfigurationsPage').then((m) => ({ default: m.ConfigurationsPage })),
 );
@@ -85,6 +88,7 @@ export function App() {
                   <Route path="/assets/:assetId" element={<AssetDetailPage />} />
                   <Route path="/attack-surface" element={<AttackSurfaceMapPage />} />
                   <Route path="/vulnerabilities" element={<VulnerabilitiesPage />} />
+                  <Route path="/threat-feeds" element={<ThreatFeedsPage />} />
                   <Route path="/configurations" element={<ConfigurationsPage />} />
                   <Route path="/risk" element={<RiskIntelligencePage />} />
                   <Route path="/ai-assistant" element={<AiAssistantPage />} />

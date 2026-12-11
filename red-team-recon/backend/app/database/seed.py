@@ -237,4 +237,27 @@ def initialize_database(db: Session, target_engine=None) -> None:
                     )
                 )
 
+    # Default Advisory Sources (Phase 3)
+    from app.models.db_models import AdvisorySource
+
+    for src_id, name, url, stale_hrs in (
+        ("NVD", "NIST National Vulnerability Database API v2.0", "https://services.nvd.nist.gov/rest/json/cves/2.0", 24),
+        ("OSV", "OSV.dev Open Source Vulnerabilities API", "https://api.osv.dev/v1/query", 24),
+        ("CISA_KEV", "CISA Known Exploited Vulnerabilities Catalog", "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json", 24),
+        ("FIRST_EPSS", "FIRST Exploit Prediction Scoring System (EPSS)", "https://api.first.org/data/v1/epss", 48),
+        ("VENDOR_ADVISORY", "Linux Distro & Vendor Security Trackers (Debian/Ubuntu/RHEL/MSRC)", "https://security-tracker.debian.org/tracker/data/json", 24),
+    ):
+        if db.get(AdvisorySource, src_id) is None:
+            db.add(
+                AdvisorySource(
+                    id=src_id,
+                    name=name,
+                    base_url=url,
+                    health_status="NeverSynced",
+                    stale_after_hours=stale_hrs,
+                    record_count=0,
+                    parser_version="1.0.0",
+                )
+            )
+
     db.commit()

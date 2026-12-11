@@ -102,3 +102,15 @@ def ensure_schema_migrations(target_engine: Engine) -> None:
                 conn.execute(
                     text("ALTER TABLE asset_coverage_records ADD COLUMN catalog_coverage_pct INTEGER NOT NULL DEFAULT 0")
                 )
+
+        vf_cols = _column_info(conn, "vulnerability_findings")
+        if vf_cols:
+            for col_name, ddl in (
+                ("advisory_id", "ALTER TABLE vulnerability_findings ADD COLUMN advisory_id VARCHAR(64)"),
+                ("epss_score", "ALTER TABLE vulnerability_findings ADD COLUMN epss_score FLOAT"),
+                ("is_kev", "ALTER TABLE vulnerability_findings ADD COLUMN is_kev BOOLEAN NOT NULL DEFAULT 0"),
+                ("vendor_patch_status", "ALTER TABLE vulnerability_findings ADD COLUMN vendor_patch_status VARCHAR(32)"),
+                ("fixed_version_hint", "ALTER TABLE vulnerability_findings ADD COLUMN fixed_version_hint VARCHAR(64)"),
+            ):
+                if col_name not in vf_cols:
+                    conn.execute(text(ddl))

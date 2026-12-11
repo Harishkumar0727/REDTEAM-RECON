@@ -515,9 +515,7 @@ class VulnerabilityFinding(Base):
     asset_id: Mapped[str] = mapped_column(
         String(64), ForeignKey("assets.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    reference_id: Mapped[str] = mapped_column(
-        String(64), ForeignKey("vulnerability_references.reference_id"), nullable=False
-    )
+    reference_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     software_evidence_id: Mapped[str] = mapped_column(String(64), nullable=False)
     evidence_id: Mapped[str] = mapped_column(String(64), nullable=False, default="")
     affected_product: Mapped[str] = mapped_column(String(160), nullable=False)
@@ -533,6 +531,11 @@ class VulnerabilityFinding(Base):
     observation_id: Mapped[str] = mapped_column(String(64), nullable=False, default="", index=True)
     is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    advisory_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    epss_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    is_kev: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    vendor_patch_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    fixed_version_hint: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
 
 class ConfigurationFinding(Base):
@@ -878,6 +881,134 @@ class AgentNonceRecord(Base):
     __table_args__ = (
         UniqueConstraint("agent_id", "nonce", name="uq_agent_nonce"),
     )
+
+
+class AdvisorySource(Base):
+    __tablename__ = "advisory_sources"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)  # NVD | OSV | CISA_KEV | FIRST_EPSS | VENDOR_ADVISORY
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    base_url: Mapped[str] = mapped_column(String(300), nullable=False)
+    etag: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    last_modified_header: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    last_sync_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_success_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    health_status: Mapped[str] = mapped_column(String(32), nullable=False, default="NeverSynced")  # Healthy|Stale|Error|NeverSynced
+    stale_after_hours: Mapped[int] = mapped_column(Integer, nullable=False, default=24)
+    record_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    parser_version: Mapped[str] = mapped_column(String(32), nullable=False, default="1.0.0")
+
+
+class FeedSyncRun(Base):
+    __tablename__ = "feed_sync_runs"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    source_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("advisory_sources.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="Running")
+    records_fetched: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    records_upserted: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    records_quarantined: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    triggered_by: Mapped[str] = mapped_column(String(120), nullable=False, default="Scheduler")
+
+
+class Advisory(Base):
+    __tablename__ = "advisories"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)  # CVE-2024-6387 or GHSA-...
+    cve_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    source_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("advisory_sources.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    source_advisory_id: Mapped[str] = mapped_column(String(120), nullable=False)
+    title: Mapped[str] = mapped_column(String(300), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    severity: Mapped[str] = mapped_column(String(32), nullable=False, default="MEDIUM")
+    cvss_version: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    cvss_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    cvss_vector: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    epss_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    epss_percentile: Mapped[float | None] = mapped_column(Float, nullable=True)
+    is_kev: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    kev_due_date: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="Active")  # Active|Withdrawn|Disputed
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    modified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_verified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    source_payload_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    parser_version: Mapped[str] = mapped_column(String(32), nullable=False, default="1.0.0")
+    reference_url: Mapped[str] = mapped_column(String(300), nullable=False, default="")
+    raw_payload_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+
+
+class AffectedProduct(Base):
+    __tablename__ = "affected_products"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    advisory_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("advisories.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    ecosystem: Mapped[str] = mapped_column(String(64), nullable=False)
+    vendor: Mapped[str] = mapped_column(String(120), nullable=False)
+    product: Mapped[str] = mapped_column(String(160), nullable=False)
+    package_name: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
+    purl: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    cpe_uri: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    aliases_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+
+
+class VersionRange(Base):
+    __tablename__ = "version_ranges"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    affected_product_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("affected_products.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    advisory_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("advisories.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    range_type: Mapped[str] = mapped_column(String(32), nullable=False, default="ECOSYSTEM")
+    introduced: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    fixed: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_affected: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    branch_train: Mapped[str | None] = mapped_column(String(32), nullable=True)
+
+
+class FixedVersion(Base):
+    __tablename__ = "fixed_versions"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    affected_product_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("affected_products.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    advisory_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("advisories.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    version: Mapped[str] = mapped_column(String(64), nullable=False)
+    branch_train: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    source_note: Mapped[str] = mapped_column(String(240), nullable=False, default="")
+
+
+class VendorPatchStatus(Base):
+    __tablename__ = "vendor_patch_statuses"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    advisory_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("advisories.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    distro: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
+    package_name: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)  # Fixed|Affected|NotAffected|Unknown|BackportPossible|NeedsVerification
+    fixed_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    advisory_ref: Mapped[str] = mapped_column(String(200), nullable=False, default="")
+    notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 Index("ix_assets_assessment_priority", Asset.assessment_id, Asset.investigation_priority)

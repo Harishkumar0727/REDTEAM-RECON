@@ -407,6 +407,29 @@ export function VulnerabilitiesPage() {
                   </span>
                 </div>
               )}
+              {selectedFinding.epssScore != null && (
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-[#858585]">FIRST EPSS Probability</span>
+                  <span className="font-mono-tech text-[13px] font-semibold text-[#F5F5F5]">
+                    {(selectedFinding.epssScore * 100).toFixed(2)}%
+                  </span>
+                </div>
+              )}
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-[#858585]">CISA KEV Status</span>
+                <span className={`font-mono-tech text-[13px] font-semibold ${selectedFinding.isKev ? 'text-[#EF4444]' : 'text-[#A3A3A3]'}`}>
+                  {selectedFinding.isKev ? 'LISTED (Known Exploited)' : 'Not Listed'}
+                </span>
+              </div>
+              {selectedFinding.vendorPatchStatus && (
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-[#858585]">Distro / Vendor Patch Status</span>
+                  <span className="font-mono-tech text-[13px] text-[#F5F5F5]">
+                    {selectedFinding.vendorPatchStatus}
+                    {selectedFinding.fixedVersionHint ? ` (fixed >= ${selectedFinding.fixedVersionHint})` : ''}
+                  </span>
+                </div>
+              )}
               <div className="flex items-center justify-between gap-4">
                 <span className="text-[#858585]">Software Evidence ID</span>
                 <span className="font-mono-tech text-[13px]">{selectedFinding.softwareEvidenceId}</span>

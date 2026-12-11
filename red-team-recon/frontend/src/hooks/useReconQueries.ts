@@ -37,6 +37,8 @@ export const reconKeys = {
   fleetAgents: (assessmentId?: string) => ['fleet-agents', assessmentId ?? 'all'] as const,
   agentDetail: (agentId: string) => ['agent-detail', agentId] as const,
   enrollmentTokens: (assessmentId?: string) => ['enrollment-tokens', assessmentId ?? 'all'] as const,
+  threatFeeds: ['threat-feeds'] as const,
+  advisories: (q = '', kevOnly = false) => ['advisories', q, kevOnly] as const,
   reports: (assessmentId?: string) => ['reports', assessmentId ?? 'all'] as const,
   reportDetail: (reportId?: string) => ['report-detail', reportId ?? 'none'] as const,
   correlations: (assessmentId: string, snapshotId: string, assetId?: string) =>
@@ -463,6 +465,33 @@ export function useUpdateAgentPolicyMutation() {
       void qc.invalidateQueries({ queryKey: ['fleet-agents'] });
       void qc.invalidateQueries({ queryKey: ['audit-logs'] });
     },
+  });
+}
+
+export function useThreatFeedsQuery() {
+  return useQuery({
+    queryKey: reconKeys.threatFeeds,
+    queryFn: ({ signal }) => reconService.getThreatFeeds(signal),
+  });
+}
+
+export function useSyncThreatFeedMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (sourceId: string) => reconService.syncThreatFeed(sourceId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: reconKeys.threatFeeds });
+      void qc.invalidateQueries({ queryKey: ['advisories'] });
+      void qc.invalidateQueries({ queryKey: ['vulnerabilities'] });
+      void qc.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
+  });
+}
+
+export function useAdvisoriesQuery(q = '', kevOnly = false) {
+  return useQuery({
+    queryKey: reconKeys.advisories(q, kevOnly),
+    queryFn: ({ signal }) => reconService.getAdvisories(q, kevOnly, signal),
   });
 }
 

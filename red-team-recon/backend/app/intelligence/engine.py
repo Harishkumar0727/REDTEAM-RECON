@@ -35,10 +35,20 @@ from app.schemas.ingestion import EndpointObservationIngestion
 def _reconstruct_norm_from_db(db: Session, asset: Asset) -> tuple[NormalizedObservation, str]:
     latest_obs = (
         db.query(AssetObservation)
-        .filter(AssetObservation.asset_id == asset.id)
-        .order_by(AssetObservation.collected_at.desc())
+        .filter(
+            AssetObservation.asset_id == asset.id,
+            AssetObservation.is_superseded.is_(False),
+        )
+        .order_by(AssetObservation.observed_at.desc(), AssetObservation.id.desc())
         .first()
     )
+    if latest_obs is None:
+        latest_obs = (
+            db.query(AssetObservation)
+            .filter(AssetObservation.asset_id == asset.id)
+            .order_by(AssetObservation.observed_at.desc(), AssetObservation.id.desc())
+            .first()
+        )
     if latest_obs is None or not latest_obs.raw_evidence_json:
         raise RuntimeError(f"No stored observation payload found for asset '{asset.id}'")
     payload = EndpointObservationIngestion.model_validate(latest_obs.raw_evidence_json)

@@ -12,6 +12,7 @@ import {
   History,
   LayoutDashboard,
   Network,
+  Rss,
   Server,
   Settings,
   Shield,
@@ -52,6 +53,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'INTELLIGENCE',
     items: [
       { to: '/vulnerabilities', label: 'Vulnerabilities', icon: ShieldAlert },
+      { to: '/threat-feeds', label: 'Threat Feeds', icon: Rss },
       { to: '/configurations', label: 'Configuration', icon: ShieldCheck },
       { to: '/risk', label: 'Risk Intelligence', icon: Gauge },
       { to: '/ai-assistant', label: 'AI Assistant', icon: Sparkles },

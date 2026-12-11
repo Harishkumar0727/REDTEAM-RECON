@@ -520,8 +520,11 @@ def serialize_lifecycle(lc: FindingLifecycle) -> dict:
 def serialize_vulnerability(
     db: Session, v: VulnerabilityFinding, snapshot_id: str = "current"
 ) -> dict:
+    from app.models.db_models import Advisory
+
     asset = db.get(Asset, v.asset_id)
     ref = db.get(VulnerabilityReference, v.reference_id)
+    adv = db.get(Advisory, v.advisory_id) if v.advisory_id else None
     return {
         "id": v.id,
         "snapshotId": snapshot_id,
@@ -529,27 +532,44 @@ def serialize_vulnerability(
         "assetHostname": asset.hostname if asset else v.asset_id,
         "department": asset.department if asset else "Unknown",
         "referenceId": v.reference_id,
-        "isVerifiedCve": ref.is_verified_cve if ref else False,
-        "title": ref.title if ref else v.reference_id,
-        "description": ref.description if ref else "",
+        "advisoryId": v.advisory_id,
+        "isVerifiedCve": ref.is_verified_cve if ref else bool(adv and adv.cve_id),
+        "title": ref.title if ref else (adv.title if adv else v.reference_id),
+        "description": ref.description if ref else (adv.description if adv else ""),
         "affectedProduct": v.affected_product,
         "installedVersion": v.installed_version,
         "severity": v.severity,
-        "cvssVersion": v.cvss_version or (ref.cvss_version if ref else None),
-        "cvssScore": v.cvss_score if v.cvss_score is not None else (ref.cvss_score if ref else None),
+        "cvssVersion": v.cvss_version or (ref.cvss_version if ref else (adv.cvss_version if adv else None)),
+        "cvssScore": (
+            v.cvss_score
+            if v.cvss_score is not None
+            else (ref.cvss_score if ref else (adv.cvss_score if adv else None))
+        ),
+        "epssScore": v.epss_score if v.epss_score is not None else (adv.epss_score if adv else None),
+        "isKev": bool(v.is_kev or (adv.is_kev if adv else False)),
+        "vendorPatchStatus": v.vendor_patch_status,
+        "fixedVersionHint": v.fixed_version_hint,
         "applicabilityStatus": v.applicability_status,
-        "applicabilityLimitation": ref.applicability_limitation if ref else "",
+        "applicabilityLimitation": (
+            ref.applicability_limitation
+            if ref
+            else "Advisory correlation from synchronized feed; verify distro backports and runtime usage."
+        ),
         "matchingRationale": v.matching_rationale,
         "patchContext": v.patch_context or (ref.patch_context if ref else ""),
         "investigationPriority": v.investigation_priority,
         "riskScore": v.risk_score,
-        "referenceSource": ref.reference_source if ref else "Verified Reference Catalog",
-        "referenceUrl": ref.reference_url if ref else "",
+        "referenceSource": ref.reference_source if ref else (adv.source_id if adv else "Verified Reference Catalog"),
+        "referenceUrl": ref.reference_url if ref else (adv.reference_url if adv else ""),
         "softwareEvidenceId": v.software_evidence_id,
         "evidenceId": v.evidence_id,
         "assessedAt": _iso(v.created_at),
-        "defensiveRecommendation": ref.defensive_recommendation if ref else "",
-        "isSimulated": False,
+        "defensiveRecommendation": (
+            ref.defensive_recommendation
+            if ref
+            else f"Verify vendor-patched release >= {v.fixed_version_hint or 'latest advisory'} for {v.affected_product}."
+        ),
+        "isSimulated": asset.is_synthetic if asset else False,
     }
 
 

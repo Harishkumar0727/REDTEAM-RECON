@@ -299,6 +299,7 @@ export interface VulnerabilityFinding {
   assetHostname: string;
   department: DepartmentName;
   referenceId: string;
+  advisoryId?: string | null;
   isVerifiedCve: boolean;
   title: string;
   description: string;
@@ -307,6 +308,10 @@ export interface VulnerabilityFinding {
   severity: SeverityLevel;
   cvssVersion?: string | null;
   cvssScore?: number | null;
+  epssScore?: number | null;
+  isKev?: boolean;
+  vendorPatchStatus?: string | null;
+  fixedVersionHint?: string | null;
   applicabilityStatus: ApplicabilityStatus;
   applicabilityLimitation: string;
   matchingRationale?: string;
@@ -731,6 +736,62 @@ export interface OverviewSummaryData {
   priorityFindings: RiskAssessment[];
   mostAffectedAssets: Asset[];
   recentChanges: HistoricalChange[];
+}
+
+export interface ThreatFeedSourceItem {
+  id: string;
+  name: string;
+  baseUrl: string;
+  healthStatus: 'Healthy' | 'Stale' | 'Error' | 'NeverSynced' | 'Partial';
+  isStale: boolean;
+  staleAfterHours: number;
+  lastSyncAt: string | null;
+  lastSuccessAt: string | null;
+  recordCount: number;
+  lastError: string | null;
+  parserVersion: string;
+  recentRuns: Array<{
+    id: string;
+    startedAt: string;
+    finishedAt: string | null;
+    status: string;
+    recordsFetched: number;
+    recordsUpserted: number;
+    recordsQuarantined: number;
+    errorMessage: string | null;
+    triggeredBy: string;
+  }>;
+}
+
+export interface ThreatFeedHealthResponse {
+  sources: ThreatFeedSourceItem[];
+  totalAdvisories: number;
+  kevCount: number;
+}
+
+export interface AdvisorySummary {
+  id: string;
+  cveId: string | null;
+  sourceId: string;
+  sourceAdvisoryId: string;
+  title: string;
+  description: string;
+  severity: SeverityLevel;
+  cvssVersion: string | null;
+  cvssScore: number | null;
+  cvssVector: string | null;
+  epssScore: number | null;
+  epssPercentile: number | null;
+  isKev: boolean;
+  kevDueDate: string | null;
+  status: string;
+  publishedAt: string | null;
+  modifiedAt: string | null;
+  fetchedAt: string;
+  lastVerifiedAt: string;
+  sourcePayloadHash: string;
+  parserVersion: string;
+  referenceUrl: string;
 }
 
 export interface HealthStatus {
