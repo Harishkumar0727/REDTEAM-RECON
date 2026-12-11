@@ -93,3 +93,7 @@ All JSON endpoints live under `/api/v1` (`backend/app/api/routes.py`) and return
 - `POST /api/v1/auth/login`, `POST /api/v1/auth/oidc/callback`, `GET /api/v1/auth/me` — Local MFA + OIDC login issuing HMAC-SHA256 signed role/org-scoped bearer tokens.
 - `GET/POST /api/v1/orgs`, `GET/POST /api/v1/users`, `GET /api/v1/roles`, `GET/POST /api/v1/jobs` — Tenant/RBAC directory and paginated background job tracking with strict cross-tenant and read-only role enforcement (`403 Forbidden`).
 - `backend/migrate_db.py` — Versioned cross-dialect (SQLite / PostgreSQL) schema `upgrade`, `downgrade`, and pre-migration backup automation.
+
+## 16. Phase 12 External Security Connectors (SIEM / ITSM / Notifications / Read-Only Cloud)
+- `GET /api/v1/integrations`, `POST /api/v1/integrations` — Lists and registers SIEM (`wazuh`, `splunk`, `elastic`, `sentinel`), ITSM (`jira`, `servicenow`), notification (`slack`, `teams`, `email`), and read-only cloud (`aws`, `azure`, `gcp`) connectors while strictly masking credentials.
+- `POST /api/v1/integrations/{id}/test`, `POST /api/v1/integrations/{id}/sync`, `POST /api/v1/integrations/{id}/dry-run-ticket`, `GET /api/v1/integrations/{id}/runs` — Tests connectivity, runs idempotent normalized syncs with rate-limit (429) tracking, and previews ITSM remediation ticket payloads.

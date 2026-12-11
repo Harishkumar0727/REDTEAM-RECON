@@ -63,6 +63,9 @@ const SettingsPage = lazy(() =>
 const AdminPage = lazy(() =>
   import('@/pages/AdminPage').then((m) => ({ default: m.AdminPage })),
 );
+const IntegrationsPage = lazy(() =>
+  import('@/pages/IntegrationsPage').then((m) => ({ default: m.IntegrationsPage })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -105,6 +108,7 @@ export function App() {
                   <Route path="/agents/:agentId" element={<AgentDetailPage />} />
                   <Route path="/audit-logs" element={<AuditLogsPage />} />
                   <Route path="/admin" element={<AdminPage />} />
+                  <Route path="/integrations" element={<IntegrationsPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Route>

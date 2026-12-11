@@ -1344,4 +1344,41 @@ class SchemaMigration(Base):
     applied_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class IntegrationConnector(Base):
+    __tablename__ = "integration_connectors"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    organization_id: Mapped[str] = mapped_column(String(64), nullable=False, default="ORG-NEXORA", index=True)
+    connector_type: Mapped[str] = mapped_column(String(32), nullable=False)  # siem|itsm|notification|cloud
+    provider: Mapped[str] = mapped_column(String(32), nullable=False)  # wazuh|splunk|elastic|sentinel|jira|servicenow|slack|teams|email|aws|azure|gcp
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    endpoint_url: Mapped[str] = mapped_column(String(300), nullable=False, default="")
+    credential_ref: Mapped[str] = mapped_column(String(120), nullable=False, default="ENV_SECRET_REF")
+    secret_masked: Mapped[str] = mapped_column(String(32), nullable=False, default="****")
+    config_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    checkpoint_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    health_status: Mapped[str] = mapped_column(String(32), nullable=False, default="Configured")  # Configured|Healthy|RateLimited|Error|Disabled
+    read_only: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    is_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    last_sync_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_error: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class IntegrationSyncRun(Base):
+    __tablename__ = "integration_sync_runs"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    connector_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("integration_connectors.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    idempotency_key: Mapped[str] = mapped_column(String(160), unique=True, nullable=False)
+    mode: Mapped[str] = mapped_column(String(32), nullable=False, default="sync")  # sync|dry_run|test
+    status: Mapped[str] = mapped_column(String(32), nullable=False)  # Succeeded|RateLimited|Failed|DryRun
+    records_processed: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    http_status: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    summary_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 Index("ix_assets_assessment_priority", Asset.assessment_id, Asset.investigation_priority)

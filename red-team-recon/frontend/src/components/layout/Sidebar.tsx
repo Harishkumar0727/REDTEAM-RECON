@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   ListChecks,
   Network,
+  Plug,
   Rss,
   Server,
   Settings,
@@ -73,6 +74,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'ADMINISTRATION',
     items: [
       { to: '/agents', label: 'Agent Management', icon: Activity },
+      { to: '/integrations', label: 'Integrations', icon: Plug },
       { to: '/admin', label: 'Enterprise Admin', icon: Users },
       { to: '/audit-logs', label: 'Audit Logs', icon: History },
       { to: '/settings', label: 'Settings', icon: Settings },

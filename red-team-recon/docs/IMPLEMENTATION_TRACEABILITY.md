@@ -19,5 +19,5 @@ Maintained across all blueprint phases (Section 12).
 | Grounded AI | `backend/app/ai/` (`eval_harness.py`, `response_validator.py`, `context_builder.py`, `AiAssistantPage.tsx`) | **DONE (Phase 10)** | `backend/tests/test_phase_10_ai_v2.py` + `test_phase_c_ai.py` (transmission gate, hallucination rejection, prompt injection, eval corpus) |
 | RBAC/tenancy | `auth_service.py` + `auth_routes.py` + `main.py` middleware + `AdminPage.tsx` | **DONE (Phase 11)** | `backend/tests/test_phase_11_rbac_tenancy.py` (negative RBAC role matrix + cross-tenant isolation tests) |
 | PostgreSQL/migrations | `session.py` + `schema_migrations.py` + `migrate_db.py` | **DONE (Phase 11)** | `test_schema_migration_upgrade_downgrade_and_backup_rehearsal` (backup + downgrade + re-upgrade) |
-| Integrations | `backend/app/integrations/` connectors | **PENDING (Phase 12)** | Connector contract tests & audit logs |
+| Integrations | `backend/app/integrations/connectors.py` + `integration_routes.py` + `IntegrationsPage.tsx` | **DONE (Phase 12)** | `backend/tests/test_phase_12_integrations.py` (SIEM/ITSM/Cloud read-only contract, secret masking, idempotency, 429 handling, dry-run ticket) |
 | Operations | `deploy/`, Docker, monitoring, runbooks | **PENDING (Phase 13)** | Deployment, load & recovery test reports |
