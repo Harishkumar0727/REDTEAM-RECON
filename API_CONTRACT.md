@@ -72,3 +72,9 @@ All JSON endpoints live under `/api/v1` (`backend/app/api/routes.py`) and return
 - `GET /api/v1/drift/alerts` — Lists deduplicated drift/anomaly alerts (`SECURITY_CONTROL_DISABLED`, `NEW_EXPOSURE_LISTENER`, `CRITICAL_FINDING_REGRESSION`, `RISK_SPIKE`) with suppression window counters.
 - `POST /api/v1/drift/alerts/{alert_id}/feedback` — Records analyst feedback (`true_positive | false_positive | expected_change`) without altering raw telemetry/history.
 - `GET /api/v1/drift/timeseries`, `GET /api/v1/drift/predictions` — Per-asset/department time series and strictly gated trend forecasts (`>=4` observations, `>=70%` coverage) labeled `Predicted Trend Estimate (Not Observed Fact)`.
+
+## 12. Phase 8 Remediation Operations & Fresh-Telemetry Verification
+- `GET /api/v1/remediation-tasks`, `POST /api/v1/remediation-tasks` — Lists and creates human-approved remediation tasks with severity-based SLA deadlines and idempotent outbox queuing.
+- `POST /api/v1/remediation-tasks/{task_id}/transition` — Enforces state machine (`Proposed -> Assigned -> In Progress -> Awaiting Verification -> Blocked | Rejected | Risk Accepted`) with append-only transition logs.
+- `POST /api/v1/remediation-tasks/{task_id}/verify` — Verifies resolution exclusively against fresh post-change `Complete` telemetry confirming the finding passes (blocks closure on `Partial` / `Stale` collection).
+- `GET /api/v1/remediation-tasks/sla-summary` — Returns open, overdue, verified-resolved, and pending outbox event counts.

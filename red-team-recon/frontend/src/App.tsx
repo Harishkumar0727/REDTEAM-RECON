@@ -45,6 +45,9 @@ const ReconHistoryPage = lazy(() =>
 const ReportsPage = lazy(() =>
   import('@/pages/ReportsPage').then((m) => ({ default: m.ReportsPage })),
 );
+const RemediationQueuePage = lazy(() =>
+  import('@/pages/RemediationQueuePage').then((m) => ({ default: m.RemediationQueuePage })),
+);
 const AgentManagementPage = lazy(() =>
   import('@/pages/AgentManagementPage').then((m) => ({ default: m.AgentManagementPage })),
 );
@@ -93,6 +96,7 @@ export function App() {
                   <Route path="/risk" element={<RiskIntelligencePage />} />
                   <Route path="/ai-assistant" element={<AiAssistantPage />} />
                   <Route path="/history" element={<ReconHistoryPage />} />
+                  <Route path="/remediation" element={<RemediationQueuePage />} />
                   <Route path="/reports" element={<ReportsPage />} />
                   <Route path="/agents" element={<AgentManagementPage />} />
                   <Route path="/agents/:agentId" element={<AgentDetailPage />} />

@@ -5,6 +5,7 @@ from app.api.agent_routes import agent_router
 from app.api.drift_routes import drift_router
 from app.api.graph_routes import graph_router
 from app.api.policy_routes import policy_router
+from app.api.remediation_routes import remediation_router
 from app.api.risk_routes import risk_router
 from app.api.routes import router
 from app.api.threat_intel_routes import threat_intel_router
@@ -44,4 +45,5 @@ app.include_router(policy_router)
 app.include_router(risk_router)
 app.include_router(graph_router)
 app.include_router(drift_router)
+app.include_router(remediation_router)
 app.include_router(router)

@@ -30,6 +30,8 @@ import type {
   OverviewSummaryData,
   PredictiveRiskForecast,
   RemediationActionGroup,
+  RemediationSlaSummary,
+  RemediationTaskItem,
   Report,
   RiskAssessment,
   SimulatedAgent,
@@ -506,4 +508,43 @@ export const reconService = {
     signal?: AbortSignal,
   ): Promise<ApiResponse<PredictiveRiskForecast>> =>
     apiClient.request('/drift/predictions', { params: { assessmentId }, signal }),
+
+  getRemediationTasks: (
+    assessmentId: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<RemediationTaskItem[]>> =>
+    apiClient.request('/remediation-tasks', { params: { assessmentId }, signal }),
+
+  getRemediationSlaSummary: (
+    assessmentId: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResponse<RemediationSlaSummary>> =>
+    apiClient.request('/remediation-tasks/sla-summary', { params: { assessmentId }, signal }),
+
+  createRemediationTask: (input: {
+    assessmentId: string;
+    assetId: string;
+    findingId: string;
+    findingType: 'Vulnerability' | 'Configuration';
+    referenceOrRuleId: string;
+    title: string;
+    severity: string;
+    owner?: string;
+    team?: string;
+    recommendedAction?: string;
+  }): Promise<ApiResponse<RemediationTaskItem>> =>
+    apiClient.request('/remediation-tasks', { method: 'POST', body: input }),
+
+  transitionRemediationTask: (
+    taskId: string,
+    toStatus: string,
+    reason = '',
+  ): Promise<ApiResponse<RemediationTaskItem>> =>
+    apiClient.request(`/remediation-tasks/${taskId}/transition`, {
+      method: 'POST',
+      body: { toStatus, reason },
+    }),
+
+  verifyRemediationTask: (taskId: string): Promise<ApiResponse<RemediationTaskItem>> =>
+    apiClient.request(`/remediation-tasks/${taskId}/verify`, { method: 'POST', body: {} }),
 };

@@ -43,6 +43,8 @@ export const reconKeys = {
     ['attack-paths', assessmentId, includeInferred] as const,
   driftAlerts: (assessmentId: string) => ['drift-alerts', assessmentId] as const,
   driftPredictions: (assessmentId: string) => ['drift-predictions', assessmentId] as const,
+  remediationTasks: (assessmentId: string) => ['remediation-tasks', assessmentId] as const,
+  remediationSla: (assessmentId: string) => ['remediation-sla', assessmentId] as const,
   policies: ['policies'] as const,
   ruleExceptions: (assessmentId?: string) => ['rule-exceptions', assessmentId ?? 'all'] as const,
   reports: (assessmentId?: string) => ['reports', assessmentId ?? 'all'] as const,
@@ -603,6 +605,47 @@ export function useDriftFeedbackMutation(assessmentId: string) {
     }) => reconService.submitDriftFeedback(alertId, feedback, note ?? ''),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: reconKeys.driftAlerts(assessmentId) });
+      void qc.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
+  });
+}
+
+export function useRemediationTasksQuery(assessmentId: string) {
+  return useQuery({
+    queryKey: reconKeys.remediationTasks(assessmentId),
+    queryFn: ({ signal }) => reconService.getRemediationTasks(assessmentId, signal),
+    enabled: Boolean(assessmentId),
+  });
+}
+
+export function useRemediationSlaQuery(assessmentId: string) {
+  return useQuery({
+    queryKey: reconKeys.remediationSla(assessmentId),
+    queryFn: ({ signal }) => reconService.getRemediationSlaSummary(assessmentId, signal),
+    enabled: Boolean(assessmentId),
+  });
+}
+
+export function useTransitionRemediationMutation(assessmentId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ taskId, toStatus, reason }: { taskId: string; toStatus: string; reason?: string }) =>
+      reconService.transitionRemediationTask(taskId, toStatus, reason ?? ''),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: reconKeys.remediationTasks(assessmentId) });
+      void qc.invalidateQueries({ queryKey: reconKeys.remediationSla(assessmentId) });
+      void qc.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
+  });
+}
+
+export function useVerifyRemediationMutation(assessmentId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (taskId: string) => reconService.verifyRemediationTask(taskId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: reconKeys.remediationTasks(assessmentId) });
+      void qc.invalidateQueries({ queryKey: reconKeys.remediationSla(assessmentId) });
       void qc.invalidateQueries({ queryKey: ['audit-logs'] });
     },
   });

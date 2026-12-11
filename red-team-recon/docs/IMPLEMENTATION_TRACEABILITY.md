@@ -14,7 +14,7 @@ Maintained across all blueprint phases (Section 12).
 | Risk v2 | `risk_engine.py` + `risk_routes.py` + `RiskPolicy` + `RiskIntelligencePage.tsx` | **DONE (Phase 5)** | `backend/tests/test_phase_5_risk_v2.py` (reproducibility, KEV/EPSS gating, strict enum rejection, non-mutating what-if) |
 | Attack paths | `attack_path_engine.py` + `graph_routes.py` + `AttackSurfaceMapPage.tsx` | **DONE (Phase 6)** | `backend/tests/test_phase_6_attack_paths.py` (typed graph elements, provenance separation, unknown ACL caveats, bounded paths, crown jewels) |
 | Drift/anomaly | `drift_engine.py` + `drift_routes.py` + `change_engine.py` + `ReconHistoryPage.tsx` | **DONE (Phase 7)** | `backend/tests/test_phase_7_drift_predictive.py` (drift rules, suppression dedup, feedback preservation, history/coverage gated forecasts) |
-| Remediation workflow | `remediation_engine.py` + task service/routes | **PARTIAL (Phase 8)** | State transition, SLA & verification tests |
+| Remediation workflow | `remediation_ops_service.py` + `remediation_routes.py` + `RemediationQueuePage.tsx` | **DONE (Phase 8)** | `backend/tests/test_phase_8_remediation.py` (state machine, SLA, outbox, Partial block & Complete post-change verification) |
 | Evidence integrity | `evidence_service.py` + audit service + verifier CLI | **PENDING (Phase 9)** | Tamper detection & key rotation report |
 | Grounded AI | `backend/app/ai/` | **PARTIAL (Phase 10)** | Prompt injection, citation & evaluation results |
 | RBAC/tenancy | `core/security.py`, dependencies, models, query services | **PENDING (Phase 11)** | Cross-tenant negative test matrix |

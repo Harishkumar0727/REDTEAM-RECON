@@ -950,6 +950,47 @@ export interface PredictiveRiskForecast {
   departmentForecasts: Array<Record<string, unknown>>;
 }
 
+export interface RemediationTaskItem {
+  id: string;
+  assessmentId: string;
+  assetId: string;
+  assetHostname: string;
+  department: string;
+  findingId: string;
+  findingType: string;
+  referenceOrRuleId: string;
+  title: string;
+  severity: SeverityLevel;
+  status: string;
+  owner: string;
+  team: string;
+  recommendedAction: string;
+  approvedBy: string | null;
+  verificationEvidenceId: string | null;
+  verificationNotes: string;
+  slaDueAt: string;
+  isOverdue: boolean;
+  createdAt: string;
+  verifiedAt: string | null;
+  transitions: Array<{
+    id: string;
+    fromStatus: string | null;
+    toStatus: string;
+    actor: string;
+    reason: string;
+    verificationEvidenceId: string | null;
+    createdAt: string;
+  }>;
+}
+
+export interface RemediationSlaSummary {
+  totalTasks: number;
+  openTasks: number;
+  overdueTasks: number;
+  verifiedResolvedTasks: number;
+  outboxPendingEvents: number;
+}
+
 export interface HealthStatus {
   status: string;
   database: string;

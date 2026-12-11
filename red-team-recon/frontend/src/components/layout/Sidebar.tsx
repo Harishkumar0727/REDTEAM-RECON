@@ -11,6 +11,7 @@ import {
   GitCompare,
   History,
   LayoutDashboard,
+  ListChecks,
   Network,
   Rss,
   Server,
@@ -63,6 +64,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'ANALYSIS',
     items: [
       { to: '/history', label: 'History', icon: GitCompare },
+      { to: '/remediation', label: 'Remediation Queue', icon: ListChecks },
       { to: '/reports', label: 'Reports', icon: FileSpreadsheet },
     ],
   },
