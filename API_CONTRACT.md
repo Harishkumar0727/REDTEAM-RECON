@@ -97,3 +97,7 @@ All JSON endpoints live under `/api/v1` (`backend/app/api/routes.py`) and return
 ## 16. Phase 12 External Security Connectors (SIEM / ITSM / Notifications / Read-Only Cloud)
 - `GET /api/v1/integrations`, `POST /api/v1/integrations` — Lists and registers SIEM (`wazuh`, `splunk`, `elastic`, `sentinel`), ITSM (`jira`, `servicenow`), notification (`slack`, `teams`, `email`), and read-only cloud (`aws`, `azure`, `gcp`) connectors while strictly masking credentials.
 - `POST /api/v1/integrations/{id}/test`, `POST /api/v1/integrations/{id}/sync`, `POST /api/v1/integrations/{id}/dry-run-ticket`, `GET /api/v1/integrations/{id}/runs` — Tests connectivity, runs idempotent normalized syncs with rate-limit (429) tracking, and previews ITSM remediation ticket payloads.
+
+## 17. Phase 13 Production Readiness & Observability
+- `GET /api/v1/ready` — Deep readiness probe checking database queryability, active signing key status, and production profile hardening rules (`RTR_REQUIRE_AUTH`, non-default secrets, strict CORS origins).
+- All `/api/v1/*` responses propagate `X-Request-ID` with secret-redacted HTTP audit logging.

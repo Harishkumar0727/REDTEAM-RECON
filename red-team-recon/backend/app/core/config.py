@@ -66,5 +66,19 @@ class Settings(BaseSettings):
     def policies_dir(self) -> Path:
         return PROJECT_ROOT / "data" / "policies"
 
+    def validate_production_profile(self) -> list[str]:
+        """Return list of production hardening violations (empty if safe for prod)."""
+        violations: list[str] = []
+        if self.rtr_env.strip().lower() == "production":
+            if not self.rtr_require_auth:
+                violations.append("RTR_REQUIRE_AUTH must be true in production")
+            if self.rtr_ingestion_token == DEV_DEFAULT_TOKEN or len(self.rtr_ingestion_token) < 16:
+                violations.append("RTR_INGESTION_TOKEN uses insecure or short default")
+            if self.rtr_session_secret == DEV_DEFAULT_SESSION_SECRET or len(self.rtr_session_secret) < 16:
+                violations.append("RTR_SESSION_SECRET uses insecure or short default")
+            if "*" in self.rtr_cors_origins:
+                violations.append("RTR_CORS_ORIGINS wildcard '*' is forbidden in production")
+        return violations
+
 
 settings = Settings()

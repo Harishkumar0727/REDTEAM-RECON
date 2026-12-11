@@ -37,6 +37,11 @@ app = FastAPI(
 
 @app.middleware("http")
 async def rbac_and_tenant_middleware(request, call_next):
+    import logging
+    import uuid
+    from app.intelligence.evidence_service import sanitize_observed_value
+
+    req_id = request.headers.get("x-request-id") or f"req-{uuid.uuid4().hex[:12]}"
     path = request.url.path
     method = request.method.upper()
     auth_hdr = request.headers.get("authorization")
@@ -65,7 +70,9 @@ async def rbac_and_tenant_middleware(request, call_next):
         from app.database.session import get_db
         from app.services.auth_service import decode_and_verify_session_token, enforce_tenant_assessment_scope
         if not auth_hdr or not auth_hdr.lower().startswith("bearer "):
-            return JSONResponse(status_code=401, content={"detail": "Bearer authentication required."})
+            resp = JSONResponse(status_code=401, content={"detail": "Bearer authentication required."})
+            resp.headers["X-Request-ID"] = req_id
+            return resp
         try:
             principal = decode_and_verify_session_token(auth_hdr.split(" ", 1)[1].strip())
             req_perm = "assessment:read" if method == "GET" else "assessment:write"
@@ -95,10 +102,18 @@ async def rbac_and_tenant_middleware(request, call_next):
         except Exception as exc:
             from fastapi import HTTPException
             if isinstance(exc, HTTPException):
-                return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
-            return JSONResponse(status_code=401, content={"detail": str(exc)})
+                resp = JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+            else:
+                resp = JSONResponse(status_code=401, content={"detail": str(exc)})
+            resp.headers["X-Request-ID"] = req_id
+            return resp
 
-    return await call_next(request)
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = req_id
+    logging.getLogger("rtr.http").info(
+        sanitize_observed_value(f"request_id={req_id} method={method} path={path} status={response.status_code}")
+    )
+    return response
 
 app.add_middleware(
     CORSMiddleware,

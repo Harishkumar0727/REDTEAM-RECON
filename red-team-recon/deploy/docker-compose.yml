@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-redteamrecon}
+      POSTGRES_USER: ${POSTGRES_USER:-rtr_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in environment}
+    volumes:
+      - rtr_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rtr_app}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      RTR_ENV: production
+      RTR_REQUIRE_AUTH: "true"
+      RTR_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-rtr_app}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-redteamrecon}
+      RTR_INGESTION_TOKEN: ${RTR_INGESTION_TOKEN:?Set a 32+ char RTR_INGESTION_TOKEN}
+      RTR_SESSION_SECRET: ${RTR_SESSION_SECRET:?Set a 32+ char RTR_SESSION_SECRET}
+      RTR_CORS_ORIGINS: ${RTR_CORS_ORIGINS:-https://recon.example.com}
+      AI_ENABLED: "false"
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  rtr_pgdata:

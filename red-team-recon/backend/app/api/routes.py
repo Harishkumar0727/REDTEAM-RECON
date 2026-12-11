@@ -171,6 +171,29 @@ def health_check(db: Session = Depends(get_db)):
     )
 
 
+@router.get("/ready")
+def readiness_check(db: Session = Depends(get_db)):
+    """Deep readiness check verifying DB queryability, signing keys, and config posture."""
+    from sqlalchemy import text
+    from app.core.config import settings
+    from app.models.db_models import IntegritySigningKey
+
+    db.execute(text("SELECT 1"))
+    active_keys = db.query(IntegritySigningKey).filter(IntegritySigningKey.status == "Active").count()
+    prod_violations = settings.validate_production_profile()
+    return envelope(
+        {
+            "status": "ready" if not prod_violations else "degraded",
+            "environment": settings.rtr_env,
+            "database": "connected",
+            "authEnforced": settings.rtr_require_auth,
+            "activeSigningKeys": active_keys,
+            "productionPolicyViolations": prod_violations,
+        },
+        is_synthetic=False,
+    )
+
+
 @router.get("/organization")
 def get_organization(db: Session = Depends(get_db)):
     org = db.query(Organization).first()
