@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.agent_routes import agent_router
 from app.api.drift_routes import drift_router
 from app.api.graph_routes import graph_router
+from app.api.integrity_routes import integrity_router
 from app.api.policy_routes import policy_router
 from app.api.remediation_routes import remediation_router
 from app.api.risk_routes import risk_router
@@ -46,4 +47,5 @@ app.include_router(risk_router)
 app.include_router(graph_router)
 app.include_router(drift_router)
 app.include_router(remediation_router)
+app.include_router(integrity_router)
 app.include_router(router)

@@ -11,6 +11,7 @@ import type {
   AssetCoverageMetrics,
   AttackPathsResponse,
   AttackSurfaceExposure,
+  AuditChainVerification,
   AuditEvent,
   ConfigurationFinding,
   CorrelatedFinding,
@@ -34,6 +35,7 @@ import type {
   RemediationTaskItem,
   Report,
   RiskAssessment,
+  SignedReportManifest,
   SimulatedAgent,
   SimulatorConfig,
   SnapshotSummary,
@@ -547,4 +549,13 @@ export const reconService = {
 
   verifyRemediationTask: (taskId: string): Promise<ApiResponse<RemediationTaskItem>> =>
     apiClient.request(`/remediation-tasks/${taskId}/verify`, { method: 'POST', body: {} }),
+
+  verifyAuditChain: (signal?: AbortSignal): Promise<ApiResponse<AuditChainVerification>> =>
+    apiClient.request('/integrity/audit-verify', { signal }),
+
+  rotateSigningKey: (): Promise<ApiResponse<Record<string, unknown>>> =>
+    apiClient.request('/integrity/keys/rotate', { method: 'POST', body: {} }),
+
+  getReportManifest: (reportId: string): Promise<ApiResponse<SignedReportManifest>> =>
+    apiClient.request(`/reports/${reportId}/manifest`),
 };

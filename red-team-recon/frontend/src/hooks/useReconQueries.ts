@@ -55,6 +55,7 @@ export const reconKeys = {
     ['coverage', assessmentId, snapshotId] as const,
   aiStatus: ['ai-status'] as const,
   auditLogs: (assessmentId?: string) => ['audit-logs', assessmentId ?? 'all'] as const,
+  auditVerify: ['audit-verify'] as const,
 };
 
 export function useHealthQuery() {
@@ -646,6 +647,24 @@ export function useVerifyRemediationMutation(assessmentId: string) {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: reconKeys.remediationTasks(assessmentId) });
       void qc.invalidateQueries({ queryKey: reconKeys.remediationSla(assessmentId) });
+      void qc.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
+  });
+}
+
+export function useAuditVerifyQuery() {
+  return useQuery({
+    queryKey: reconKeys.auditVerify,
+    queryFn: ({ signal }) => reconService.verifyAuditChain(signal),
+  });
+}
+
+export function useRotateSigningKeyMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => reconService.rotateSigningKey(),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: reconKeys.auditVerify });
       void qc.invalidateQueries({ queryKey: ['audit-logs'] });
     },
   });

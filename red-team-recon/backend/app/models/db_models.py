@@ -434,6 +434,7 @@ class EvidenceRecord(Base):
     data_source: Mapped[str] = mapped_column(String(160), nullable=False)
     reference_or_rule_id: Mapped[str] = mapped_column(String(120), nullable=False)
     analysis_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False, default="")
     is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
     superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
@@ -772,6 +773,9 @@ class AuditEventRecord(Base):
     assessment_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     result: Mapped[str] = mapped_column(String(32), nullable=False)
     details: Mapped[str] = mapped_column(Text, nullable=False)
+    previous_hash: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    event_hash: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    key_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
 
 class AgentPolicy(Base):
@@ -1215,6 +1219,44 @@ class RemediationOutbox(Base):
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="Pending")  # Pending|Dispatched|Failed
     retry_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class IntegritySigningKey(Base):
+    __tablename__ = "integrity_signing_keys"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    algorithm: Mapped[str] = mapped_column(String(32), nullable=False, default="Ed25519")
+    public_key_pem: Mapped[str] = mapped_column(Text, nullable=False)
+    private_key_pem: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="Active")  # Active|Retired
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    retired_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AuditCheckpoint(Base):
+    __tablename__ = "audit_checkpoints"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tip_event_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    tip_event_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    event_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    key_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    signature_b64: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class RetentionPolicy(Base):
+    __tablename__ = "retention_policies"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, unique=True, index=True
+    )
+    retention_days: Mapped[int] = mapped_column(Integer, nullable=False, default=365)
+    legal_hold: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    hold_reason: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    updated_by: Mapped[str] = mapped_column(String(120), nullable=False, default="System Default")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 Index("ix_assets_assessment_priority", Asset.assessment_id, Asset.investigation_priority)

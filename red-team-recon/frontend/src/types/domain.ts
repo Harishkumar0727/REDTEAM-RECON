@@ -991,6 +991,27 @@ export interface RemediationSlaSummary {
   outboxPendingEvents: number;
 }
 
+export interface AuditChainVerification {
+  valid: boolean;
+  chainedEventCount: number;
+  tamperedEventIds: string[];
+  checkpointCount: number;
+  invalidCheckpointIds: string[];
+  tipHash: string;
+}
+
+export interface SignedReportManifest {
+  manifestVersion: string;
+  reportId: string;
+  assessmentId: string;
+  snapshotId: string;
+  reportContentHash: string;
+  auditChainTipHash: string;
+  keyId: string;
+  publicKeyPem: string;
+  signatureB64: string;
+}
+
 export interface HealthStatus {
   status: string;
   database: string;

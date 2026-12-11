@@ -78,3 +78,9 @@ All JSON endpoints live under `/api/v1` (`backend/app/api/routes.py`) and return
 - `POST /api/v1/remediation-tasks/{task_id}/transition` — Enforces state machine (`Proposed -> Assigned -> In Progress -> Awaiting Verification -> Blocked | Rejected | Risk Accepted`) with append-only transition logs.
 - `POST /api/v1/remediation-tasks/{task_id}/verify` — Verifies resolution exclusively against fresh post-change `Complete` telemetry confirming the finding passes (blocks closure on `Partial` / `Stale` collection).
 - `GET /api/v1/remediation-tasks/sla-summary` — Returns open, overdue, verified-resolved, and pending outbox event counts.
+
+## 13. Phase 9 Evidence Integrity, Audit Hash Chaining & Export Manifest Verification
+- `GET /api/v1/integrity/audit-verify` — Verifies canonical SHA-256 hash chain across `audit_events` and Ed25519 checkpoint signatures (detects tampering).
+- `POST /api/v1/integrity/checkpoints`, `GET /api/v1/integrity/keys`, `POST /api/v1/integrity/keys/rotate` — Signs audit checkpoints and rotates Ed25519 keys while retaining retired public verification keys.
+- `GET /api/v1/reports/{report_id}/manifest` — Emits Ed25519-signed export manifest verifiable offline via `backend/verify_export.py`.
+- `GET /api/v1/retention-policies`, `PUT /api/v1/retention-policies/{assessment_id}` — Manages assessment retention days and legal hold protections.

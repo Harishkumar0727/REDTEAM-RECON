@@ -152,3 +152,17 @@ def ensure_schema_migrations(target_engine: Engine) -> None:
         asset_cols = _column_info(conn, "assets")
         if asset_cols and "is_crown_jewel" not in asset_cols:
             conn.execute(text("ALTER TABLE assets ADD COLUMN is_crown_jewel BOOLEAN NOT NULL DEFAULT 0"))
+
+        ev_cols = _column_info(conn, "evidence_records")
+        if ev_cols and "content_hash" not in ev_cols:
+            conn.execute(text("ALTER TABLE evidence_records ADD COLUMN content_hash VARCHAR(64) NOT NULL DEFAULT ''"))
+
+        aud_cols = _column_info(conn, "audit_events")
+        if aud_cols:
+            for col_name, ddl in (
+                ("previous_hash", "ALTER TABLE audit_events ADD COLUMN previous_hash VARCHAR(64) NOT NULL DEFAULT ''"),
+                ("event_hash", "ALTER TABLE audit_events ADD COLUMN event_hash VARCHAR(64) NOT NULL DEFAULT ''"),
+                ("key_id", "ALTER TABLE audit_events ADD COLUMN key_id VARCHAR(64)"),
+            ):
+                if col_name not in aud_cols:
+                    conn.execute(text(ddl))

@@ -135,16 +135,46 @@ def reset_synthetic_data(db_path: Path, confirm_token: str | None = None) -> int
             )
             conn.execute("UPDATE assessments SET revision = revision + 1")
 
+            import hashlib
+            import json
+            now_ts = datetime.now(timezone.utc)
+            ev_id = f"AUD-{uuid.uuid4().hex[:12].upper()}"
+            details_txt = (
+                f"Cleared {synth_count} synthetic endpoint(s) while preserving {non_synth_count} non-synthetic endpoint(s), reports, assessments, and audit trail."
+            )
+            prev_row = conn.execute(
+                "SELECT event_hash FROM audit_events WHERE event_hash != '' ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            prev_h = prev_row[0] if prev_row else ("0" * 64)
+            ev_h = hashlib.sha256(
+                json.dumps(
+                    {
+                        "id": ev_id,
+                        "timestamp": now_ts.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+                        "event_type": "DEMO_DATA_RESET",
+                        "actor": "reset_demo.py",
+                        "assessment_id": "ALL",
+                        "result": "Success",
+                        "details": details_txt,
+                        "previous_hash": prev_h,
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    ensure_ascii=False,
+                ).encode("utf-8")
+            ).hexdigest()
             conn.execute(
-                "INSERT INTO audit_events (id, timestamp, event_type, actor, assessment_id, result, details) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO audit_events (id, timestamp, event_type, actor, assessment_id, result, details, previous_hash, event_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
-                    f"AUD-{uuid.uuid4().hex[:12].upper()}",
-                    datetime.now(timezone.utc).isoformat(),
+                    ev_id,
+                    now_ts.strftime("%Y-%m-%d %H:%M:%S.%f"),
                     "DEMO_DATA_RESET",
                     "reset_demo.py",
                     "ALL",
                     "Success",
-                    f"Cleared {synth_count} synthetic endpoint(s) while preserving {non_synth_count} non-synthetic endpoint(s), reports, assessments, and audit trail.",
+                    details_txt,
+                    prev_h,
+                    ev_h,
                 ),
             )
             conn.execute("COMMIT")

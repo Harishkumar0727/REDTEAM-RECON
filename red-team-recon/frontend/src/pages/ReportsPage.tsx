@@ -164,6 +164,12 @@ export function ReportsPage() {
     });
   };
 
+  const handleDownloadSignedManifest = async () => {
+    if (!effectiveReportId) return;
+    const res = await reconService.getReportManifest(effectiveReportId);
+    downloadJson(`manifest_${effectiveReportId}.json`, res.data);
+  };
+
   const handleDownloadPdf = () => {
     if (!effectiveReportId) return;
     window.open(
@@ -240,10 +246,19 @@ export function ReportsPage() {
           actions={
             <>
               {effectiveReportId && (
-                <Button variant="secondary" size="sm" onClick={handleDownloadPdf}>
-                  <Download className="h-4 w-4 text-[#EF4444]" />
-                  Download PDF
-                </Button>
+                <>
+                  <Button variant="secondary" size="sm" onClick={handleDownloadPdf}>
+                    <Download className="h-4 w-4 text-[#EF4444]" />
+                    Download PDF
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void handleDownloadSignedManifest()}
+                  >
+                    Signed Manifest
+                  </Button>
+                </>
               )}
               <ExportMenu
                 label="Export"

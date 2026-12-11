@@ -14,13 +14,15 @@ import {
 } from '@/components/security/SharedPrimitives';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/input';
-import { useAuditLogsQuery } from '@/hooks/useReconQueries';
+import { useAuditLogsQuery, useAuditVerifyQuery, useRotateSigningKeyMutation } from '@/hooks/useReconQueries';
 import type { AuditEvent } from '@/types/domain';
 import { formatUtcTimestamp } from '@/utils/formatters';
 
 export function AuditLogsPage() {
   const { assessmentId } = useWorkspace();
   const logsQuery = useAuditLogsQuery(assessmentId);
+  const verifyQuery = useAuditVerifyQuery();
+  const rotateKeyMut = useRotateSigningKeyMutation();
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [resultFilter, setResultFilter] = useState('ALL');
@@ -124,12 +126,42 @@ export function AuditLogsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Audit Logs"
-        meta={<DataSourceIndicator compact label="Backend Audit Trail" variant="info" />}
+        meta={
+          <div className="flex flex-wrap items-center gap-2">
+            <DataSourceIndicator compact label="Backend Audit Trail" variant="info" />
+            {verifyQuery.data?.data && (
+              <span
+                className={`rounded border px-2 py-0.5 font-mono-tech text-[11px] ${
+                  verifyQuery.data.data.valid
+                    ? 'border-[#22C55E]/40 bg-[#22C55E]/15 text-[#86EFAC]'
+                    : 'border-[#EF4444]/40 bg-[#EF4444]/15 text-[#FCA5A5]'
+                }`}
+              >
+                {verifyQuery.data.data.valid
+                  ? `Chain Verified (${verifyQuery.data.data.chainedEventCount} chained)`
+                  : `TAMPER DETECTED (${verifyQuery.data.data.tamperedEventIds.length})`}
+              </span>
+            )}
+          </div>
+        }
         actions={
-          <Button variant="secondary" size="sm" onClick={() => void logsQuery.refetch()}>
-            <RefreshCw className="h-4 w-4" />
-            Refresh
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => rotateKeyMut.mutate()}
+              disabled={rotateKeyMut.isPending}
+            >
+              Rotate Signing Key
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => void verifyQuery.refetch()}>
+              Verify Chain
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => void logsQuery.refetch()}>
+              <RefreshCw className="h-4 w-4" />
+              Refresh
+            </Button>
+          </div>
         }
       />
 

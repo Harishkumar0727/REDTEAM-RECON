@@ -15,7 +15,7 @@ Maintained across all blueprint phases (Section 12).
 | Attack paths | `attack_path_engine.py` + `graph_routes.py` + `AttackSurfaceMapPage.tsx` | **DONE (Phase 6)** | `backend/tests/test_phase_6_attack_paths.py` (typed graph elements, provenance separation, unknown ACL caveats, bounded paths, crown jewels) |
 | Drift/anomaly | `drift_engine.py` + `drift_routes.py` + `change_engine.py` + `ReconHistoryPage.tsx` | **DONE (Phase 7)** | `backend/tests/test_phase_7_drift_predictive.py` (drift rules, suppression dedup, feedback preservation, history/coverage gated forecasts) |
 | Remediation workflow | `remediation_ops_service.py` + `remediation_routes.py` + `RemediationQueuePage.tsx` | **DONE (Phase 8)** | `backend/tests/test_phase_8_remediation.py` (state machine, SLA, outbox, Partial block & Complete post-change verification) |
-| Evidence integrity | `evidence_service.py` + audit service + verifier CLI | **PENDING (Phase 9)** | Tamper detection & key rotation report |
+| Evidence integrity | `evidence_service.py` + `audit_service.py` + `integrity_service.py` + `verify_export.py` | **DONE (Phase 9)** | `backend/tests/test_phase_9_integrity.py` (evidence SHA-256, audit hash-chain tamper detection, key rotation, signed manifest + offline CLI) |
 | Grounded AI | `backend/app/ai/` | **PARTIAL (Phase 10)** | Prompt injection, citation & evaluation results |
 | RBAC/tenancy | `core/security.py`, dependencies, models, query services | **PENDING (Phase 11)** | Cross-tenant negative test matrix |
 | PostgreSQL/migrations | Database config + Alembic | **PENDING (Phase 11)** | Upgrade/restore rehearsal |

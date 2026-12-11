@@ -1,7 +1,9 @@
 from datetime import datetime
+import hashlib
 import re
 import uuid
 from sqlalchemy.orm import Session
+from app.core.security import canonical_json_bytes
 from app.intelligence.schemas import ANALYSIS_POLICY_VERSION
 from app.models.db_models import EvidenceRecord
 
@@ -31,17 +33,34 @@ def record_evidence(
     is_current: bool = True,
     superseded_at: datetime | None = None,
 ) -> EvidenceRecord:
+    sanitized = sanitize_observed_value(observed_value)
+    canonical_digest = hashlib.sha256(
+        canonical_json_bytes(
+            {
+                "assessment_id": assessment_id,
+                "asset_id": asset_id,
+                "observation_id": observation_id,
+                "observation_category": observation_category,
+                "observed_value": sanitized,
+                "collected_at": collected_at.isoformat(),
+                "data_source": data_source,
+                "reference_or_rule_id": reference_or_rule_id,
+                "analysis_version": analysis_version,
+            }
+        )
+    ).hexdigest()
     ev = EvidenceRecord(
         id=f"EVD-{uuid.uuid4().hex[:12].upper()}",
         assessment_id=assessment_id,
         asset_id=asset_id,
         observation_id=observation_id,
         observation_category=observation_category,
-        observed_value=sanitize_observed_value(observed_value),
+        observed_value=sanitized,
         collected_at=collected_at,
         data_source=data_source,
         reference_or_rule_id=reference_or_rule_id,
         analysis_version=analysis_version,
+        content_hash=canonical_digest,
         is_current=is_current,
         superseded_at=superseded_at,
     )
