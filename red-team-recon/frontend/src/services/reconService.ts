@@ -36,6 +36,7 @@ import type {
   PolicyPackSummary,
   RuleExceptionSummary,
   VulnerabilityFinding,
+  WhatIfSimulationResult,
 } from '@/types/domain';
 
 export const reconService = {
@@ -449,4 +450,19 @@ export const reconService = {
 
   approveRuleException: (exceptionId: string): Promise<ApiResponse<RuleExceptionSummary>> =>
     apiClient.request(`/rule-exceptions/${exceptionId}/approve`, { method: 'POST', body: {} }),
+
+  simulateRiskWhatIf: (input: {
+    assessmentId: string;
+    snapshotId?: string;
+    weights?: {
+      severity: number;
+      businessCriticality: number;
+      observedExposure: number;
+      threatContext: number;
+    };
+    criticalityOverride?: string | null;
+    riskAppetite?: number;
+    assumePatchedFindingIds?: string[];
+  }): Promise<ApiResponse<WhatIfSimulationResult>> =>
+    apiClient.request('/risks/what-if', { method: 'POST', body: input }),
 };

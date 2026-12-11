@@ -32,7 +32,7 @@ import {
   CHART_TOOLTIP_BASE,
 } from '@/config/chartTheme';
 import { PRIORITY_BANDS } from '@/config/constants';
-import { useAssetsQuery, useRisksQuery } from '@/hooks/useReconQueries';
+import { useAssetsQuery, useRisksQuery, useWhatIfSimulationMutation } from '@/hooks/useReconQueries';
 import type {
   BusinessCriticality,
   DepartmentName,
@@ -52,6 +52,9 @@ export function RiskIntelligencePage() {
   const [bandFilter, setBandFilter] = useState<'ALL' | PriorityBand>('ALL');
   const [deptFilter, setDeptFilter] = useState<'ALL' | DepartmentName>('ALL');
   const [selectedRisk, setSelectedRisk] = useState<RiskAssessment | null>(null);
+  const [appetiteThreshold, setAppetiteThreshold] = useState(70);
+  const [simCritOverride, setSimCritOverride] = useState<string>('NONE');
+  const whatIfMutation = useWhatIfSimulationMutation();
 
   const risks = useMemo(() => risksQuery.data?.data ?? [], [risksQuery.data]);
   const assets = useMemo(() => assetsQuery.data?.data ?? [], [assetsQuery.data]);
@@ -330,6 +333,80 @@ export function RiskIntelligencePage() {
             </section>
           </div>
 
+          {/* Non-Mutating What-If Sensitivity Simulation */}
+          <section className="rounded-[10px] border border-[#303030] bg-[#151515] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-[16px] font-semibold text-[#F5F5F5]">
+                  What-If Risk Sensitivity Explorer (Simulation Only)
+                </h3>
+                <p className="text-[12px] text-[#858585]">
+                  Preview hypothetical appetite thresholds or criticality changes without modifying persisted finding scores.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <NativeSelect
+                  aria-label="Simulate business criticality override"
+                  value={simCritOverride}
+                  onChange={(e) => setSimCritOverride(e.target.value)}
+                >
+                  <option value="NONE">Keep Observed Criticality</option>
+                  <option value="Critical">Assume Critical Assets</option>
+                  <option value="High">Assume High Criticality</option>
+                  <option value="Medium">Assume Medium Criticality</option>
+                </NativeSelect>
+                <NativeSelect
+                  aria-label="Risk appetite threshold"
+                  value={String(appetiteThreshold)}
+                  onChange={(e) => setAppetiteThreshold(Number(e.target.value))}
+                >
+                  <option value="50">Appetite Threshold: 50</option>
+                  <option value="70">Appetite Threshold: 70</option>
+                  <option value="85">Appetite Threshold: 85</option>
+                </NativeSelect>
+                <button
+                  type="button"
+                  onClick={() =>
+                    whatIfMutation.mutate({
+                      assessmentId,
+                      snapshotId,
+                      criticalityOverride: simCritOverride === 'NONE' ? null : simCritOverride,
+                      riskAppetite: appetiteThreshold,
+                    })
+                  }
+                  disabled={whatIfMutation.isPending}
+                  className="rounded border border-[#444444] bg-[#222222] px-3 py-1.5 text-[12px] font-medium text-[#F5F5F5] hover:bg-[#303030] disabled:opacity-50"
+                >
+                  {whatIfMutation.isPending ? 'Simulating...' : 'Run What-If Preview'}
+                </button>
+              </div>
+            </div>
+            {whatIfMutation.data?.data && (
+              <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#242424] pt-4 text-[13px] sm:grid-cols-3">
+                <div className="rounded border border-[#303030] bg-[#111111] p-3">
+                  <span className="text-[#858585]">Avg Score (Before → After)</span>
+                  <div className="mt-1 font-mono-tech text-[15px] text-[#F5F5F5]">
+                    {whatIfMutation.data.data.summary.averageScoreBefore ?? 'N/A'} →{' '}
+                    {whatIfMutation.data.data.summary.averageScoreAfter ?? 'N/A'}
+                  </div>
+                </div>
+                <div className="rounded border border-[#303030] bg-[#111111] p-3">
+                  <span className="text-[#858585]">Above Appetite ({appetiteThreshold})</span>
+                  <div className="mt-1 font-mono-tech text-[15px] text-[#F59E0B]">
+                    {whatIfMutation.data.data.summary.aboveAppetiteBefore} →{' '}
+                    {whatIfMutation.data.data.summary.aboveAppetiteAfter}
+                  </div>
+                </div>
+                <div className="rounded border border-[#303030] bg-[#111111] p-3">
+                  <span className="text-[#858585]">Persisted Changes</span>
+                  <div className="mt-1 font-mono-tech text-[15px] text-[#22C55E]">
+                    None (Read-Only Simulation)
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
+
           {/* Assets by Priority */}
           <section className="rounded-[10px] border border-[#303030] bg-[#151515] p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -517,12 +594,26 @@ export function RiskIntelligencePage() {
                 </span>
               </div>
               <div className="rounded-[8px] border border-[#303030] bg-[#111111] p-3.5">
-                <span className="block text-[12px] text-[#858585]">Evidence Confidence</span>
-                <span className="mt-1 block font-mono-tech text-[16px] font-semibold text-[#F5F5F5]">
-                  {selectedRisk.evidenceConfidence}
+                <span className="block text-[12px] text-[#858585]">Evidence Confidence & Appetite</span>
+                <span className="mt-1 block font-mono-tech text-[15px] font-semibold text-[#F5F5F5]">
+                  {selectedRisk.evidenceConfidence} · {selectedRisk.appetiteStatus ?? 'Within Tolerance'}
                 </span>
               </div>
             </div>
+            {(selectedRisk.kevApplied || typeof selectedRisk.epssSignal === 'number') && (
+              <div className="flex flex-wrap gap-2 text-[12px]">
+                {selectedRisk.kevApplied && (
+                  <span className="rounded border border-[#EF4444]/40 bg-[#EF4444]/15 px-2 py-1 font-medium text-[#FCA5A5]">
+                    CISA KEV Confirmed Exploited
+                  </span>
+                )}
+                {typeof selectedRisk.epssSignal === 'number' && (
+                  <span className="rounded border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-2 py-1 font-mono-tech text-[#FCD34D]">
+                    EPSS Probability: {(selectedRisk.epssSignal * 100).toFixed(1)}%
+                  </span>
+                )}
+              </div>
+            )}
 
             {selectedRisk.insufficientEvidence && (
               <div className="rounded-[8px] border border-[#EF4444]/40 bg-[#361010] p-3.5 text-[13px] text-[#FCA5A5]">

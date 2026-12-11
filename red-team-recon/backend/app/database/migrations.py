@@ -137,3 +137,14 @@ def ensure_schema_migrations(target_engine: Engine) -> None:
             ):
                 if col_name not in cfg_cols:
                     conn.execute(text(ddl))
+
+        ra_cols = _column_info(conn, "risk_assessments")
+        if ra_cols:
+            for col_name, ddl in (
+                ("factor_breakdown_json", "ALTER TABLE risk_assessments ADD COLUMN factor_breakdown_json JSON NOT NULL DEFAULT '[]'"),
+                ("kev_applied", "ALTER TABLE risk_assessments ADD COLUMN kev_applied BOOLEAN NOT NULL DEFAULT 0"),
+                ("epss_signal", "ALTER TABLE risk_assessments ADD COLUMN epss_signal FLOAT"),
+                ("appetite_status", "ALTER TABLE risk_assessments ADD COLUMN appetite_status VARCHAR(32) NOT NULL DEFAULT 'Within Tolerance'"),
+            ):
+                if col_name not in ra_cols:
+                    conn.execute(text(ddl))

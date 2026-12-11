@@ -385,7 +385,46 @@ export interface RiskAssessment {
   missingFactors: string[];
   evidenceConfidence: 'High' | 'Moderate' | 'Limited';
   explanation: string;
+  factorBreakdown?: Array<{
+    factor: string;
+    rawInput: string;
+    score: number | null;
+    baseWeight: number;
+    effectiveWeight: number;
+    contribution: number | null;
+    status: string;
+    rationale: string;
+  }>;
+  kevApplied?: boolean;
+  epssSignal?: number | null;
+  appetiteStatus?: string;
   isSimulated: boolean;
+}
+
+export interface WhatIfSimulationResult {
+  isSimulationOnly: boolean;
+  persistedChanges: boolean;
+  riskAppetiteThreshold: number;
+  summary: {
+    averageScoreBefore: number | null;
+    averageScoreAfter: number | null;
+    aboveAppetiteBefore: number;
+    aboveAppetiteAfter: number;
+    itemsEvaluated: number;
+  };
+  items: Array<{
+    riskId: string;
+    findingId: string;
+    findingTitle: string;
+    assetHostname: string;
+    originalScore: number | null;
+    originalBand: string;
+    simulatedScore: number | null;
+    simulatedBand: string;
+    delta: number | null;
+    coveragePercent: number;
+    appetiteStatus: string;
+  }>;
 }
 
 export interface HistoricalChange {

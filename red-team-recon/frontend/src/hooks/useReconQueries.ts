@@ -530,6 +530,24 @@ export function useCreateRuleExceptionMutation() {
   });
 }
 
+export function useWhatIfSimulationMutation() {
+  return useMutation({
+    mutationFn: (input: {
+      assessmentId: string;
+      snapshotId?: string;
+      weights?: {
+        severity: number;
+        businessCriticality: number;
+        observedExposure: number;
+        threatContext: number;
+      };
+      criticalityOverride?: string | null;
+      riskAppetite?: number;
+      assumePatchedFindingIds?: string[];
+    }) => reconService.simulateRiskWhatIf(input),
+  });
+}
+
 export function useRevokeAgentMutation() {
   const qc = useQueryClient();
   return useMutation({

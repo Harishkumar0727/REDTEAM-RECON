@@ -628,6 +628,10 @@ class RiskAssessment(Base):
     observation_id: Mapped[str] = mapped_column(String(64), nullable=False, default="", index=True)
     is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
     explanation: Mapped[str] = mapped_column(Text, nullable=False)
+    factor_breakdown_json: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    kev_applied: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    epss_signal: Mapped[float | None] = mapped_column(Float, nullable=True)
+    appetite_status: Mapped[str] = mapped_column(String(32), nullable=False, default="Within Tolerance")
 
 
 class HistoricalEvent(Base):
@@ -1051,6 +1055,20 @@ class RuleException(Base):
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class RiskPolicy(Base):
+    __tablename__ = "risk_policies"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, unique=True, index=True
+    )
+    policy_version: Mapped[str] = mapped_column(String(64), nullable=False, default="rtr.risk.v2.0")
+    weights_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    risk_appetite_threshold: Mapped[int] = mapped_column(Integer, nullable=False, default=70)
+    updated_by: Mapped[str] = mapped_column(String(120), nullable=False, default="Initial Database Seed")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 Index("ix_assets_assessment_priority", Asset.assessment_id, Asset.investigation_priority)

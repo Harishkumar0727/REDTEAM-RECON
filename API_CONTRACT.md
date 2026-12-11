@@ -58,3 +58,7 @@ All JSON endpoints live under `/api/v1` (`backend/app/api/routes.py`) and return
 - `GET /api/v1/policies`, `POST /api/v1/policies` — Lists and validates/upserts declarative versioned `PolicyPack` bundles (`baseline`, `hardened`, `server`, `workstation`, `custom`) with advisory benchmark mapping references.
 - `PUT /api/v1/assessments/{assessment_id}/policy-profile` — Sets an assessment's active `policyProfile` and `policyVersion` while preserving previously frozen historical snapshots untouched.
 - `GET /api/v1/rule-exceptions`, `POST /api/v1/rule-exceptions`, `POST /api/v1/rule-exceptions/{id}/approve|revoke`, `POST /api/v1/rule-exceptions/expire-check` — Time-bounded, owner-attributed exception approval, linkage, expiry enforcement, and audit logging.
+
+## 9. Phase 5 Explainable Risk Engine v2 & Non-Mutating What-If Endpoints
+- `GET /api/v1/risk-policies`, `PUT /api/v1/risk-policies/{assessment_id}` — Configures per-assessment versioned risk weights (validated to sum to 1.0), `rtr.risk.v3.0` / `rtr.risk.v2.0`, and organizational risk appetite thresholds without altering frozen snapshots.
+- `POST /api/v1/risks/what-if` — Pure non-mutating sensitivity simulation previewing weight adjustments, criticality overrides, appetite thresholds, or assumed remediations without altering persisted findings.

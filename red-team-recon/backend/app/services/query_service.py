@@ -641,6 +641,10 @@ def serialize_risk(db: Session, r: RiskAssessment, snapshot_id: str = "current")
         "missingFactors": r.missing_factors_json,
         "evidenceConfidence": r.evidence_confidence,
         "explanation": r.explanation,
+        "factorBreakdown": getattr(r, "factor_breakdown_json", []) or [],
+        "kevApplied": getattr(r, "kev_applied", False),
+        "epssSignal": getattr(r, "epss_signal", None),
+        "appetiteStatus": getattr(r, "appetite_status", "Within Tolerance"),
         "isSimulated": False,
     }
 

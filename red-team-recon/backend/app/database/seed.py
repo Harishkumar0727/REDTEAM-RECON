@@ -280,6 +280,26 @@ def initialize_database(db: Session, target_engine=None) -> None:
                 )
                 db.flush()
 
+    # Default Risk Policy (Phase 5)
+    from app.models.db_models import RiskPolicy
+
+    if db.get(RiskPolicy, "RP-DEFAULT") is None:
+        db.add(
+            RiskPolicy(
+                id="RP-DEFAULT",
+                assessment_id=DEFAULT_ASSESSMENT_ID,
+                policy_version="rtr.risk.v2.0",
+                weights_json={
+                    "severity": 0.40,
+                    "businessCriticality": 0.25,
+                    "observedExposure": 0.20,
+                    "threatContext": 0.15,
+                },
+                risk_appetite_threshold=70,
+                updated_by="Initial Database Seed",
+            )
+        )
+
     # Default Advisory Sources (Phase 3)
     from app.models.db_models import AdvisorySource
 
