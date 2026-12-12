@@ -266,6 +266,7 @@ def create_assessment(payload: CreateAssessmentInput, db: Session = Depends(get_
         authorized_boundary=payload.scope.authorizedBoundary,
     )
     db.add(assessment)
+    db.flush()
     db.add(scope)
     record_audit(
         db,

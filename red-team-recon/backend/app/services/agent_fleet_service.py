@@ -289,6 +289,8 @@ def complete_enrollment(
     enr.enrolled_agent_id = agent_id
 
     db.add(agent)
+    # Flush parent EndpointAgent before inserting child AgentKey when SQLite PRAGMA foreign_keys=ON.
+    db.flush()
     db.add(agent_key)
     record_audit(
         db,

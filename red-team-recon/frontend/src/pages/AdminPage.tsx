@@ -73,33 +73,33 @@ export function AdminPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <MetricPanel label="Organizations (Tenants)" value={orgs.length} />
-        <MetricPanel label="Provisioned Identities" value={users.length} accentColor="#22C55E" />
+        <MetricPanel label="Provisioned Identities" value={users.length} accentColor="#C6F432" />
         <MetricPanel label="Background Jobs" value={jobs.length} />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="space-y-3 rounded-[10px] border border-[#303030] bg-[#151515] p-5">
-          <h3 className="text-[16px] font-semibold text-[#F5F5F5]">Organizations (Tenants)</h3>
+        <section className="space-y-3 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5">
+          <h3 className="text-[16px] font-semibold text-[#FFFFFF]">Organizations (Tenants)</h3>
           {orgs.map((o) => (
             <div
               key={o.id}
-              className="flex items-center justify-between rounded-[8px] border border-[#303030] bg-[#111111] p-3 text-[13px]"
+              className="flex items-center justify-between rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3 text-[13px]"
             >
               <div>
-                <div className="font-medium text-[#F5F5F5]">{o.name}</div>
-                <div className="text-[12px] text-[#858585]">
+                <div className="font-medium text-[#FFFFFF]">{o.name}</div>
+                <div className="text-[12px] text-[#7C828E]">
                   {o.industry} · {o.domain}
                 </div>
               </div>
-              <span className="font-mono-tech text-[12px] text-[#A3A3A3]">{o.id}</span>
+              <span className="font-mono-tech text-[12px] text-[#A6ACB8]">{o.id}</span>
             </div>
           ))}
         </section>
 
-        <section className="space-y-3 rounded-[10px] border border-[#303030] bg-[#151515] p-5">
+        <section className="space-y-3 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5">
           <div className="flex items-center justify-between">
-            <h3 className="text-[16px] font-semibold text-[#F5F5F5]">RBAC Directory</h3>
-            <span className="font-mono-tech text-[11px] text-[#858585]">
+            <h3 className="text-[16px] font-semibold text-[#FFFFFF]">RBAC Directory</h3>
+            <span className="font-mono-tech text-[11px] text-[#7C828E]">
               Filter Preview: {selectedRole}
             </span>
           </div>
@@ -112,8 +112,8 @@ export function AdminPage() {
                   onClick={() => setSelectedRole(r)}
                   className={`rounded border px-2 py-0.5 text-[11px] ${
                     selectedRole === r
-                      ? 'border-[#DC2626] bg-[#361010] text-[#F5F5F5]'
-                      : 'border-[#303030] bg-[#111111] text-[#A3A3A3]'
+                      ? 'border-[#C6F432] bg-[#1F2610] text-[#C6F432]'
+                      : 'border-[#2A2D33] bg-[#111214] text-[#A6ACB8] hover:text-[#FFFFFF]'
                   }`}
                 >
                   {r}
@@ -126,15 +126,15 @@ export function AdminPage() {
             .map((u) => (
               <div
                 key={u.id}
-                className="flex items-center justify-between rounded-[8px] border border-[#303030] bg-[#111111] p-3 text-[13px]"
+                className="flex items-center justify-between rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3 text-[13px]"
               >
                 <div>
-                  <div className="font-medium text-[#F5F5F5]">{u.displayName}</div>
-                  <div className="font-mono-tech text-[11px] text-[#858585]">
+                  <div className="font-medium text-[#FFFFFF]">{u.displayName}</div>
+                  <div className="font-mono-tech text-[11px] text-[#7C828E]">
                     {u.email} · {u.organizationId} · {u.mfaEnabled ? 'MFA Enabled' : 'MFA Off'}
                   </div>
                 </div>
-                <span className="rounded border border-[#303030] bg-[#090909] px-2 py-0.5 font-mono-tech text-[11px] text-[#FF6666]">
+                <span className="rounded border border-[#2A2D33] bg-[#0B0B0C] px-2 py-0.5 font-mono-tech text-[11px] text-[#C6F432]">
                   {u.role}
                 </span>
               </div>

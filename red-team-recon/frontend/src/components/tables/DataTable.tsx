@@ -79,15 +79,15 @@ export function DataTable<TData>({
         : 'px-3 py-3';
 
   return (
-    <div className="overflow-hidden rounded-[10px] border border-[#303030] bg-[#151515]">
+    <div className="overflow-hidden rounded-[10px] border border-[#2A2D33] bg-[#16171A]">
       {(enableColumnVisibility || toolbarExtra) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#303030] px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2A2D33] px-4 py-3">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-[13px] font-medium text-[#A3A3A3] tabular-nums">
+            <span className="text-[13px] font-medium text-[#A6ACB8] tabular-nums">
               {data.length} record{data.length === 1 ? '' : 's'}
             </span>
             {enableRowSelection && selectedRows.length > 0 && (
-              <span className="rounded-[6px] border border-[#DC2626]/50 bg-[#361010] px-2.5 py-1 text-[13px] font-medium text-[#FF6666]">
+              <span className="rounded-[6px] border border-[#C6F432]/50 bg-[#1D240B] px-2.5 py-1 text-[13px] font-medium text-[#C6F432]">
                 {selectedRows.length} selected
               </span>
             )}
@@ -95,7 +95,7 @@ export function DataTable<TData>({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <label className="inline-flex items-center gap-2 text-[13px] text-[#858585]">
+            <label className="inline-flex items-center gap-2 text-[13px] text-[#7C828E]">
               <span className="hidden sm:inline">Density</span>
               <NativeSelect
                 aria-label="Table row density"
@@ -119,17 +119,17 @@ export function DataTable<TData>({
                 </Button>
                 {colsOpen && (
                   <div
-                    className="absolute right-0 z-30 mt-2 max-h-72 w-56 overflow-y-auto rounded-[8px] border border-[#303030] bg-[#1C1C1C] p-3 shadow-xl"
+                    className="absolute right-0 z-30 mt-2 max-h-72 w-56 overflow-y-auto rounded-[8px] border border-[#2A2D33] bg-[#1D1F23] p-3 shadow-xl"
                     onMouseLeave={() => setColsOpen(false)}
                   >
-                    <p className="mb-2 text-[12px] font-semibold text-[#858585]">Toggle Columns</p>
+                    <p className="mb-2 text-[12px] font-semibold text-[#7C828E]">Toggle Columns</p>
                     {table
                       .getAllLeafColumns()
                       .filter((col) => col.getCanHide())
                       .map((column) => (
                         <label
                           key={column.id}
-                          className="flex cursor-pointer items-center gap-2.5 rounded px-2 py-1.5 text-[13px] text-[#F5F5F5] hover:bg-[#242424]"
+                          className="flex cursor-pointer items-center gap-2.5 rounded px-2 py-1.5 text-[13px] text-[#FFFFFF] hover:bg-[#26292E]"
                         >
                           <input
                             type="checkbox"
@@ -153,7 +153,7 @@ export function DataTable<TData>({
 
       <div className="w-full overflow-x-auto">
         <table className="w-full border-collapse text-left">
-          <thead className="sticky top-0 z-10 border-b border-[#303030] bg-[#1C1C1C] text-[13px] font-semibold text-[#A3A3A3]">
+          <thead className="sticky top-0 z-10 border-b border-[#2A2D33] bg-[#1D1F23] text-[13px] font-semibold text-[#A6ACB8]">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
@@ -165,7 +165,7 @@ export function DataTable<TData>({
                       className={cn(
                         'whitespace-nowrap',
                         cellPad,
-                        canSort && 'cursor-pointer select-none hover:text-[#F5F5F5]',
+                        canSort && 'cursor-pointer select-none hover:text-[#FFFFFF]',
                       )}
                       onClick={canSort ? header.column.getToggleSortingHandler() : undefined}
                     >
@@ -174,11 +174,11 @@ export function DataTable<TData>({
                           ? null
                           : flexRender(header.column.columnDef.header, header.getContext())}
                         {canSort && (
-                          <span className="text-[#858585]">
+                          <span className="text-[#7C828E]">
                             {sorted === 'asc' ? (
-                              <ArrowUp className="h-3.5 w-3.5 text-[#EF4444]" />
+                              <ArrowUp className="h-3.5 w-3.5 text-[#C6F432]" />
                             ) : sorted === 'desc' ? (
-                              <ArrowDown className="h-3.5 w-3.5 text-[#EF4444]" />
+                              <ArrowDown className="h-3.5 w-3.5 text-[#C6F432]" />
                             ) : (
                               <ArrowUpDown className="h-3.5 w-3.5 opacity-60" />
                             )}
@@ -191,12 +191,12 @@ export function DataTable<TData>({
               </tr>
             ))}
           </thead>
-          <tbody className="divide-y divide-[#242424] text-[14px] text-[#F5F5F5]">
+          <tbody className="divide-y divide-[#1E2024] text-[14px] text-[#FFFFFF]">
             {table.getRowModel().rows.length === 0 ? (
               <tr>
                 <td
                   colSpan={table.getVisibleLeafColumns().length}
-                  className="px-6 py-10 text-center text-[14px] text-[#858585]"
+                  className="px-6 py-10 text-center text-[14px] text-[#7C828E]"
                 >
                   {emptyMessage}
                 </td>
@@ -207,9 +207,9 @@ export function DataTable<TData>({
                   key={row.id}
                   onClick={onRowClick ? () => onRowClick(row.original) : undefined}
                   className={cn(
-                    'transition-colors hover:bg-[#242424]',
+                    'transition-colors hover:bg-[#26292E]',
                     onRowClick && 'cursor-pointer',
-                    row.getIsSelected() && 'bg-[#361010]',
+                    row.getIsSelected() && 'bg-[#1F2610]',
                   )}
                 >
                   {row.getVisibleCells().map((cell) => (
@@ -224,7 +224,7 @@ export function DataTable<TData>({
         </table>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#303030] px-4 py-3 text-[13px] text-[#A3A3A3]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2A2D33] px-4 py-3 text-[13px] text-[#A6ACB8]">
         <span className="tabular-nums">
           Page {table.getState().pagination.pageIndex + 1} of {Math.max(table.getPageCount(), 1)}
         </span>

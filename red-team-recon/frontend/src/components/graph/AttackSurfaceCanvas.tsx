@@ -62,36 +62,36 @@ function ReconNode({ data, selected }: NodeProps) {
                 ? ShieldAlert
                 : ShieldCheck;
 
-  const accent = payload.accent ?? '#A3A3A3';
+  const accent = payload.accent ?? '#A6ACB8';
 
   return (
     <div
       className={cn(
         'min-w-[215px] max-w-[260px] rounded-[8px] border px-3.5 py-2.5 text-left transition-colors',
         selected
-          ? 'border-[#DC2626] bg-[#361010] shadow-[0_0_0_1px_rgba(220,38,38,0.4)]'
-          : 'border-[#303030] bg-[#151515] hover:border-[#DC2626]/60 hover:bg-[#1C1C1C]',
+          ? 'border-[#C6F432] bg-[#1F2610] shadow-[0_0_0_1px_rgba(198,244,50,0.45)]'
+          : 'border-[#2A2D33] bg-[#16171A] hover:border-[#C6F432]/65 hover:bg-[#1D1F23]',
       )}
       style={{ borderLeftWidth: '4px', borderLeftColor: accent }}
     >
-      <Handle type="target" position={Position.Left} className="!h-2.5 !w-2.5 !bg-[#858585]" />
+      <Handle type="target" position={Position.Left} className="!h-2.5 !w-2.5 !bg-[#7C828E]" />
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <Icon className="h-4 w-4 shrink-0" style={{ color: accent }} />
-          <span className="truncate text-[14px] font-semibold text-[#F5F5F5]">
+          <span className="truncate text-[14px] font-semibold text-[#FFFFFF]">
             {payload.label}
           </span>
         </div>
         {payload.badge && (
-          <span className="shrink-0 rounded-[6px] border border-[#303030] bg-[#090909] px-1.5 py-0.5 text-[12px] font-medium text-[#A3A3A3]">
+          <span className="shrink-0 rounded-[6px] border border-[#2A2D33] bg-[#0B0B0C] px-1.5 py-0.5 text-[12px] font-medium text-[#A6ACB8]">
             {payload.badge}
           </span>
         )}
       </div>
-      <div className="mt-1 line-clamp-2 text-[12px] leading-snug text-[#A3A3A3]">
+      <div className="mt-1 line-clamp-2 text-[12px] leading-snug text-[#A6ACB8]">
         {payload.sublabel}
       </div>
-      <Handle type="source" position={Position.Right} className="!h-2.5 !w-2.5 !bg-[#858585]" />
+      <Handle type="source" position={Position.Right} className="!h-2.5 !w-2.5 !bg-[#7C828E]" />
     </div>
   );
 }
@@ -158,7 +158,7 @@ export function AttackSurfaceCanvas({
             label: seg.id,
             sublabel: `${seg.cidr} · VLAN ${seg.vlan}`,
             badge: `${segAssets.length} assets`,
-            accent: '#F5F5F5',
+            accent: '#FFFFFF',
             raw: seg,
           } satisfies GraphNodePayload,
         });
@@ -189,7 +189,7 @@ export function AttackSurfaceCanvas({
               id: segRel.id,
               source: seg.id,
               target: topAsset.id,
-              style: { stroke: '#737373', strokeDasharray: '5 4', strokeWidth: 1.5 },
+              style: { stroke: '#6B7280', strokeDasharray: '5 4', strokeWidth: 1.5 },
               data: { rel: segRel },
             });
           }
@@ -239,7 +239,7 @@ export function AttackSurfaceCanvas({
             label: seg.id,
             sublabel: `${seg.name} (${seg.cidr})`,
             badge: `VLAN ${seg.vlan}`,
-            accent: '#F5F5F5',
+            accent: '#FFFFFF',
             raw: seg,
           } satisfies GraphNodePayload,
         });
@@ -266,7 +266,7 @@ export function AttackSurfaceCanvas({
             id: rel.id,
             source: seg.id,
             target: center.id,
-            style: { stroke: '#737373', strokeDasharray: '5 4', strokeWidth: 1.6 },
+            style: { stroke: '#6B7280', strokeDasharray: '5 4', strokeWidth: 1.6 },
             data: { rel },
           });
           continue;
@@ -288,7 +288,7 @@ export function AttackSurfaceCanvas({
               label: peer.hostname,
               sublabel: `${peer.deviceType === 'NetworkDevice' ? 'Network' : peer.deviceType} · ${peer.primaryIp}`,
               badge: 'Peer',
-              accent: '#D4D4D4',
+              accent: '#E5E7EB',
               raw: peer,
             } satisfies GraphNodePayload,
           });
@@ -297,9 +297,9 @@ export function AttackSurfaceCanvas({
             source: center.id,
             target: peer.id,
             label: 'Observed Comm',
-            labelStyle: { fill: '#D4D4D4', fontSize: 12 },
-            labelBgStyle: { fill: '#111111' },
-            style: { stroke: '#EF4444', strokeWidth: 1.8 },
+            labelStyle: { fill: '#FFFFFF', fontSize: 12 },
+            labelBgStyle: { fill: '#111214' },
+            style: { stroke: '#C6F432', strokeWidth: 1.8 },
             data: { rel },
           });
           continue;
@@ -316,7 +316,7 @@ export function AttackSurfaceCanvas({
               kind: 'software',
               label: sw.name,
               sublabel: `v${sw.version} · ${sw.ecosystem}`,
-              accent: '#858585',
+              accent: '#7C828E',
               raw: sw,
             } satisfies GraphNodePayload,
           });
@@ -331,7 +331,7 @@ export function AttackSurfaceCanvas({
               kind: 'service',
               label: svc.name,
               sublabel: `${svc.protocol ?? 'LOCAL'}:${svc.boundPort ?? '-'} (${svc.listenScope})`,
-              accent: '#22C55E',
+              accent: '#C6F432',
               raw: svc,
             } satisfies GraphNodePayload,
           });
@@ -347,7 +347,7 @@ export function AttackSurfaceCanvas({
               label: v.referenceId,
               sublabel: `${v.affectedProduct} · ${v.severity}`,
               badge: 'Sim',
-              accent: '#DC2626',
+              accent: '#EF4444',
               raw: v,
             } satisfies GraphNodePayload,
           });
@@ -362,7 +362,7 @@ export function AttackSurfaceCanvas({
               kind: 'interface',
               label: nic.name,
               sublabel: `${nic.ipAddress} · VLAN ${nic.vlanId}`,
-              accent: '#A3A3A3',
+              accent: '#A6ACB8',
               raw: nic,
             } satisfies GraphNodePayload,
           });
@@ -404,10 +404,10 @@ export function AttackSurfaceCanvas({
           style: {
             stroke:
               rel.sourceType === 'vulnerability'
-                ? '#DC2626'
+                ? '#EF4444'
                 : rel.sourceType === 'configuration'
                   ? '#F59E0B'
-                  : '#737373',
+                  : '#6B7280',
             strokeWidth: 1.5,
           },
           data: { rel },
@@ -455,7 +455,7 @@ export function AttackSurfaceCanvas({
             label: seg.id,
             sublabel: `${seg.name} · ${seg.cidr}`,
             badge: `${segAssets.length}`,
-            accent: '#F5F5F5',
+            accent: '#FFFFFF',
             expanded: false,
             raw: seg,
           } satisfies GraphNodePayload,
@@ -477,7 +477,7 @@ export function AttackSurfaceCanvas({
             label: expandedSeg.id,
             sublabel: `${expandedSeg.name} · ${expandedSeg.cidr}`,
             badge: `${segAssets.length}`,
-            accent: '#EF4444',
+            accent: '#C6F432',
             expanded: true,
             raw: expandedSeg,
           } satisfies GraphNodePayload,
@@ -510,7 +510,7 @@ export function AttackSurfaceCanvas({
               id: segRel.id,
               source: expandedSeg.id,
               target: asset.id,
-              style: { stroke: '#737373', strokeDasharray: '5 4', strokeWidth: 1.5 },
+              style: { stroke: '#6B7280', strokeDasharray: '5 4', strokeWidth: 1.5 },
               data: { rel: segRel },
             });
           }
@@ -554,7 +554,7 @@ export function AttackSurfaceCanvas({
           label: seg.id,
           sublabel: `${seg.name} · ${seg.cidr}`,
           badge: `${segAssets.length}`,
-          accent: isSegExpanded ? '#EF4444' : '#F5F5F5',
+          accent: isSegExpanded ? '#C6F432' : '#FFFFFF',
           expanded: isSegExpanded,
           raw: seg,
         } satisfies GraphNodePayload,
@@ -590,7 +590,7 @@ export function AttackSurfaceCanvas({
             id: segRel.id,
             source: seg.id,
             target: asset.id,
-            style: { stroke: '#737373', strokeDasharray: '5 4', strokeWidth: 1.5 },
+            style: { stroke: '#6B7280', strokeDasharray: '5 4', strokeWidth: 1.5 },
             data: { rel: segRel },
           });
         }
@@ -615,7 +615,7 @@ export function AttackSurfaceCanvas({
                   kind: 'software',
                   label: sw.name,
                   sublabel: `v${sw.version} · ${sw.ecosystem}`,
-                  accent: '#858585',
+                  accent: '#7C828E',
                   raw: sw,
                 };
               }
@@ -626,7 +626,7 @@ export function AttackSurfaceCanvas({
                   kind: 'service',
                   label: svc.name,
                   sublabel: `${svc.protocol ?? 'LOCAL'}:${svc.boundPort ?? '-'}`,
-                  accent: '#22C55E',
+                  accent: '#C6F432',
                   raw: svc,
                 };
               }
@@ -638,7 +638,7 @@ export function AttackSurfaceCanvas({
                   label: v.referenceId,
                   sublabel: `${v.severity} · ${v.affectedProduct}`,
                   badge: 'Sim',
-                  accent: '#DC2626',
+                  accent: '#EF4444',
                   raw: v,
                 };
               }
@@ -649,7 +649,7 @@ export function AttackSurfaceCanvas({
                   kind: 'interface',
                   label: nic.name,
                   sublabel: `${nic.ipAddress} · VLAN ${nic.vlanId}`,
-                  accent: '#A3A3A3',
+                  accent: '#A6ACB8',
                   raw: nic,
                 };
               }
@@ -677,7 +677,7 @@ export function AttackSurfaceCanvas({
                 id: rel.id,
                 source: asset.id,
                 target: rel.sourceId,
-                style: { stroke: payload.accent ?? '#737373', strokeWidth: 1.5 },
+                style: { stroke: payload.accent ?? '#6B7280', strokeWidth: 1.5 },
                 data: { rel },
               });
             }
@@ -703,9 +703,9 @@ export function AttackSurfaceCanvas({
             source: rel.sourceId,
             target: rel.targetId,
             label: 'Observed Comm',
-            labelStyle: { fill: '#F5F5F5', fontSize: 12 },
-            labelBgStyle: { fill: '#111111' },
-            style: { stroke: '#EF4444', strokeWidth: 2 },
+            labelStyle: { fill: '#FFFFFF', fontSize: 12 },
+            labelBgStyle: { fill: '#111214' },
+            style: { stroke: '#C6F432', strokeWidth: 2 },
             data: { rel },
           });
         }
@@ -748,11 +748,11 @@ export function AttackSurfaceCanvas({
     return (
       <div
         style={{ height }}
-        className="flex w-full flex-col items-center justify-center rounded-[10px] border border-dashed border-[#303030] bg-[#090909] px-6 text-center"
+        className="flex w-full flex-col items-center justify-center rounded-[10px] border border-dashed border-[#2A2D33] bg-[#0B0B0C] px-6 text-center"
       >
-        <Layers className="mb-2.5 h-8 w-8 text-[#858585]" />
-        <p className="text-[15px] font-medium text-[#F5F5F5]">No topology nodes available.</p>
-        <p className="mt-1 text-[13px] text-[#858585]">
+        <Layers className="mb-2.5 h-8 w-8 text-[#7C828E]" />
+        <p className="text-[15px] font-medium text-[#FFFFFF]">No topology nodes available.</p>
+        <p className="mt-1 text-[13px] text-[#7C828E]">
           Waiting for infrastructure observations.
         </p>
       </div>
@@ -762,7 +762,7 @@ export function AttackSurfaceCanvas({
   return (
     <div
       style={{ height }}
-      className="w-full overflow-hidden rounded-[10px] border border-[#303030] bg-[#090909]"
+      className="w-full overflow-hidden rounded-[10px] border border-[#2A2D33] bg-[#0B0B0C]"
     >
       <ReactFlow
         nodes={nodes}
@@ -780,13 +780,13 @@ export function AttackSurfaceCanvas({
           if (rel) onSelectEdge?.(rel);
         }}
       >
-        <Background color="#242424" gap={24} size={1} />
+        <Background color="#1E2024" gap={24} size={1} />
         <Controls showInteractive={false} />
         {showMinimap && (
           <MiniMap
             style={{ width: 150, height: 100 }}
-            nodeColor={(n) => ((n.data as GraphNodePayload).accent as string) ?? '#A3A3A3'}
-            maskColor="rgba(9, 9, 9, 0.78)"
+            nodeColor={(n) => ((n.data as GraphNodePayload).accent as string) ?? '#A6ACB8'}
+            maskColor="rgba(11, 11, 12, 0.80)"
           />
         )}
       </ReactFlow>

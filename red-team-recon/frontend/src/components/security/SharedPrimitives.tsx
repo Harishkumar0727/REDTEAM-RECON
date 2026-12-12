@@ -29,7 +29,7 @@ export function InfoHint({
         onBlur={() => window.setTimeout(() => setOpen(false), 160)}
         aria-label={label}
         aria-expanded={open}
-        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#858585] transition-colors hover:bg-[#242424] hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]"
+        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#7C828E] transition-colors hover:bg-[#26292E] hover:text-[#FFFFFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
       >
         <Info className="h-3.5 w-3.5" />
       </button>
@@ -37,7 +37,7 @@ export function InfoHint({
         <div
           role="dialog"
           aria-label={label}
-          className="absolute left-0 top-7 z-40 w-80 rounded-[8px] border border-[#303030] bg-[#1C1C1C] p-3.5 text-left text-[13px] leading-relaxed text-[#D4D4D4] shadow-2xl"
+          className="absolute left-0 top-7 z-40 w-80 rounded-[8px] border border-[#2A2D33] bg-[#1D1F23] p-3.5 text-left text-[13px] leading-relaxed text-[#E5E7EB] shadow-2xl"
         >
           {children}
         </div>
@@ -61,25 +61,25 @@ export function CollapsibleSection({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <section className="rounded-[10px] border border-[#303030] bg-[#151515]">
+    <section className="rounded-[10px] border border-[#2A2D33] bg-[#16171A]">
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
-          className="flex min-w-0 flex-1 items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]"
+          className="flex min-w-0 flex-1 items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
         >
           {open ? (
-            <ChevronDown className="h-4 w-4 shrink-0 text-[#A3A3A3]" />
+            <ChevronDown className="h-4 w-4 shrink-0 text-[#C6F432]" />
           ) : (
-            <ChevronRight className="h-4 w-4 shrink-0 text-[#A3A3A3]" />
+            <ChevronRight className="h-4 w-4 shrink-0 text-[#A6ACB8]" />
           )}
-          <span className="text-[15px] font-semibold text-[#F5F5F5]">{title}</span>
-          {summary && <span className="truncate text-[13px] text-[#858585]">· {summary}</span>}
+          <span className="text-[15px] font-semibold text-[#FFFFFF]">{title}</span>
+          {summary && <span className="truncate text-[13px] text-[#7C828E]">· {summary}</span>}
         </button>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </div>
-      {open && <div className="border-t border-[#303030] p-5">{children}</div>}
+      {open && <div className="border-t border-[#2A2D33] p-5">{children}</div>}
     </section>
   );
 }
@@ -96,16 +96,16 @@ export function PageHeader({
   meta?: React.ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 border-b border-[#303030] pb-4 lg:flex-row lg:items-center lg:justify-between">
+    <div className="mb-5 flex flex-col gap-3 border-b border-[#2A2D33] pb-4 lg:flex-row lg:items-center lg:justify-between">
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-[24px] font-semibold tracking-tight text-[#F5F5F5] lg:text-[26px]">
+          <h1 className="text-[24px] font-semibold tracking-tight text-[#FFFFFF] lg:text-[26px]">
             {title}
           </h1>
           {meta}
         </div>
         {subtitle && (
-          <p className="max-w-3xl text-[14px] leading-relaxed text-[#A3A3A3]">{subtitle}</p>
+          <p className="max-w-3xl text-[14px] leading-relaxed text-[#A6ACB8]">{subtitle}</p>
         )}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2.5">{actions}</div>}
@@ -134,23 +134,23 @@ export function MetricPanel({
       type={onClick ? 'button' : undefined}
       onClick={onClick}
       className={cn(
-        'flex min-h-[124px] w-full flex-col justify-between rounded-[10px] border border-[#303030] bg-[#151515] p-5 text-left transition-colors',
+        'flex min-h-[124px] w-full flex-col justify-between rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5 text-left transition-colors',
         onClick &&
-          'cursor-pointer hover:border-[#DC2626]/70 hover:bg-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]',
+          'cursor-pointer hover:border-[#C6F432]/70 hover:bg-[#1D1F23] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]',
       )}
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[14px] font-medium text-[#A3A3A3]">{label}</span>
-        {icon && <span className="shrink-0 text-[#858585]">{icon}</span>}
+        <span className="text-[14px] font-medium text-[#A6ACB8]">{label}</span>
+        {icon && <span className="shrink-0 text-[#7C828E]">{icon}</span>}
       </div>
       <div className="mt-3 space-y-1">
         <div
           className="text-[32px] font-semibold leading-none tracking-tight tabular-nums"
-          style={{ color: accentColor ?? '#F5F5F5' }}
+          style={{ color: accentColor ?? '#FFFFFF' }}
         >
           {value}
         </div>
-        {sublabel && <div className="text-[13px] text-[#858585]">{sublabel}</div>}
+        {sublabel && <div className="text-[13px] text-[#7C828E]">{sublabel}</div>}
       </div>
     </Wrapper>
   );
@@ -169,7 +169,7 @@ export function SearchInput({
 }) {
   return (
     <div className={cn('relative', className)}>
-      <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#858585]" />
+      <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#7C828E]" />
       <Input
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -181,7 +181,7 @@ export function SearchInput({
           type="button"
           aria-label="Clear search"
           onClick={() => onChange('')}
-          className="absolute right-2.5 top-2.5 rounded p-0.5 text-[#858585] hover:text-[#F5F5F5]"
+          className="absolute right-2.5 top-2.5 rounded p-0.5 text-[#7C828E] hover:text-[#FFFFFF]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -198,7 +198,7 @@ export function FilterToolbar({
   right?: React.ReactNode;
 }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#303030] bg-[#151515] p-4">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-4">
       <div className="flex flex-wrap items-center gap-3">{children}</div>
       {right && <div className="flex flex-wrap items-center gap-3">{right}</div>}
     </div>
@@ -240,27 +240,27 @@ export function DetailDrawer({
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'relative z-10 flex h-full w-full flex-col border-l border-[#303030] bg-[#151515] text-[#F5F5F5] shadow-2xl',
+          'relative z-10 flex h-full w-full flex-col border-l border-[#2A2D33] bg-[#16171A] text-[#FFFFFF] shadow-2xl',
           widthClass,
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#303030] bg-[#111111] px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#2A2D33] bg-[#111214] px-6 py-4">
           <div className="min-w-0">
-            <h2 className="text-[18px] font-semibold leading-snug text-[#F5F5F5]">{title}</h2>
-            {subtitle && <p className="mt-1 text-[13px] text-[#A3A3A3]">{subtitle}</p>}
+            <h2 className="text-[18px] font-semibold leading-snug text-[#FFFFFF]">{title}</h2>
+            {subtitle && <p className="mt-1 text-[13px] text-[#A6ACB8]">{subtitle}</p>}
           </div>
           <button
             type="button"
             aria-label="Close drawer"
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-[#A3A3A3] hover:bg-[#242424] hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-[#A6ACB8] hover:bg-[#26292E] hover:text-[#FFFFFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-6">{children}</div>
         {footer && (
-          <div className="border-t border-[#303030] bg-[#111111] px-6 py-4">{footer}</div>
+          <div className="border-t border-[#2A2D33] bg-[#111214] px-6 py-4">{footer}</div>
         )}
       </aside>
     </div>
@@ -277,10 +277,10 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#303030] bg-[#111111] px-6 py-12 text-center">
-      <Inbox className="mb-3 h-8 w-8 text-[#858585]" />
-      <p className="text-[16px] font-medium text-[#F5F5F5]">{title}</p>
-      <p className="mt-1.5 max-w-md text-[14px] text-[#A3A3A3]">{description}</p>
+    <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#2A2D33] bg-[#111214] px-6 py-12 text-center">
+      <Inbox className="mb-3 h-8 w-8 text-[#7C828E]" />
+      <p className="text-[16px] font-medium text-[#FFFFFF]">{title}</p>
+      <p className="mt-1.5 max-w-md text-[14px] text-[#A6ACB8]">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -296,13 +296,13 @@ export function AwaitingIngestionPanel({
   return (
     <div
       data-testid="awaiting-ingestion-panel"
-      className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#303030] bg-[#111111] px-6 py-12 text-center"
+      className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#2A2D33] bg-[#111214] px-6 py-12 text-center"
     >
-      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-[#DC2626]/40 bg-[#361010] text-[#EF4444]">
+      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-[#C6F432]/45 bg-[#1D240B] text-[#C6F432]">
         <Database className="h-5 w-5" />
       </div>
-      <h2 className="text-[17px] font-semibold text-[#F5F5F5]">No assets discovered.</h2>
-      <p className="mt-1.5 text-[14px] text-[#A3A3A3]">
+      <h2 className="text-[17px] font-semibold text-[#FFFFFF]">No assets discovered.</h2>
+      <p className="mt-1.5 text-[14px] text-[#A6ACB8]">
         Waiting for infrastructure observations{contextLabel ? ` (${contextLabel})` : ''}.
       </p>
       {onNavigateDataSources && (
@@ -326,11 +326,11 @@ export function ErrorState({
   return (
     <div
       data-testid="backend-error-state"
-      className="flex flex-col items-center justify-center rounded-[10px] border border-[#EF4444]/40 bg-[#151515] px-6 py-10 text-center"
+      className="flex flex-col items-center justify-center rounded-[10px] border border-[#EF4444]/40 bg-[#16171A] px-6 py-10 text-center"
     >
       <AlertCircle className="mb-3 h-8 w-8 text-[#EF4444]" />
-      <p className="text-[16px] font-semibold text-[#F5F5F5]">{title}</p>
-      <p className="mt-1.5 max-w-lg text-[14px] text-[#A3A3A3]">{description}</p>
+      <p className="text-[16px] font-semibold text-[#FFFFFF]">{title}</p>
+      <p className="mt-1.5 max-w-lg text-[14px] text-[#A6ACB8]">{description}</p>
       {onRetry && (
         <Button variant="default" className="mt-4" onClick={onRetry}>
           Retry Connection
@@ -342,10 +342,10 @@ export function ErrorState({
 
 export function LoadingSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div className="space-y-3 rounded-[10px] border border-[#303030] bg-[#151515] p-6">
-      <div className="h-5 w-56 animate-pulse rounded bg-[#1C1C1C]" />
+    <div className="space-y-3 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-6">
+      <div className="h-5 w-56 animate-pulse rounded bg-[#1D1F23]" />
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="h-10 w-full animate-pulse rounded bg-[#1C1C1C]" />
+        <div key={i} className="h-10 w-full animate-pulse rounded bg-[#1D1F23]" />
       ))}
     </div>
   );
@@ -374,10 +374,10 @@ export function ConfirmationDialog({
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-md rounded-[10px] border border-[#303030] bg-[#151515] p-6 shadow-xl"
+        className="w-full max-w-md rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-6 shadow-xl"
       >
-        <h3 className="text-[18px] font-semibold text-[#F5F5F5]">{title}</h3>
-        <p className="mt-2 text-[14px] leading-relaxed text-[#A3A3A3]">{description}</p>
+        <h3 className="text-[18px] font-semibold text-[#FFFFFF]">{title}</h3>
+        <p className="mt-2 text-[14px] leading-relaxed text-[#A6ACB8]">{description}</p>
         <div className="mt-6 flex justify-end gap-3">
           <Button variant="secondary" onClick={onCancel}>
             Cancel
@@ -405,11 +405,11 @@ export function ExportMenu({
     <div className="relative">
       <Button variant="secondary" size="md" onClick={() => setOpen((o) => !o)}>
         {label}
-        <ChevronDown className="h-4 w-4 text-[#A3A3A3]" />
+        <ChevronDown className="h-4 w-4 text-[#A6ACB8]" />
       </Button>
       {open && (
         <div
-          className="absolute right-0 z-30 mt-2 w-48 rounded-[8px] border border-[#303030] bg-[#1C1C1C] py-1.5 shadow-xl"
+          className="absolute right-0 z-30 mt-2 w-48 rounded-[8px] border border-[#2A2D33] bg-[#1D1F23] py-1.5 shadow-xl"
           onMouseLeave={() => setOpen(false)}
         >
           {onExportCsv && (
@@ -419,7 +419,7 @@ export function ExportMenu({
                 onExportCsv();
                 setOpen(false);
               }}
-              className="block w-full px-4 py-2 text-left text-[14px] text-[#F5F5F5] hover:bg-[#242424]"
+              className="block w-full px-4 py-2 text-left text-[14px] text-[#FFFFFF] hover:bg-[#26292E]"
             >
               Export CSV
             </button>
@@ -431,7 +431,7 @@ export function ExportMenu({
                 onExportJson();
                 setOpen(false);
               }}
-              className="block w-full px-4 py-2 text-left text-[14px] text-[#F5F5F5] hover:bg-[#242424]"
+              className="block w-full px-4 py-2 text-left text-[14px] text-[#FFFFFF] hover:bg-[#26292E]"
             >
               Export JSON
             </button>

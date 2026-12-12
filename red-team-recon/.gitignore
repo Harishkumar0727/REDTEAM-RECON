@@ -15,3 +15,5 @@ venv/
 .eslintcache
 coverage/
 data/.simulator_state.json
+live-state/
+

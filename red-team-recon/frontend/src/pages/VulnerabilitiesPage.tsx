@@ -147,14 +147,14 @@ export function VulnerabilitiesPage() {
       accessorKey: 'id',
       header: 'Finding ID',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[13px] text-[#D4D4D4]">{row.original.id}</span>
+        <span className="font-mono-tech text-[13px] text-[#E5E7EB]">{row.original.id}</span>
       ),
     },
     {
       accessorKey: 'referenceId',
       header: 'Advisory / CVE',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[13px] text-[#F5F5F5]">
+        <span className="font-mono-tech text-[13px] text-[#FFFFFF]">
           {row.original.referenceId}
         </span>
       ),
@@ -164,7 +164,7 @@ export function VulnerabilitiesPage() {
       header: 'Vulnerability Title',
       cell: ({ row }) => (
         <span
-          className="block max-w-[210px] truncate text-[14px] font-medium text-[#F5F5F5]"
+          className="block max-w-[210px] truncate text-[14px] font-medium text-[#FFFFFF]"
           title={row.original.title}
         >
           {row.original.title}
@@ -175,7 +175,7 @@ export function VulnerabilitiesPage() {
       accessorKey: 'affectedProduct',
       header: 'Product',
       cell: ({ row }) => (
-        <span className="text-[14px] text-[#F5F5F5]">{row.original.affectedProduct}</span>
+        <span className="text-[14px] text-[#FFFFFF]">{row.original.affectedProduct}</span>
       ),
     },
     {
@@ -220,7 +220,7 @@ export function VulnerabilitiesPage() {
       accessorKey: 'referenceSource',
       header: 'Reference Source',
       cell: ({ row }) => (
-        <span className="text-[13px] text-[#858585]">{row.original.referenceSource}</span>
+        <span className="text-[13px] text-[#7C828E]">{row.original.referenceSource}</span>
       ),
     },
   ];
@@ -256,9 +256,9 @@ export function VulnerabilitiesPage() {
           value={vulns.length}
           icon={<ShieldAlert className="h-5 w-5" />}
         />
-        <MetricPanel label="Critical Severity" value={criticalCount} accentColor="#DC2626" />
-        <MetricPanel label="Affected Assets" value={affectedAssetCount} />
-        <MetricPanel label="Direct Version Matches" value={potentialMatchCount} accentColor="#EF4444" />
+        <MetricPanel label="Critical Severity" value={criticalCount} accentColor="#EF4444" />
+        <MetricPanel label="Affected Assets" value={affectedAssetCount} accentColor="#C6F432" />
+        <MetricPanel label="Direct Version Matches" value={potentialMatchCount} accentColor="#F97316" />
       </div>
 
       {vulns.length === 0 ? (
@@ -376,22 +376,22 @@ export function VulnerabilitiesPage() {
               />
             </div>
 
-            <div className="rounded-[10px] border border-[#303030] bg-[#111111] p-4 text-[13px] text-[#A3A3A3]">
+            <div className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4 text-[13px] text-[#A6ACB8]">
               Version-correlated finding against verified reference metadata (
-              <span className="font-mono-tech text-[#F5F5F5]">
+              <span className="font-mono-tech text-[#FFFFFF]">
                 {selectedFinding.isVerifiedCve ? selectedFinding.referenceId : 'Catalog Reference'}
               </span>
               ). Confirm package patch backports before classifying as exploitable.
             </div>
 
             <div>
-              <h3 className="mb-1.5 text-[13px] font-semibold text-[#858585]">Description</h3>
-              <p className="leading-relaxed text-[#F5F5F5]">{selectedFinding.description}</p>
+              <h3 className="mb-1.5 text-[13px] font-semibold text-[#7C828E]">Description</h3>
+              <p className="leading-relaxed text-[#FFFFFF]">{selectedFinding.description}</p>
             </div>
 
-            <div className="space-y-2.5 rounded-[10px] border border-[#303030] bg-[#111111] p-4 text-[14px]">
+            <div className="space-y-2.5 rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4 text-[14px]">
               <div className="flex items-center justify-between gap-4">
-                <span className="text-[#858585]">Affected Asset</span>
+                <span className="text-[#7C828E]">Affected Asset</span>
                 <AssetLink
                   assetId={selectedFinding.assetId}
                   hostname={`${selectedFinding.assetHostname} (${selectedFinding.assetId})`}
@@ -399,58 +399,58 @@ export function VulnerabilitiesPage() {
               </div>
               {selectedFinding.cvssScore != null && (
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-[#858585]">
+                  <span className="text-[#7C828E]">
                     Official CVSS {selectedFinding.cvssVersion ?? 'v3.1'}
                   </span>
-                  <span className="font-mono-tech text-[13px] font-semibold text-[#F5F5F5]">
+                  <span className="font-mono-tech text-[13px] font-semibold text-[#FFFFFF]">
                     {selectedFinding.cvssScore.toFixed(1)}
                   </span>
                 </div>
               )}
               {selectedFinding.epssScore != null && (
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-[#858585]">FIRST EPSS Probability</span>
-                  <span className="font-mono-tech text-[13px] font-semibold text-[#F5F5F5]">
+                  <span className="text-[#7C828E]">FIRST EPSS Probability</span>
+                  <span className="font-mono-tech text-[13px] font-semibold text-[#FFFFFF]">
                     {(selectedFinding.epssScore * 100).toFixed(2)}%
                   </span>
                 </div>
               )}
               <div className="flex items-center justify-between gap-4">
-                <span className="text-[#858585]">CISA KEV Status</span>
-                <span className={`font-mono-tech text-[13px] font-semibold ${selectedFinding.isKev ? 'text-[#EF4444]' : 'text-[#A3A3A3]'}`}>
+                <span className="text-[#7C828E]">CISA KEV Status</span>
+                <span className={`font-mono-tech text-[13px] font-semibold ${selectedFinding.isKev ? 'text-[#EF4444]' : 'text-[#A6ACB8]'}`}>
                   {selectedFinding.isKev ? 'LISTED (Known Exploited)' : 'Not Listed'}
                 </span>
               </div>
               {selectedFinding.vendorPatchStatus && (
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-[#858585]">Distro / Vendor Patch Status</span>
-                  <span className="font-mono-tech text-[13px] text-[#F5F5F5]">
+                  <span className="text-[#7C828E]">Distro / Vendor Patch Status</span>
+                  <span className="font-mono-tech text-[13px] text-[#FFFFFF]">
                     {selectedFinding.vendorPatchStatus}
                     {selectedFinding.fixedVersionHint ? ` (fixed >= ${selectedFinding.fixedVersionHint})` : ''}
                   </span>
                 </div>
               )}
               <div className="flex items-center justify-between gap-4">
-                <span className="text-[#858585]">Software Evidence ID</span>
+                <span className="text-[#7C828E]">Software Evidence ID</span>
                 <span className="font-mono-tech text-[13px]">{selectedFinding.softwareEvidenceId}</span>
               </div>
               {selectedFinding.evidenceId && (
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-[#858585]">Evidence Record ID</span>
-                  <span className="font-mono-tech text-[13px] text-[#FF6666]">
+                  <span className="text-[#7C828E]">Evidence Record ID</span>
+                  <span className="font-mono-tech text-[13px] text-[#C6F432]">
                     {selectedFinding.evidenceId}
                   </span>
                 </div>
               )}
               <div className="flex items-center justify-between gap-4">
-                <span className="text-[#858585]">Product & Version</span>
+                <span className="text-[#7C828E]">Product & Version</span>
                 <span className="font-mono-tech text-[13px] text-[#F59E0B]">
                   {selectedFinding.affectedProduct} {selectedFinding.installedVersion}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-[#858585]">Reference Source</span>
-                <span className="flex items-center gap-1.5 text-[13px] text-[#A3A3A3]">
+                <span className="text-[#7C828E]">Reference Source</span>
+                <span className="flex items-center gap-1.5 text-[13px] text-[#A6ACB8]">
                   {selectedFinding.referenceSource}
                   <ExternalLink className="h-3.5 w-3.5" />
                 </span>
@@ -459,10 +459,10 @@ export function VulnerabilitiesPage() {
 
             {selectedFinding.matchingRationale && (
               <div>
-                <h3 className="mb-1.5 text-[13px] font-semibold text-[#858585]">
+                <h3 className="mb-1.5 text-[13px] font-semibold text-[#7C828E]">
                   Deterministic Matching Rationale
                 </h3>
-                <p className="rounded-[8px] border border-[#303030] bg-[#090909] p-3.5 text-[13px] leading-relaxed text-[#A3A3A3]">
+                <p className="rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] p-3.5 text-[13px] leading-relaxed text-[#A6ACB8]">
                   {selectedFinding.matchingRationale}
                 </p>
               </div>
@@ -470,27 +470,27 @@ export function VulnerabilitiesPage() {
 
             {selectedFinding.patchContext && (
               <div>
-                <h3 className="mb-1.5 text-[13px] font-semibold text-[#858585]">
+                <h3 className="mb-1.5 text-[13px] font-semibold text-[#7C828E]">
                   Patch & Backport Context
                 </h3>
-                <p className="rounded-[8px] border border-[#303030] bg-[#111111] p-3.5 text-[13px] leading-relaxed text-[#D4D4D4]">
+                <p className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3.5 text-[13px] leading-relaxed text-[#E5E7EB]">
                   {selectedFinding.patchContext}
                 </p>
               </div>
             )}
 
             <div>
-              <h3 className="mb-1.5 text-[13px] font-semibold text-[#858585]">
+              <h3 className="mb-1.5 text-[13px] font-semibold text-[#7C828E]">
                 Applicability Limitations
               </h3>
-              <p className="text-[#A3A3A3]">{selectedFinding.applicabilityLimitation}</p>
+              <p className="text-[#A6ACB8]">{selectedFinding.applicabilityLimitation}</p>
             </div>
 
             <div>
-              <h3 className="mb-1.5 text-[13px] font-semibold text-[#858585]">
+              <h3 className="mb-1.5 text-[13px] font-semibold text-[#7C828E]">
                 Defensive Recommendation
               </h3>
-              <p className="rounded-[8px] border border-[#303030] bg-[#111111] p-4 text-[#F5F5F5]">
+              <p className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-4 text-[#FFFFFF]">
                 {selectedFinding.defensiveRecommendation}
               </p>
             </div>

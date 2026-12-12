@@ -74,14 +74,14 @@ export function ChartPanel({
   return (
     <section
       className={cn(
-        'flex flex-col rounded-[10px] border border-[#303030] bg-[#151515] p-5',
+        'flex flex-col rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5',
         className,
       )}
     >
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-[17px] font-semibold leading-snug text-[#F5F5F5]">{title}</h3>
-          {subtitle && <p className="mt-0.5 text-[13px] text-[#858585]">{subtitle}</p>}
+          <h3 className="text-[17px] font-semibold leading-snug text-[#FFFFFF]">{title}</h3>
+          {subtitle && <p className="mt-0.5 text-[13px] text-[#7C828E]">{subtitle}</p>}
         </div>
         {rightSlot}
       </div>

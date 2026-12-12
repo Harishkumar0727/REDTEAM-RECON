@@ -142,6 +142,7 @@ def _replace_products_and_ranges(
             aliases_json=list(spec.get("aliases") or []),
         )
         db.add(prod)
+        db.flush()
         for rng in spec.get("ranges") or []:
             db.add(
                 VersionRange(

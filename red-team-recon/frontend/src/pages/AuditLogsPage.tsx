@@ -50,7 +50,7 @@ export function AuditLogsPage() {
       accessorKey: 'timestamp',
       header: 'Timestamp',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[13px] text-[#A3A3A3]">
+        <span className="font-mono-tech text-[13px] text-[#A6ACB8]">
           {formatUtcTimestamp(row.original.timestamp)}
         </span>
       ),
@@ -59,7 +59,7 @@ export function AuditLogsPage() {
       accessorKey: 'eventType',
       header: 'Event Type',
       cell: ({ row }) => (
-        <span className="rounded-[6px] border border-[#303030] bg-[#090909] px-2 py-0.5 font-mono-tech text-[12px] text-[#FF6666]">
+        <span className="rounded-[6px] border border-[#2A2D33] bg-[#0B0B0C] px-2 py-0.5 font-mono-tech text-[12px] text-[#C6F432]">
           {row.original.eventType}
         </span>
       ),
@@ -67,13 +67,13 @@ export function AuditLogsPage() {
     {
       accessorKey: 'actor',
       header: 'Actor',
-      cell: ({ row }) => <span className="text-[14px] text-[#F5F5F5]">{row.original.actor}</span>,
+      cell: ({ row }) => <span className="text-[14px] text-[#FFFFFF]">{row.original.actor}</span>,
     },
     {
       accessorKey: 'assessmentId',
       header: 'Assessment',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[13px] text-[#A3A3A3]">{row.original.assessmentId}</span>
+        <span className="font-mono-tech text-[13px] text-[#A6ACB8]">{row.original.assessmentId}</span>
       ),
     },
     {
@@ -82,7 +82,7 @@ export function AuditLogsPage() {
       cell: ({ row }) => {
         const color =
           row.original.result === 'Success'
-            ? '#22C55E'
+            ? '#C6F432'
             : row.original.result === 'Warning'
               ? '#F59E0B'
               : '#EF4444';
@@ -98,7 +98,7 @@ export function AuditLogsPage() {
       header: 'Event Details',
       cell: ({ row }) => (
         <span
-          className="block max-w-[240px] truncate text-[14px] text-[#A3A3A3]"
+          className="block max-w-[240px] truncate text-[14px] text-[#A6ACB8]"
           title={row.original.details}
         >
           {row.original.details}
@@ -133,7 +133,7 @@ export function AuditLogsPage() {
               <span
                 className={`rounded border px-2 py-0.5 font-mono-tech text-[11px] ${
                   verifyQuery.data.data.valid
-                    ? 'border-[#22C55E]/40 bg-[#22C55E]/15 text-[#86EFAC]'
+                    ? 'border-[#C6F432]/45 bg-[#1D240B] text-[#C6F432]'
                     : 'border-[#EF4444]/40 bg-[#EF4444]/15 text-[#FCA5A5]'
                 }`}
               >
@@ -219,27 +219,27 @@ export function AuditLogsPage() {
       >
         {selectedEvent && (
           <div className="space-y-4 text-[14px]">
-            <div className="space-y-2.5 rounded-[10px] border border-[#303030] bg-[#111111] p-4">
+            <div className="space-y-2.5 rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4">
               <div className="flex justify-between">
-                <span className="text-[#858585]">Event ID</span>
+                <span className="text-[#7C828E]">Event ID</span>
                 <span className="font-mono-tech text-[13px]">{selectedEvent.id}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#858585]">Actor</span>
+                <span className="text-[#7C828E]">Actor</span>
                 <span>{selectedEvent.actor}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#858585]">Assessment</span>
+                <span className="text-[#7C828E]">Assessment</span>
                 <span className="font-mono-tech text-[13px]">{selectedEvent.assessmentId}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#858585]">Result</span>
+                <span className="text-[#7C828E]">Result</span>
                 <span>{selectedEvent.result}</span>
               </div>
             </div>
-            <div className="rounded-[10px] border border-[#303030] bg-[#111111] p-4">
-              <div className="mb-1.5 font-semibold text-[#F5F5F5]">Event Details</div>
-              <p className="leading-relaxed text-[#A3A3A3]">{selectedEvent.details}</p>
+            <div className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4">
+              <div className="mb-1.5 font-semibold text-[#FFFFFF]">Event Details</div>
+              <p className="leading-relaxed text-[#A6ACB8]">{selectedEvent.details}</p>
             </div>
           </div>
         )}

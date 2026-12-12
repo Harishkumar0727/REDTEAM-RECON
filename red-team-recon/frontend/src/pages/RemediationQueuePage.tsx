@@ -56,13 +56,13 @@ export function RemediationQueuePage() {
     {
       accessorKey: 'id',
       header: 'Task ID',
-      cell: ({ row }) => <span className="font-mono-tech text-[12px] text-[#D4D4D4]">{row.original.id}</span>,
+      cell: ({ row }) => <span className="font-mono-tech text-[12px] text-[#E5E7EB]">{row.original.id}</span>,
     },
     {
       accessorKey: 'title',
       header: 'Remediation Title',
       cell: ({ row }) => (
-        <span className="block max-w-[240px] truncate font-medium text-[#F5F5F5]" title={row.original.title}>
+        <span className="block max-w-[240px] truncate font-medium text-[#FFFFFF]" title={row.original.title}>
           {row.original.title}
         </span>
       ),
@@ -86,7 +86,7 @@ export function RemediationQueuePage() {
       header: 'Workflow State',
       cell: ({ row }) => (
         <div className="flex items-center gap-2">
-          <span className="rounded border border-[#303030] bg-[#111111] px-2 py-0.5 text-[12px] text-[#F5F5F5]">
+          <span className="rounded border border-[#2A2D33] bg-[#111214] px-2 py-0.5 text-[12px] text-[#FFFFFF]">
             {row.original.status}
           </span>
           {row.original.isOverdue && (
@@ -100,13 +100,13 @@ export function RemediationQueuePage() {
     {
       accessorKey: 'owner',
       header: 'Owner',
-      cell: ({ row }) => <span className="text-[13px] text-[#A3A3A3]">{row.original.owner}</span>,
+      cell: ({ row }) => <span className="text-[13px] text-[#A6ACB8]">{row.original.owner}</span>,
     },
     {
       accessorKey: 'slaDueAt',
       header: 'SLA Due',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[12px] text-[#A3A3A3]">
+        <span className="font-mono-tech text-[12px] text-[#A6ACB8]">
           {formatUtcTimestamp(row.original.slaDueAt)}
         </span>
       ),
@@ -144,7 +144,7 @@ export function RemediationQueuePage() {
         <MetricPanel
           label="Verified Resolved"
           value={sla?.verifiedResolvedTasks ?? 0}
-          accentColor="#22C55E"
+          accentColor="#C6F432"
         />
         <MetricPanel label="Outbox Events" value={sla?.outboxPendingEvents ?? 0} accentColor="#F59E0B" />
       </div>
@@ -193,23 +193,23 @@ export function RemediationQueuePage() {
           <div className="space-y-5 text-[14px]">
             <div className="flex flex-wrap items-center gap-2">
               <SeverityIndicator severity={selectedTask.severity} />
-              <span className="rounded border border-[#303030] bg-[#111111] px-2.5 py-0.5 text-[12px] text-[#F5F5F5]">
+              <span className="rounded border border-[#2A2D33] bg-[#111214] px-2.5 py-0.5 text-[12px] text-[#FFFFFF]">
                 {selectedTask.status}
               </span>
               {selectedTask.verificationEvidenceId && (
-                <span className="font-mono-tech text-[12px] text-[#22C55E]">
+                <span className="font-mono-tech text-[12px] text-[#C6F432]">
                   Verified Evidence: {selectedTask.verificationEvidenceId}
                 </span>
               )}
             </div>
 
-            <div className="rounded-[10px] border border-[#303030] bg-[#111111] p-4 text-[13px]">
-              <div className="font-semibold text-[#F5F5F5]">Recommended Defensive Action</div>
-              <p className="mt-1 text-[#A3A3A3]">{selectedTask.recommendedAction || 'Follow baseline remediation guidance.'}</p>
+            <div className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4 text-[13px]">
+              <div className="font-semibold text-[#FFFFFF]">Recommended Defensive Action</div>
+              <p className="mt-1 text-[#A6ACB8]">{selectedTask.recommendedAction || 'Follow baseline remediation guidance.'}</p>
             </div>
 
             {verifyError && (
-              <div className="rounded-[8px] border border-[#EF4444]/40 bg-[#361010] p-3 text-[12px] text-[#FCA5A5]">
+              <div className="rounded-[8px] border border-[#EF4444]/40 bg-[#7F1D1D]/40 p-3 text-[12px] text-[#FCA5A5]">
                 {verifyError}
               </div>
             )}
@@ -224,7 +224,7 @@ export function RemediationQueuePage() {
                       { onSuccess: (r) => setSelectedTask(r.data) },
                     )
                   }
-                  className="rounded border border-[#444444] bg-[#222222] px-3 py-1.5 text-[12px] text-[#F5F5F5] hover:bg-[#303030]"
+                  className="rounded-[8px] bg-[#C6F432] px-3 py-1.5 text-[12px] font-semibold text-[#0B0B0C] hover:bg-[#D5F75E]"
                 >
                   Approve & Assign
                 </button>
@@ -238,7 +238,7 @@ export function RemediationQueuePage() {
                       { onSuccess: (r) => setSelectedTask(r.data) },
                     )
                   }
-                  className="rounded border border-[#444444] bg-[#222222] px-3 py-1.5 text-[12px] text-[#F5F5F5] hover:bg-[#303030]"
+                  className="rounded-[8px] bg-[#C6F432] px-3 py-1.5 text-[12px] font-semibold text-[#0B0B0C] hover:bg-[#D5F75E]"
                 >
                   Start Work (In Progress)
                 </button>
@@ -252,7 +252,7 @@ export function RemediationQueuePage() {
                       { onSuccess: (r) => setSelectedTask(r.data) },
                     )
                   }
-                  className="rounded border border-[#444444] bg-[#222222] px-3 py-1.5 text-[12px] text-[#F5F5F5] hover:bg-[#303030]"
+                  className="rounded-[8px] bg-[#C6F432] px-3 py-1.5 text-[12px] font-semibold text-[#0B0B0C] hover:bg-[#D5F75E]"
                 >
                   Mark Ready for Verification
                 </button>
@@ -269,7 +269,7 @@ export function RemediationQueuePage() {
                       onError: (err) => setVerifyError((err as Error).message),
                     })
                   }
-                  className="rounded border border-[#22C55E]/50 bg-[#22C55E]/15 px-3 py-1.5 text-[12px] font-medium text-[#86EFAC] hover:bg-[#22C55E]/25"
+                  className="rounded-[8px] border border-[#C6F432]/50 bg-[#1D240B] px-3 py-1.5 text-[12px] font-semibold text-[#C6F432] hover:bg-[#C6F432] hover:text-[#0B0B0C]"
                 >
                   Verify Against Fresh Complete Telemetry
                 </button>
@@ -277,20 +277,20 @@ export function RemediationQueuePage() {
             </div>
 
             <div>
-              <h3 className="mb-2 text-[13px] font-semibold text-[#858585]">Immutable Transition Log</h3>
+              <h3 className="mb-2 text-[13px] font-semibold text-[#7C828E]">Immutable Transition Log</h3>
               <div className="space-y-2">
                 {selectedTask.transitions.map((tr) => (
                   <div
                     key={tr.id}
-                    className="rounded border border-[#303030] bg-[#090909] p-3 text-[12px]"
+                    className="rounded border border-[#2A2D33] bg-[#0B0B0C] p-3 text-[12px]"
                   >
                     <div className="flex justify-between">
-                      <span className="font-medium text-[#F5F5F5]">
+                      <span className="font-medium text-[#FFFFFF]">
                         {tr.fromStatus ?? 'START'} → {tr.toStatus}
                       </span>
-                      <span className="font-mono-tech text-[#858585]">{formatUtcTimestamp(tr.createdAt)}</span>
+                      <span className="font-mono-tech text-[#7C828E]">{formatUtcTimestamp(tr.createdAt)}</span>
                     </div>
-                    <div className="mt-1 text-[#A3A3A3]">
+                    <div className="mt-1 text-[#A6ACB8]">
                       {tr.actor}: {tr.reason}
                     </div>
                   </div>

@@ -9,12 +9,16 @@ const ROUTE_LABELS: Record<string, string> = {
   assets: 'Assets',
   'attack-surface': 'Attack Surface',
   vulnerabilities: 'Vulnerabilities',
+  'threat-feeds': 'Threat Feeds',
   configurations: 'Configuration',
   risk: 'Risk Intelligence',
   'ai-assistant': 'AI Assistant',
   history: 'History',
+  remediation: 'Remediation Queue',
   reports: 'Reports',
   agents: 'Agent Management',
+  integrations: 'Integrations',
+  admin: 'Enterprise Admin',
   'audit-logs': 'Audit Logs',
   settings: 'Settings',
 };
@@ -29,13 +33,13 @@ export function Breadcrumbs() {
         to="/"
         className="shrink-0 font-semibold tracking-wide transition-opacity hover:opacity-90"
       >
-        <span className="text-[#EF4444]">RED TEAM</span>{' '}
-        <span className="text-[#F5F5F5]">RECON</span>
+        <span className="text-[#C6F432]">RED TEAM</span>{' '}
+        <span className="text-[#FFFFFF]">RECON</span>
       </Link>
       {segments.length === 0 ? (
         <>
-          <ChevronRight className="h-4 w-4 shrink-0 text-[#858585]" />
-          <span className="truncate font-medium text-[#F5F5F5]">Overview</span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-[#7C828E]" />
+          <span className="truncate font-medium text-[#FFFFFF]">Overview</span>
         </>
       ) : (
         segments.map((seg, idx) => {
@@ -44,13 +48,13 @@ export function Breadcrumbs() {
           const label = ROUTE_LABELS[seg] ?? seg;
           return (
             <React.Fragment key={path}>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#858585]" />
+              <ChevronRight className="h-4 w-4 shrink-0 text-[#7C828E]" />
               {isLast ? (
-                <span className="truncate font-medium text-[#F5F5F5]">{label}</span>
+                <span className="truncate font-medium text-[#FFFFFF]">{label}</span>
               ) : (
                 <Link
                   to={path}
-                  className="shrink-0 text-[#A3A3A3] transition-colors hover:text-[#F5F5F5]"
+                  className="shrink-0 text-[#A6ACB8] transition-colors hover:text-[#FFFFFF]"
                 >
                   {label}
                 </Link>

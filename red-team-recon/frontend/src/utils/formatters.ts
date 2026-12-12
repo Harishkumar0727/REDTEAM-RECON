@@ -29,45 +29,45 @@ export function formatShortDate(iso: string): string {
 export function getSeverityColor(severity: SeverityLevel): string {
   switch (severity) {
     case 'CRITICAL':
-      return '#DC2626';
-    case 'HIGH':
       return '#EF4444';
+    case 'HIGH':
+      return '#F97316';
     case 'MEDIUM':
       return '#F59E0B';
     case 'LOW':
-      return '#858585';
+      return '#7C828E';
     case 'INFO':
-      return '#A3A3A3';
+      return '#A6ACB8';
   }
 }
 
 export function getPriorityColor(priority: PriorityBand): string {
   switch (priority) {
     case 'Critical':
-      return '#DC2626';
-    case 'High':
       return '#EF4444';
+    case 'High':
+      return '#F97316';
     case 'Medium':
       return '#F59E0B';
     case 'Low':
-      return '#858585';
+      return '#7C828E';
     case 'Insufficient Evidence':
     case 'Not Assessed':
     case 'Unassessed':
-      return '#737373';
+      return '#6B7280';
   }
 }
 
 export function getConfigResultColor(result: ConfigCheckResult): string {
   switch (result) {
     case 'PASS':
-      return '#22C55E';
+      return '#C6F432';
     case 'FAIL':
       return '#EF4444';
     case 'UNKNOWN':
-      return '#737373';
+      return '#6B7280';
     case 'NOT_APPLICABLE':
-      return '#858585';
+      return '#7C828E';
   }
 }
 

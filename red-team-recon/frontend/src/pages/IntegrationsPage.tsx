@@ -74,7 +74,7 @@ export function IntegrationsPage() {
         <MetricPanel
           label="Healthy"
           value={connectors.filter((c) => c.healthStatus === 'Healthy').length}
-          accentColor="#22C55E"
+          accentColor="#C6F432"
         />
         <MetricPanel
           label="Rate Limited"
@@ -87,7 +87,7 @@ export function IntegrationsPage() {
         />
       </div>
 
-      <section className="flex flex-wrap items-center gap-3 rounded-[10px] border border-[#303030] bg-[#151515] p-4 text-[13px]">
+      <section className="flex flex-wrap items-center gap-3 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-4 text-[13px]">
         <select
           aria-label="Connector Type"
           value={connType}
@@ -96,7 +96,7 @@ export function IntegrationsPage() {
             setConnType(v);
             setProvider(v === 'siem' ? 'wazuh' : v === 'itsm' ? 'jira' : v === 'notification' ? 'slack' : 'aws');
           }}
-          className="rounded border border-[#303030] bg-[#090909] px-3 py-1.5 text-[#F5F5F5]"
+          className="h-10 rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] px-3 py-1.5 text-[#FFFFFF] focus:border-[#C6F432] focus:outline-none"
         >
           <option value="siem">SIEM (Wazuh/Splunk/Elastic/Sentinel)</option>
           <option value="itsm">ITSM (Jira/ServiceNow)</option>
@@ -108,20 +108,20 @@ export function IntegrationsPage() {
           value={provider}
           onChange={(e) => setProvider(e.target.value)}
           placeholder="Provider..."
-          className="rounded border border-[#303030] bg-[#090909] px-3 py-1.5 text-[#F5F5F5]"
+          className="h-10 rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] px-3 py-1.5 text-[#FFFFFF] focus:border-[#C6F432] focus:outline-none"
         />
         <input
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Connector display name..."
-          className="w-60 rounded border border-[#303030] bg-[#090909] px-3 py-1.5 text-[#F5F5F5]"
+          className="h-10 w-60 rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] px-3 py-1.5 text-[#FFFFFF] focus:border-[#C6F432] focus:outline-none"
         />
         <button
           type="button"
           onClick={() => createMut.mutate()}
           disabled={createMut.isPending}
-          className="rounded border border-[#444444] bg-[#222222] px-3 py-1.5 font-medium text-[#F5F5F5] hover:bg-[#303030]"
+          className="h-10 rounded-[8px] bg-[#C6F432] px-4 font-semibold text-[#0B0B0C] hover:bg-[#D5F75E] disabled:opacity-45"
         >
           Register Connector
         </button>
@@ -131,22 +131,22 @@ export function IntegrationsPage() {
         {connectors.map((c) => (
           <div
             key={c.id}
-            className="space-y-2 rounded-[10px] border border-[#303030] bg-[#151515] p-4 text-[13px]"
+            className="space-y-2 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-4 text-[13px]"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold text-[#F5F5F5]">{c.name}</span>
-              <span className="rounded border border-[#303030] bg-[#090909] px-2 py-0.5 font-mono-tech text-[11px] text-[#22C55E]">
+              <span className="font-semibold text-[#FFFFFF]">{c.name}</span>
+              <span className="rounded border border-[#C6F432]/45 bg-[#1D240B] px-2 py-0.5 font-mono-tech text-[11px] text-[#C6F432]">
                 {c.healthStatus}
               </span>
             </div>
-            <div className="font-mono-tech text-[11px] text-[#858585]">
+            <div className="font-mono-tech text-[11px] text-[#7C828E]">
               {c.connectorType.toUpperCase()} / {c.provider} · Secret: {c.secretMasked} ·{' '}
               {c.readOnly ? 'Read-Only' : 'Dry-Run/Ticketing'}
             </div>
             <button
               type="button"
               onClick={() => syncMut.mutate(c.id)}
-              className="rounded border border-[#444444] bg-[#222222] px-2.5 py-1 text-[12px] text-[#F5F5F5] hover:bg-[#303030]"
+              className="rounded-[6px] border border-[#2A2D33] bg-[#1D1F23] px-3 py-1.5 text-[12px] font-medium text-[#FFFFFF] hover:border-[#C6F432]/65 hover:bg-[#26292E]"
             >
               Run Sync / Health Check
             </button>

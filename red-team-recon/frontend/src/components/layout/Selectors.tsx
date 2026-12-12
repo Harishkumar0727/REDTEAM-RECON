@@ -5,7 +5,7 @@ export function AssessmentSelector({ className }: { className?: string }) {
   const { assessments, assessmentId, setAssessmentId } = useWorkspace();
   return (
     <label className="inline-flex items-center gap-2">
-      <span className="hidden text-[13px] font-medium text-[#858585] 2xl:inline">Assessment</span>
+      <span className="hidden text-[13px] font-medium text-[#7C828E] 2xl:inline">Assessment</span>
       <NativeSelect
         aria-label="Select Assessment"
         value={assessmentId}
@@ -45,7 +45,7 @@ export function SnapshotSelector({
 
   return (
     <label className="inline-flex items-center gap-2">
-      <span className="hidden text-[13px] font-medium text-[#858585] 2xl:inline">{label}</span>
+      <span className="hidden text-[13px] font-medium text-[#7C828E] 2xl:inline">{label}</span>
       <NativeSelect
         aria-label={`Select ${label}`}
         value={activeValue}

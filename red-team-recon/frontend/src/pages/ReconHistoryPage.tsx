@@ -150,7 +150,7 @@ export function ReconHistoryPage() {
       accessorKey: 'changeCategory',
       header: 'Category',
       cell: ({ row }) => (
-        <span className="rounded-[6px] border border-[#303030] bg-[#090909] px-2 py-0.5 text-[12px] font-medium text-[#F5F5F5]">
+        <span className="rounded-[6px] border border-[#2A2D33] bg-[#0B0B0C] px-2 py-0.5 text-[12px] font-medium text-[#FFFFFF]">
           {row.original.changeCategory}
         </span>
       ),
@@ -162,12 +162,12 @@ export function ReconHistoryPage() {
         const st = row.original.changeState;
         const color =
           st === 'NEWLY_OBSERVED'
-            ? '#22C55E'
+            ? '#C6F432'
             : st === 'CHANGED'
-              ? '#FF6666'
+              ? '#F97316'
               : st === 'NOT_OBSERVED'
                 ? '#F59E0B'
-                : '#A3A3A3';
+                : '#A6ACB8';
         return (
           <span className="text-[13px] font-medium" style={{ color }}>
             {formatChangeState(st)}
@@ -178,13 +178,13 @@ export function ReconHistoryPage() {
     {
       accessorKey: 'attribute',
       header: 'Attribute',
-      cell: ({ row }) => <span className="text-[14px] text-[#F5F5F5]">{row.original.attribute}</span>,
+      cell: ({ row }) => <span className="text-[14px] text-[#FFFFFF]">{row.original.attribute}</span>,
     },
     {
       accessorKey: 'beforeValue',
       header: 'Previous Value',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[13px] text-[#858585]">
+        <span className="font-mono-tech text-[13px] text-[#7C828E]">
           {row.original.beforeValue ?? '—'}
         </span>
       ),
@@ -193,7 +193,7 @@ export function ReconHistoryPage() {
       accessorKey: 'afterValue',
       header: 'Current Value',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[13px] text-[#F5F5F5]">
+        <span className="font-mono-tech text-[13px] text-[#FFFFFF]">
           {row.original.afterValue ?? 'Not Observed'}
         </span>
       ),
@@ -201,7 +201,7 @@ export function ReconHistoryPage() {
     {
       accessorKey: 'department',
       header: 'Department',
-      cell: ({ row }) => <span className="text-[14px] text-[#A3A3A3]">{row.original.department}</span>,
+      cell: ({ row }) => <span className="text-[14px] text-[#A6ACB8]">{row.original.department}</span>,
     },
   ];
 
@@ -241,10 +241,10 @@ export function ReconHistoryPage() {
       )}
 
       {/* Timeline & Snapshot Selectors */}
-      <section className="space-y-4 rounded-[10px] border border-[#303030] bg-[#151515] p-5">
+      <section className="space-y-4 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 text-[16px] font-semibold text-[#F5F5F5]">
-            <GitCompare className="h-5 w-5 text-[#EF4444]" />
+          <div className="flex items-center gap-2.5 text-[16px] font-semibold text-[#FFFFFF]">
+            <GitCompare className="h-5 w-5 text-[#C6F432]" />
             Snapshot Comparison Window
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -254,7 +254,7 @@ export function ReconHistoryPage() {
               onChange={setFromSnapshotId}
               includeBaseline
             />
-            <span className="text-[16px] text-[#858585]">→</span>
+            <span className="text-[16px] text-[#7C828E]">→</span>
             <SnapshotSelector label="Current" value={resolvedTo} onChange={setToSnapshotId} />
           </div>
         </div>
@@ -265,15 +265,15 @@ export function ReconHistoryPage() {
             .map((snap) => (
               <div
                 key={snap.id}
-                className="flex items-center justify-between rounded-[8px] border border-[#303030] bg-[#111111] px-4 py-3 text-[14px]"
+                className="flex items-center justify-between rounded-[8px] border border-[#2A2D33] bg-[#111214] px-4 py-3 text-[14px]"
               >
                 <div>
-                  <div className="font-medium text-[#F5F5F5]">{snap.label}</div>
-                  <div className="font-mono-tech text-[12px] text-[#858585]">
+                  <div className="font-medium text-[#FFFFFF]">{snap.label}</div>
+                  <div className="font-mono-tech text-[12px] text-[#7C828E]">
                     {formatUtcTimestamp(snap.capturedAt)}
                   </div>
                 </div>
-                <span className="font-mono-tech text-[15px] font-semibold text-[#FF6666]">
+                <span className="font-mono-tech text-[15px] font-semibold text-[#C6F432]">
                   {snap.assetCount} assets
                 </span>
               </div>
@@ -299,9 +299,9 @@ export function ReconHistoryPage() {
               label="Asset Count Delta"
               value={`${countDelta >= 0 ? '+' : ''}${countDelta}`}
               sublabel={`${data.fromSnapshot.assetCount} → ${data.toSnapshot.assetCount} assets`}
-              accentColor="#F5F5F5"
+              accentColor="#FFFFFF"
             />
-            <MetricPanel label="Newly Observed" value={newlyObserved} accentColor="#22C55E" />
+            <MetricPanel label="Newly Observed" value={newlyObserved} accentColor="#C6F432" />
             <MetricPanel label="Software Updates" value={softwareChanges} />
             <MetricPanel label="Configuration Deltas" value={configChanges} accentColor="#EF4444" />
           </div>
@@ -371,30 +371,30 @@ export function ReconHistoryPage() {
 
           {/* Drift Anomaly Alerts & Predictive Risk Forecasts (Phase 7) */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <section className="space-y-3 rounded-[10px] border border-[#303030] bg-[#151515] p-5">
+            <section className="space-y-3 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5">
               <div>
-                <h3 className="text-[16px] font-semibold text-[#F5F5F5]">
+                <h3 className="text-[16px] font-semibold text-[#FFFFFF]">
                   Drift & Anomaly Alerts ({driftAlertsQuery.data?.data?.length ?? 0})
                 </h3>
-                <p className="text-[12px] text-[#858585]">
+                <p className="text-[12px] text-[#7C828E]">
                   Deduplicated 60-minute window alerts with immutable underlying telemetry and analyst feedback.
                 </p>
               </div>
               {(driftAlertsQuery.data?.data ?? []).slice(0, 6).map((alert) => (
                 <div
                   key={alert.id}
-                  className="space-y-2 rounded-[8px] border border-[#303030] bg-[#111111] p-3 text-[13px]"
+                  className="space-y-2 rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3 text-[13px]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-[#F5F5F5]">{alert.title}</span>
+                    <span className="font-medium text-[#FFFFFF]">{alert.title}</span>
                     <span className="font-mono-tech text-[11px] text-[#F59E0B]">
                       {alert.ruleCode} ×{alert.occurrenceCount}
                     </span>
                   </div>
-                  <p className="text-[12px] text-[#A3A3A3]">{alert.explanation}</p>
+                  <p className="text-[12px] text-[#A6ACB8]">{alert.explanation}</p>
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     {alert.analystFeedback ? (
-                      <span className="rounded border border-[#22C55E]/40 bg-[#22C55E]/10 px-2 py-0.5 text-[11px] text-[#86EFAC]">
+                      <span className="rounded border border-[#C6F432]/45 bg-[#1D240B] px-2 py-0.5 text-[11px] text-[#C6F432]">
                         Feedback: {alert.analystFeedback}
                       </span>
                     ) : (
@@ -404,7 +404,7 @@ export function ReconHistoryPage() {
                           onClick={() =>
                             driftFeedbackMut.mutate({ alertId: alert.id, feedback: 'true_positive' })
                           }
-                          className="rounded border border-[#444444] bg-[#222222] px-2 py-0.5 text-[11px] text-[#F5F5F5] hover:bg-[#303030]"
+                          className="rounded border border-[#2A2D33] bg-[#1D1F23] px-2.5 py-1 text-[11px] font-medium text-[#FFFFFF] hover:border-[#C6F432]/65 hover:bg-[#26292E]"
                         >
                           Confirm True Positive
                         </button>
@@ -413,7 +413,7 @@ export function ReconHistoryPage() {
                           onClick={() =>
                             driftFeedbackMut.mutate({ alertId: alert.id, feedback: 'false_positive' })
                           }
-                          className="rounded border border-[#303030] bg-[#151515] px-2 py-0.5 text-[11px] text-[#A3A3A3] hover:bg-[#222222]"
+                          className="rounded border border-[#2A2D33] bg-[#16171A] px-2.5 py-1 text-[11px] text-[#A6ACB8] hover:bg-[#26292E]"
                         >
                           Mark False Positive
                         </button>
@@ -423,39 +423,39 @@ export function ReconHistoryPage() {
                 </div>
               ))}
               {(driftAlertsQuery.data?.data ?? []).length === 0 && (
-                <div className="text-[13px] text-[#858585]">
+                <div className="text-[13px] text-[#7C828E]">
                   No security control regressions or exposure spikes detected in current window.
                 </div>
               )}
             </section>
 
-            <section className="space-y-3 rounded-[10px] border border-[#303030] bg-[#151515] p-5">
+            <section className="space-y-3 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5">
               <div>
-                <h3 className="text-[16px] font-semibold text-[#F5F5F5]">
+                <h3 className="text-[16px] font-semibold text-[#FFFFFF]">
                   Predictive Risk Forecasts (Coverage & History Gated)
                 </h3>
-                <p className="text-[12px] text-[#858585]">
+                <p className="text-[12px] text-[#7C828E]">
                   Forecasts require &gt;=4 historical observations and &gt;=70% coverage and are strictly separated from observed facts.
                 </p>
               </div>
               {(driftPredictionsQuery.data?.data?.assetForecasts ?? []).slice(0, 6).map((fc) => (
                 <div
                   key={fc.assetId}
-                  className="rounded-[8px] border border-[#303030] bg-[#111111] p-3 text-[13px]"
+                  className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3 text-[13px]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-[#F5F5F5]">{fc.label}</span>
+                    <span className="font-medium text-[#FFFFFF]">{fc.label}</span>
                     {fc.forecastAvailable ? (
-                      <span className="rounded border border-[#3B82F6]/40 bg-[#3B82F6]/15 px-2 py-0.5 font-mono-tech text-[11px] text-[#93C5FD]">
+                      <span className="rounded border border-[#C6F432]/45 bg-[#1D240B] px-2 py-0.5 font-mono-tech text-[11px] text-[#C6F432]">
                         Predicted: {fc.predictedNextScore}/100 ({fc.trendDirection})
                       </span>
                     ) : (
-                      <span className="rounded border border-[#303030] bg-[#1C1C1C] px-2 py-0.5 text-[11px] text-[#A3A3A3]">
+                      <span className="rounded border border-[#2A2D33] bg-[#1D1F23] px-2 py-0.5 text-[11px] text-[#A6ACB8]">
                         Gated ({fc.observationCount}/{fc.requiredObservations} obs)
                       </span>
                     )}
                   </div>
-                  <div className="mt-1 text-[11px] text-[#858585]">
+                  <div className="mt-1 text-[11px] text-[#7C828E]">
                     {fc.forecastAvailable
                       ? `${fc.estimateNotice} · Slope: ${fc.slopePerObservation}/obs`
                       : fc.gateReason}
@@ -479,26 +479,26 @@ export function ReconHistoryPage() {
         {selectedChange && (
           <div className="space-y-5 text-[14px]">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="rounded-[10px] border border-[#303030] bg-[#111111] p-4">
-                <div className="text-[12px] font-semibold text-[#858585]">
+              <div className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4">
+                <div className="text-[12px] font-semibold text-[#7C828E]">
                   Previous ({selectedChange.fromSnapshotId})
                 </div>
-                <div className="mt-2 font-mono-tech text-[13px] text-[#A3A3A3]">
+                <div className="mt-2 font-mono-tech text-[13px] text-[#A6ACB8]">
                   {selectedChange.beforeValue ?? 'Not present in baseline'}
                 </div>
               </div>
-              <div className="rounded-[10px] border border-[#303030] bg-[#111111] p-4">
-                <div className="text-[12px] font-semibold text-[#858585]">
+              <div className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4">
+                <div className="text-[12px] font-semibold text-[#7C828E]">
                   Current ({selectedChange.toSnapshotId})
                 </div>
-                <div className="mt-2 font-mono-tech text-[13px] text-[#F5F5F5]">
+                <div className="mt-2 font-mono-tech text-[13px] text-[#FFFFFF]">
                   {selectedChange.afterValue ?? 'Not Observed'}
                 </div>
               </div>
             </div>
-            <div className="rounded-[10px] border border-[#303030] bg-[#111111] p-4">
-              <div className="font-semibold text-[#F5F5F5]">Observation Note</div>
-              <p className="mt-1.5 text-[#A3A3A3]">{selectedChange.note}</p>
+            <div className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4">
+              <div className="font-semibold text-[#FFFFFF]">Observation Note</div>
+              <p className="mt-1.5 text-[#A6ACB8]">{selectedChange.note}</p>
             </div>
           </div>
         )}

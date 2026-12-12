@@ -180,14 +180,14 @@ export function ConfigurationsPage() {
       accessorKey: 'ruleId',
       header: 'Rule ID',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[13px] text-[#D4D4D4]">{row.original.ruleId}</span>
+        <span className="font-mono-tech text-[13px] text-[#E5E7EB]">{row.original.ruleId}</span>
       ),
     },
     {
       accessorKey: 'ruleTitle',
       header: 'Rule Title',
       cell: ({ row }) => (
-        <span className="text-[14px] font-medium text-[#F5F5F5]">{row.original.ruleTitle}</span>
+        <span className="text-[14px] font-medium text-[#FFFFFF]">{row.original.ruleTitle}</span>
       ),
     },
     {
@@ -203,7 +203,7 @@ export function ConfigurationsPage() {
       accessorKey: 'observedValue',
       header: 'Observed Value',
       cell: ({ row }) => (
-        <span className="block max-w-[180px] font-mono-tech text-[13px] text-[#A3A3A3]">
+        <span className="block max-w-[180px] font-mono-tech text-[13px] text-[#A6ACB8]">
           {row.original.observedValue ?? 'Unknown (Missing Telemetry)'}
         </span>
       ),
@@ -212,7 +212,7 @@ export function ConfigurationsPage() {
       accessorKey: 'expectedValue',
       header: 'Expected Value',
       cell: ({ row }) => (
-        <span className="block max-w-[180px] font-mono-tech text-[13px] text-[#F5F5F5]">
+        <span className="block max-w-[180px] font-mono-tech text-[13px] text-[#FFFFFF]">
           {row.original.expectedValue}
         </span>
       ),
@@ -224,7 +224,7 @@ export function ConfigurationsPage() {
         <div className="flex flex-col gap-1">
           <ConfigResultIndicator result={row.original.result} />
           {row.original.unknownReason && (
-            <span className="font-mono-tech text-[11px] text-[#A3A3A3]">
+            <span className="font-mono-tech text-[11px] text-[#A6ACB8]">
               {row.original.unknownReason}
             </span>
           )}
@@ -246,7 +246,7 @@ export function ConfigurationsPage() {
       header: 'Evidence',
       cell: ({ row }) => (
         <span
-          className="block max-w-[220px] truncate text-[13px] text-[#858585]"
+          className="block max-w-[220px] truncate text-[13px] text-[#7C828E]"
           title={row.original.evidence}
         >
           {row.original.evidence}
@@ -281,10 +281,10 @@ export function ConfigurationsPage() {
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricPanel label="Passed" value={counts.pass} accentColor="#22C55E" />
+        <MetricPanel label="Passed" value={counts.pass} accentColor="#C6F432" />
         <MetricPanel label="Failed" value={counts.fail} accentColor="#EF4444" />
-        <MetricPanel label="Unknown" value={counts.unknown} accentColor="#A3A3A3" />
-        <MetricPanel label="Not Applicable" value={counts.na} accentColor="#858585" />
+        <MetricPanel label="Unknown" value={counts.unknown} accentColor="#A6ACB8" />
+        <MetricPanel label="Not Applicable" value={counts.na} accentColor="#7C828E" />
       </div>
 
       {items.length === 0 ? (
@@ -413,27 +413,27 @@ export function ConfigurationsPage() {
               <SeverityIndicator severity={selectedRule.severity} />
             </div>
             <div>
-              <h3 className="mb-1.5 text-[13px] font-semibold text-[#858585]">Rule Description</h3>
-              <p className="text-[#F5F5F5]">{selectedRule.ruleDescription}</p>
+              <h3 className="mb-1.5 text-[13px] font-semibold text-[#7C828E]">Rule Description</h3>
+              <p className="text-[#FFFFFF]">{selectedRule.ruleDescription}</p>
             </div>
-            <div className="space-y-2.5 rounded-[10px] border border-[#303030] bg-[#111111] p-4 text-[14px]">
+            <div className="space-y-2.5 rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4 text-[14px]">
               <div className="flex justify-between gap-4">
-                <span className="text-[#858585]">Policy Pack & Family</span>
-                <span className="text-right font-mono-tech text-[13px] text-[#F5F5F5]">
+                <span className="text-[#7C828E]">Policy Pack & Family</span>
+                <span className="text-right font-mono-tech text-[13px] text-[#FFFFFF]">
                   {selectedRule.policyPackId ?? 'baseline'} v{selectedRule.policyVersion ?? '2.1.0'} ·{' '}
                   {selectedRule.ruleFamily ?? selectedRule.category}
                 </span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-[#858585]">Rule Version & Benchmark Ref</span>
-                <span className="text-right font-mono-tech text-[13px] text-[#F5F5F5]">
+                <span className="text-[#7C828E]">Rule Version & Benchmark Ref</span>
+                <span className="text-right font-mono-tech text-[13px] text-[#FFFFFF]">
                   v{selectedRule.ruleVersion ?? '2.1'} ·{' '}
                   {selectedRule.benchmarkRef ?? selectedRule.referenceDoc ?? 'Project Baseline'}
                 </span>
               </div>
               {selectedRule.unknownReason && (
                 <div className="flex justify-between gap-4">
-                  <span className="text-[#858585]">Unknown Telemetry Reason</span>
+                  <span className="text-[#7C828E]">Unknown Telemetry Reason</span>
                   <span className="font-mono-tech text-[13px] text-[#F59E0B]">
                     {selectedRule.unknownReason}
                   </span>
@@ -441,7 +441,7 @@ export function ConfigurationsPage() {
               )}
               {selectedRule.exceptionId && (
                 <div className="flex justify-between gap-4">
-                  <span className="text-[#858585]">Active Rule Exception</span>
+                  <span className="text-[#7C828E]">Active Rule Exception</span>
                   <span className="font-mono-tech text-[13px] text-[#F59E0B]">
                     {selectedRule.exceptionId} ({selectedRule.exceptionStatus})
                   </span>
@@ -449,24 +449,24 @@ export function ConfigurationsPage() {
               )}
               {selectedRule.evidenceId && (
                 <div className="flex justify-between gap-4">
-                  <span className="text-[#858585]">Evidence Record ID</span>
-                  <span className="font-mono-tech text-[13px] text-[#FF6666]">
+                  <span className="text-[#7C828E]">Evidence Record ID</span>
+                  <span className="font-mono-tech text-[13px] text-[#C6F432]">
                     {selectedRule.evidenceId}
                   </span>
                 </div>
               )}
               <div className="flex justify-between gap-4">
-                <span className="text-[#858585]">Applicable Systems</span>
+                <span className="text-[#7C828E]">Applicable Systems</span>
                 <span className="text-right">{selectedRule.applicableSystems}</span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-[#858585]">Expected Configuration</span>
-                <span className="font-mono-tech text-[13px] text-[#22C55E]">
+                <span className="text-[#7C828E]">Expected Configuration</span>
+                <span className="font-mono-tech text-[13px] text-[#C6F432]">
                   {selectedRule.expectedValue}
                 </span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-[#858585]">Observed Configuration</span>
+                <span className="text-[#7C828E]">Observed Configuration</span>
                 <span className="font-mono-tech text-[13px] text-[#F59E0B]">
                   {selectedRule.observedValue ?? 'Unknown (Telemetry Missing)'}
                 </span>
@@ -474,29 +474,29 @@ export function ConfigurationsPage() {
             </div>
             {selectedRule.rationale && (
               <div>
-                <h3 className="mb-1.5 text-[13px] font-semibold text-[#858585]">Security Rationale</h3>
-                <p className="text-[13px] leading-relaxed text-[#A3A3A3]">{selectedRule.rationale}</p>
+                <h3 className="mb-1.5 text-[13px] font-semibold text-[#7C828E]">Security Rationale</h3>
+                <p className="text-[13px] leading-relaxed text-[#A6ACB8]">{selectedRule.rationale}</p>
               </div>
             )}
             <div>
-              <h3 className="mb-1.5 text-[13px] font-semibold text-[#858585]">
+              <h3 className="mb-1.5 text-[13px] font-semibold text-[#7C828E]">
                 Supporting Evidence
               </h3>
-              <p className="rounded-[8px] border border-[#303030] bg-[#090909] p-4 font-mono-tech text-[13px] text-[#A3A3A3]">
+              <p className="rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] p-4 font-mono-tech text-[13px] text-[#A6ACB8]">
                 {selectedRule.evidence}
               </p>
             </div>
             <div>
-              <h3 className="mb-1.5 text-[13px] font-semibold text-[#858585]">Recommendation</h3>
-              <p className="text-[#F5F5F5]">{selectedRule.recommendation}</p>
-              <p className="mt-2.5 text-[12px] text-[#858585]">
+              <h3 className="mb-1.5 text-[13px] font-semibold text-[#7C828E]">Recommendation</h3>
+              <p className="text-[#FFFFFF]">{selectedRule.recommendation}</p>
+              <p className="mt-2.5 text-[12px] text-[#7C828E]">
                 Advisory mapping only; passive baseline rule check does not represent formal CIS,
                 NIST, or ISO compliance certification.
               </p>
             </div>
             {selectedRule.result === 'FAIL' && !selectedRule.exceptionId && snapshotId === 'current' && (
-              <div className="space-y-2 rounded-[10px] border border-[#303030] bg-[#111111] p-4">
-                <h3 className="text-[13px] font-semibold text-[#F5F5F5]">
+              <div className="space-y-2 rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4">
+                <h3 className="text-[13px] font-semibold text-[#FFFFFF]">
                   Request Time-Bounded Rule Exception
                 </h3>
                 <input
@@ -504,7 +504,7 @@ export function ConfigurationsPage() {
                   value={excReason}
                   onChange={(e) => setExcReason(e.target.value)}
                   placeholder="Justification (compensating control & expiry rationale)..."
-                  className="w-full rounded border border-[#303030] bg-[#090909] px-3 py-2 text-[13px] text-[#F5F5F5]"
+                  className="w-full rounded border border-[#2A2D33] bg-[#0B0B0C] px-3 py-2 text-[13px] text-[#FFFFFF] placeholder:text-[#7C828E] focus:border-[#C6F432] focus:outline-none"
                 />
                 <button
                   type="button"
@@ -522,7 +522,7 @@ export function ConfigurationsPage() {
                       { onSuccess: () => setExcReason('') },
                     );
                   }}
-                  className="rounded border border-[#444444] bg-[#222222] px-3 py-1.5 text-[12px] font-medium text-[#F5F5F5] hover:bg-[#303030] disabled:opacity-50"
+                  className="rounded-[8px] bg-[#C6F432] px-3.5 py-2 text-[12px] font-semibold text-[#0B0B0C] transition-colors hover:bg-[#D5F75E] disabled:opacity-45"
                 >
                   {createExceptionMutation.isPending ? 'Submitting...' : 'Submit 30-Day Exception Request'}
                 </button>

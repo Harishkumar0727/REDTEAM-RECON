@@ -7,7 +7,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
       ref={ref}
       type={type}
       className={cn(
-        'flex h-10 w-full rounded-[8px] border border-[#303030] bg-[#090909] px-3 py-2 text-[14px] text-[#F5F5F5] placeholder:text-[#858585] focus-visible:border-[#DC2626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/50 disabled:cursor-not-allowed disabled:opacity-50',
+        'flex h-10 w-full rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] px-3 py-2 text-[14px] text-[#FFFFFF] placeholder:text-[#7C828E] focus-visible:border-[#C6F432] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]/40 disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
       {...props}
@@ -23,7 +23,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      'flex min-h-[88px] w-full rounded-[8px] border border-[#303030] bg-[#090909] px-3 py-2 text-[14px] text-[#F5F5F5] placeholder:text-[#858585] focus-visible:border-[#DC2626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/50 disabled:cursor-not-allowed disabled:opacity-50',
+      'flex min-h-[88px] w-full rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] px-3 py-2 text-[14px] text-[#FFFFFF] placeholder:text-[#7C828E] focus-visible:border-[#C6F432] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]/40 disabled:cursor-not-allowed disabled:opacity-50',
       className,
     )}
     {...props}
@@ -38,7 +38,7 @@ export const NativeSelect = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      'h-10 truncate whitespace-nowrap rounded-[8px] border border-[#303030] bg-[#090909] px-3 text-[14px] text-[#F5F5F5] focus-visible:border-[#DC2626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/50 disabled:cursor-not-allowed disabled:opacity-50',
+      'h-10 truncate whitespace-nowrap rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] px-3 text-[14px] text-[#FFFFFF] focus-visible:border-[#C6F432] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]/40 disabled:cursor-not-allowed disabled:opacity-50',
       className,
     )}
     {...props}

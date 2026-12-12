@@ -1,34 +1,34 @@
 import type { EChartsOption } from 'echarts';
 
 export const CHART_COLORS = {
-  textPrimary: '#F5F5F5',
-  textSecondary: '#A3A3A3',
-  textMuted: '#858585',
-  border: '#303030',
-  borderSubtle: '#242424',
-  panel: '#151515',
-  elevated: '#1C1C1C',
-  primary: '#DC2626',
-  primaryBright: '#EF4444',
-  primaryLight: '#FF6666',
-  neutralSilver: '#D4D4D4',
-  neutralSlate: '#737373',
-  neutralCharcoal: '#525252',
-  critical: '#B91C1C',
-  high: '#EF4444',
+  textPrimary: '#FFFFFF',
+  textSecondary: '#A6ACB8',
+  textMuted: '#7C828E',
+  border: '#2A2D33',
+  borderSubtle: '#1E2024',
+  panel: '#16171A',
+  elevated: '#1D1F23',
+  primary: '#C6F432',
+  primaryBright: '#D5F75E',
+  primaryLight: '#D9F97A',
+  neutralSilver: '#E5E7EB',
+  neutralSlate: '#7C828E',
+  neutralCharcoal: '#424750',
+  critical: '#EF4444',
+  high: '#F97316',
   medium: '#F59E0B',
-  low: '#858585',
-  unknown: '#737373',
-  passed: '#22C55E',
+  low: '#7C828E',
+  unknown: '#6B7280',
+  passed: '#C6F432',
 } as const;
 
 export const CHART_TOOLTIP_BASE: EChartsOption['tooltip'] = {
-  backgroundColor: '#1C1C1C',
-  borderColor: '#303030',
+  backgroundColor: '#1D1F23',
+  borderColor: '#2A2D33',
   borderWidth: 1,
   padding: [10, 14],
   textStyle: {
-    color: '#F5F5F5',
+    color: '#FFFFFF',
     fontSize: 13,
     fontFamily: 'Inter, system-ui, sans-serif',
   },
@@ -36,7 +36,7 @@ export const CHART_TOOLTIP_BASE: EChartsOption['tooltip'] = {
 
 export const CHART_LEGEND_BASE = {
   textStyle: {
-    color: '#A3A3A3',
+    color: '#A6ACB8',
     fontSize: 13,
     fontFamily: 'Inter, system-ui, sans-serif',
   },
@@ -46,14 +46,14 @@ export const CHART_LEGEND_BASE = {
 };
 
 export const CHART_AXIS_LABEL_BASE = {
-  color: '#A3A3A3',
+  color: '#A6ACB8',
   fontSize: 12,
   fontFamily: 'Inter, system-ui, sans-serif',
 };
 
 export const CHART_SPLIT_LINE = {
   lineStyle: {
-    color: '#242424',
+    color: '#1E2024',
     type: 'dashed' as const,
   },
 };

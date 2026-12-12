@@ -16,7 +16,7 @@ export const TooltipContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        'z-50 max-w-xs rounded-[8px] border border-[#303030] bg-[#1C1C1C] px-3 py-2 text-[13px] text-[#F5F5F5] shadow-lg',
+        'z-50 max-w-xs rounded-[8px] border border-[#2A2D33] bg-[#1D1F23] px-3 py-2 text-[13px] text-[#FFFFFF] shadow-lg',
         className,
       )}
       {...props}
@@ -32,12 +32,12 @@ export const Switch = React.forwardRef<
   <SwitchPrimitive.Root
     ref={ref}
     className={cn(
-      'peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-[#303030] bg-[#090909] transition-colors data-[state=checked]:border-[#DC2626] data-[state=checked]:bg-[#DC2626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]',
+      'peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-[#2A2D33] bg-[#0B0B0C] transition-colors data-[state=checked]:border-[#C6F432] data-[state=checked]:bg-[#C6F432] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]',
       className,
     )}
     {...props}
   >
-    <SwitchPrimitive.Thumb className="pointer-events-none block h-4 w-4 translate-x-1 rounded-full bg-[#F5F5F5] transition-transform data-[state=checked]:translate-x-5" />
+    <SwitchPrimitive.Thumb className="pointer-events-none block h-4 w-4 translate-x-1 rounded-full bg-[#FFFFFF] transition-transform data-[state=checked]:translate-x-5 data-[state=checked]:bg-[#0B0B0C]" />
   </SwitchPrimitive.Root>
 ));
 Switch.displayName = 'Switch';

@@ -90,28 +90,28 @@ export function AiAssistantPage() {
         }
       />
       {evalMetrics && (
-        <div className="grid grid-cols-2 gap-3 rounded-[10px] border border-[#303030] bg-[#151515] p-4 text-[13px] sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-4 text-[13px] sm:grid-cols-4">
           <div>
-            <span className="text-[#858585]">Grounded Answer Rate</span>
-            <div className="font-mono-tech text-[#22C55E]">
+            <span className="text-[#7C828E]">Grounded Answer Rate</span>
+            <div className="font-mono-tech text-[#C6F432]">
               {String(Number(evalMetrics.groundedAnswerRate ?? 0) * 100)}%
             </div>
           </div>
           <div>
-            <span className="text-[#858585]">Citation Precision</span>
-            <div className="font-mono-tech text-[#F5F5F5]">
+            <span className="text-[#7C828E]">Citation Precision</span>
+            <div className="font-mono-tech text-[#FFFFFF]">
               {String(Number(evalMetrics.citationPrecision ?? 0) * 100)}%
             </div>
           </div>
           <div>
-            <span className="text-[#858585]">Unsupported Claims</span>
-            <div className="font-mono-tech text-[#22C55E]">
+            <span className="text-[#7C828E]">Unsupported Claims</span>
+            <div className="font-mono-tech text-[#C6F432]">
               {String(Number(evalMetrics.unsupportedClaimRate ?? 0) * 100)}%
             </div>
           </div>
           <div>
-            <span className="text-[#858585]">Injection Blocked</span>
-            <div className="font-mono-tech text-[#22C55E]">
+            <span className="text-[#7C828E]">Injection Blocked</span>
+            <div className="font-mono-tech text-[#C6F432]">
               {String(Number(evalMetrics.injectionBlockedRate ?? 0) * 100)}%
             </div>
           </div>
@@ -142,23 +142,23 @@ export function AiAssistantPage() {
             : 'Offline Deterministic Mode'
         }
       >
-        <div className="grid grid-cols-1 gap-4 text-[13px] text-[#A3A3A3] md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 text-[13px] text-[#A6ACB8] md:grid-cols-3">
           <div>
-            <div className="font-semibold text-[#F5F5F5]">Strict Assessment Scope</div>
+            <div className="font-semibold text-[#FFFFFF]">Strict Assessment Scope</div>
             <p className="mt-1">
               Queries are bound to the active assessment and snapshot, referencing persisted asset,
               service, software, CVE match, and configuration records.
             </p>
           </div>
           <div>
-            <div className="font-semibold text-[#F5F5F5]">Deterministic Fallback</div>
+            <div className="font-semibold text-[#FFFFFF]">Deterministic Fallback</div>
             <p className="mt-1">
               When external LLM credentials are unset or offline, responses synthesize directly from
               backend intelligence without synthetic hallucination.
             </p>
           </div>
           <div>
-            <div className="font-semibold text-[#F5F5F5]">Verification Required</div>
+            <div className="font-semibold text-[#FFFFFF]">Verification Required</div>
             <p className="mt-1">
               Every asset pill and evidence reference opens the underlying record for manual
               analyst validation.
