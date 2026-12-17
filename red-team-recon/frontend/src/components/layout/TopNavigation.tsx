@@ -50,15 +50,15 @@ export function TopNavigation({ onOpenMobileMenu }: { onOpenMobileMenu: () => vo
   };
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-[#2A2D33] bg-[#111214]">
+    <header className="no-print sticky top-0 z-30 border-b border-[#2C2C30]/90 bg-[#0D0D10]/90 backdrop-blur-md">
       <div className="flex h-16 items-center justify-between gap-4 px-5 lg:px-7">
         {/* Left: Mobile toggle & Breadcrumbs */}
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Open navigation menu"
-            className="flex h-10 w-10 items-center justify-center rounded-[8px] text-[#A6ACB8] hover:bg-[#26292E] hover:text-[#FFFFFF] lg:hidden"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-[#A3A3A3] hover:bg-[#242424] hover:text-[#FFFFFF] lg:hidden"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -66,24 +66,24 @@ export function TopNavigation({ onOpenMobileMenu }: { onOpenMobileMenu: () => vo
         </div>
 
         {/* Right: Single-row concise global controls */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2.5">
           <div className="hidden items-center gap-2 2xl:flex">
-            <AssessmentSelector />
+            <AssessmentSelector showLabel={false} className="h-9 w-[172px] text-[13px]" />
           </div>
           <div className="hidden items-center gap-2 xl:flex">
-            <SnapshotSelector />
+            <SnapshotSelector showLabel={false} className="h-9 w-[184px] text-[13px]" />
           </div>
 
           {/* Global search */}
           <form onSubmit={handleGlobalSearchSubmit} className="relative hidden md:block">
-            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#7C828E]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#858585]" />
             <input
               type="search"
               value={globalSearch}
               onChange={(e) => setGlobalSearch(e.target.value)}
               placeholder="Search assets..."
               aria-label="Global workspace search"
-              className="h-10 w-44 rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] pl-9 pr-3 text-[14px] text-[#FFFFFF] placeholder:text-[#7C828E] focus:border-[#C6F432] focus:outline-none focus:ring-2 focus:ring-[#C6F432]/40 xl:w-48 2xl:w-60"
+              className="h-9 w-40 rounded-[8px] border border-[#2C2C30] bg-[#090909] pl-9 pr-3 text-[13px] text-[#FFFFFF] placeholder:text-[#858585] transition-colors focus:border-[#FF2E2E] focus:outline-none focus:ring-2 focus:ring-[#FF2E2E]/35 xl:w-44 2xl:w-52"
             />
           </form>
 
@@ -103,9 +103,9 @@ export function TopNavigation({ onOpenMobileMenu }: { onOpenMobileMenu: () => vo
             onClick={() => navigate('/ai-assistant')}
             aria-label="Open AI Assistant"
             title="AI Assistant"
-            className="inline-flex h-10 items-center gap-1.5 rounded-[8px] border border-[#2A2D33] bg-[#16171A] px-2.5 text-[13px] font-medium text-[#FFFFFF] hover:border-[#C6F432]/70 hover:bg-[#26292E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[#2C2C30] bg-[#151515] px-2.5 text-[13px] font-medium text-[#FFFFFF] transition-colors hover:border-[#FF2E2E]/70 hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E2E]"
           >
-            <Sparkles className="h-4 w-4 text-[#C6F432]" />
+            <Sparkles className="h-4 w-4 text-[#FF2E2E]" />
             <span className="hidden xl:inline">AI</span>
           </button>
 
@@ -115,26 +115,26 @@ export function TopNavigation({ onOpenMobileMenu }: { onOpenMobileMenu: () => vo
               type="button"
               onClick={() => setProfileOpen((o) => !o)}
               aria-label="Analyst profile and environment menu"
-              className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-[#2A2D33] bg-[#16171A] px-3 text-[14px] font-medium text-[#FFFFFF] hover:border-[#C6F432]/70 hover:bg-[#26292E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+              className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-[#2C2C30] bg-[#151515] px-3 text-[13px] font-medium text-[#FFFFFF] transition-colors hover:border-[#FF2E2E]/70 hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E2E]"
             >
-              <User className="h-4 w-4 text-[#C6F432]" />
+              <User className="h-4 w-4 text-[#FF2E2E]" />
               <span className="hidden sm:inline">M. Vance</span>
             </button>
             {profileOpen && (
               <div
-                className="absolute right-0 z-40 mt-2 w-80 rounded-[10px] border border-[#2A2D33] bg-[#1D1F23] p-4 text-[13px] shadow-xl"
+                className="absolute right-0 z-40 mt-2 w-80 rounded-[10px] border border-[#2C2C30] bg-[#1C1C1C] p-4 text-[13px] shadow-xl"
                 onMouseLeave={() => setProfileOpen(false)}
               >
                 <div className="font-semibold text-[#FFFFFF]">M. Vance</div>
-                <div className="text-[#A6ACB8]">Principal Red Team Lead</div>
+                <div className="text-[#A3A3A3]">Principal Red Team Lead</div>
 
-                <div className="mt-3 space-y-2 border-t border-[#2A2D33] pt-3 text-[13px]">
-                  <div className="flex items-center gap-2 text-[#A6ACB8]">
-                    <Building2 className="h-4 w-4 text-[#7C828E]" />
+                <div className="mt-3 space-y-2 border-t border-[#2C2C30] pt-3 text-[13px]">
+                  <div className="flex items-center gap-2 text-[#A3A3A3]">
+                    <Building2 className="h-4 w-4 text-[#858585]" />
                     <span>{organizationName}</span>
                   </div>
                   {currentSnapshot && (
-                    <div className="flex items-center gap-2 font-mono-tech text-[12px] text-[#7C828E]">
+                    <div className="flex items-center gap-2 font-mono-tech text-[12px] text-[#858585]">
                       <Clock className="h-4 w-4 shrink-0" />
                       <span>{formatUtcTimestamp(currentSnapshot.capturedAt)}</span>
                     </div>
@@ -147,7 +147,7 @@ export function TopNavigation({ onOpenMobileMenu }: { onOpenMobileMenu: () => vo
                   </div>
                 </div>
 
-                <div className="mt-3 border-t border-[#2A2D33] pt-2.5 text-[12px] text-[#7C828E]">
+                <div className="mt-3 border-t border-[#2C2C30] pt-2.5 text-[12px] text-[#858585]">
                   Status: {statusPill.label}
                 </div>
                 <div className="mt-3 flex gap-2">
@@ -157,7 +157,7 @@ export function TopNavigation({ onOpenMobileMenu }: { onOpenMobileMenu: () => vo
                       setProfileOpen(false);
                       navigate('/settings');
                     }}
-                    className="h-9 flex-1 rounded-[8px] border border-[#2A2D33] bg-[#16171A] px-3 text-[13px] font-medium text-[#FFFFFF] hover:border-[#C6F432]/70 hover:bg-[#26292E]"
+                    className="h-9 flex-1 rounded-[8px] border border-[#2C2C30] bg-[#151515] px-3 text-[13px] font-medium text-[#FFFFFF] hover:border-[#FF2E2E]/70 hover:bg-[#242424]"
                   >
                     Settings
                   </button>
@@ -167,7 +167,7 @@ export function TopNavigation({ onOpenMobileMenu }: { onOpenMobileMenu: () => vo
                       setProfileOpen(false);
                       navigate('/audit-logs');
                     }}
-                    className="h-9 flex-1 rounded-[8px] border border-[#2A2D33] bg-[#16171A] px-3 text-[13px] font-medium text-[#FFFFFF] hover:border-[#C6F432]/70 hover:bg-[#26292E]"
+                    className="h-9 flex-1 rounded-[8px] border border-[#2C2C30] bg-[#151515] px-3 text-[13px] font-medium text-[#FFFFFF] hover:border-[#FF2E2E]/70 hover:bg-[#242424]"
                   >
                     Audit Logs
                   </button>

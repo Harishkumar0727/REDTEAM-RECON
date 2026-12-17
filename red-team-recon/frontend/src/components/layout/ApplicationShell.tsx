@@ -21,15 +21,15 @@ export class WorkspaceErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="m-6 rounded-[10px] border border-[#EF4444]/50 bg-[#16171A] p-6 text-[#FFFFFF]">
+        <div className="m-6 rounded-[10px] border border-[#EF4444]/50 bg-[#151515] p-6 text-[#FFFFFF]">
           <h2 className="text-[20px] font-semibold text-[#EF4444]">
             Frontend View Rendering Error
           </h2>
-          <p className="mt-2 font-mono-tech text-[14px] text-[#A6ACB8]">{this.state.message}</p>
+          <p className="mt-2 font-mono-tech text-[14px] text-[#A3A3A3]">{this.state.message}</p>
           <button
             type="button"
             onClick={() => this.setState({ hasError: false, message: '' })}
-            className="mt-4 h-10 rounded-[8px] border border-[#2A2D33] bg-[#1D1F23] px-4 text-[14px] font-medium text-[#FFFFFF] hover:border-[#C6F432]/60 hover:bg-[#26292E]"
+            className="mt-4 h-10 rounded-[8px] border border-[#2C2C30] bg-[#1C1C1C] px-4 text-[14px] font-medium text-[#FFFFFF] hover:border-[#FF2E2E]/60 hover:bg-[#242424]"
           >
             Recover Workspace
           </button>
@@ -48,7 +48,7 @@ export function ApplicationShell() {
   useIngestionStatusPolling(assessmentId);
 
   return (
-    <div className="flex min-h-screen w-full bg-[#0B0B0C] text-[#FFFFFF]">
+    <div className="flex min-h-screen w-full bg-[#090909] text-[#FFFFFF]">
       <Sidebar
         collapsed={preferences.sidebarCollapsed}
         onToggleCollapse={() =>

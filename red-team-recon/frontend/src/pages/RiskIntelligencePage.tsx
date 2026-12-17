@@ -156,7 +156,7 @@ export function RiskIntelligencePage() {
     {
       accessorKey: 'findingType',
       header: 'Category',
-      cell: ({ row }) => <span className="text-[14px] text-[#A6ACB8]">{row.original.findingType}</span>,
+      cell: ({ row }) => <span className="text-[14px] text-[#A3A3A3]">{row.original.findingType}</span>,
     },
     {
       accessorKey: 'assetHostname',
@@ -170,7 +170,7 @@ export function RiskIntelligencePage() {
     {
       accessorKey: 'department',
       header: 'Department',
-      cell: ({ row }) => <span className="text-[14px] text-[#A6ACB8]">{row.original.department}</span>,
+      cell: ({ row }) => <span className="text-[14px] text-[#A3A3A3]">{row.original.department}</span>,
     },
     {
       accessorKey: 'severity',
@@ -198,7 +198,7 @@ export function RiskIntelligencePage() {
       accessorKey: 'scoreCoveragePercent',
       header: 'Coverage',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[13px] text-[#A6ACB8]">
+        <span className="font-mono-tech text-[13px] text-[#A3A3A3]">
           {row.original.scoreCoveragePercent}%
         </span>
       ),
@@ -237,7 +237,7 @@ export function RiskIntelligencePage() {
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricPanel label="Assessed Assets" value={assets.length} accentColor="#C6F432" />
+        <MetricPanel label="Assessed Assets" value={assets.length} accentColor="#FF2E2E" />
         <MetricPanel label="Scored Findings" value={risks.length} />
         <MetricPanel label="Critical / High Findings" value={criticalCount + highCount} accentColor="#EF4444" />
         <MetricPanel label="Medium / Low Findings" value={mediumLowCount} accentColor="#F59E0B" />
@@ -251,7 +251,7 @@ export function RiskIntelligencePage() {
       ) : (
         <>
           {/* Asset Priority Distribution Bar (Assets vs Findings kept distinct) */}
-          <section className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-[#2A2D33] bg-[#16171A] px-5 py-3.5 text-[13px]">
+          <section className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-[#2C2C30] bg-[#151515] px-5 py-3.5 text-[13px]">
             <span className="font-semibold text-[#FFFFFF]">Asset Priority Distribution</span>
             <div className="flex flex-wrap items-center gap-5 tabular-nums">
               <span className="text-[#EF4444]">
@@ -263,11 +263,11 @@ export function RiskIntelligencePage() {
               <span className="text-[#F59E0B]">
                 Medium: <strong>{assetBands.medium}</strong>
               </span>
-              <span className="text-[#C6F432]">
+              <span className="text-[#FF2E2E]">
                 Low: <strong>{assetBands.low}</strong>
               </span>
               {assetBands.insufficient > 0 && (
-                <span className="text-[#A6ACB8]">
+                <span className="text-[#A3A3A3]">
                   Insufficient Evidence: <strong>{assetBands.insufficient}</strong>
                 </span>
               )}
@@ -280,14 +280,14 @@ export function RiskIntelligencePage() {
             </ChartPanel>
 
             {/* Criticality vs Severity Matrix */}
-            <section className="rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5">
+            <section className="rounded-[10px] border border-[#2C2C30] bg-[#151515] p-5">
               <h3 className="mb-3 text-[17px] font-semibold text-[#FFFFFF]">
                 Criticality vs Severity Matrix
               </h3>
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-center text-[14px]">
                   <thead>
-                    <tr className="border-b border-[#2A2D33] bg-[#1D1F23] text-[13px] font-semibold text-[#A6ACB8]">
+                    <tr className="border-b border-[#2C2C30] bg-[#1C1C1C] text-[13px] font-semibold text-[#A3A3A3]">
                       <th className="p-3 text-left">Criticality \ Severity</th>
                       {matrixSeverities.map((s) => (
                         <th key={s} className="p-3">
@@ -298,7 +298,7 @@ export function RiskIntelligencePage() {
                   </thead>
                   <tbody>
                     {matrixCriticalities.map((crit) => (
-                      <tr key={crit} className="border-b border-[#1E2024]">
+                      <tr key={crit} className="border-b border-[#1E1E22]">
                         <td className="p-3 text-left font-medium text-[#FFFFFF]">{crit}</td>
                         {matrixSeverities.map((sev) => {
                           const count = risks.filter(
@@ -310,15 +310,15 @@ export function RiskIntelligencePage() {
                           return (
                             <td
                               key={sev}
-                              className="border-l border-[#1E2024] p-3 font-mono-tech text-[15px] font-medium tabular-nums"
+                              className="border-l border-[#1E1E22] p-3 font-mono-tech text-[15px] font-medium tabular-nums"
                               style={{
                                 backgroundColor:
                                   count === 0
-                                    ? '#0B0B0C'
+                                    ? '#090909'
                                     : hot
                                       ? 'rgba(239, 68, 68, 0.22)'
-                                      : '#1D1F23',
-                                color: count === 0 ? '#7C828E' : '#FFFFFF',
+                                      : '#1C1C1C',
+                                color: count === 0 ? '#858585' : '#FFFFFF',
                               }}
                             >
                               {count}
@@ -334,13 +334,13 @@ export function RiskIntelligencePage() {
           </div>
 
           {/* Non-Mutating What-If Sensitivity Simulation */}
-          <section className="rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5">
+          <section className="rounded-[10px] border border-[#2C2C30] bg-[#151515] p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-[16px] font-semibold text-[#FFFFFF]">
                   What-If Risk Sensitivity Explorer (Simulation Only)
                 </h3>
-                <p className="text-[12px] text-[#7C828E]">
+                <p className="text-[12px] text-[#858585]">
                   Preview hypothetical appetite thresholds or criticality changes without modifying persisted finding scores.
                 </p>
               </div>
@@ -375,31 +375,31 @@ export function RiskIntelligencePage() {
                     })
                   }
                   disabled={whatIfMutation.isPending}
-                  className="h-10 rounded-[8px] bg-[#C6F432] px-4 text-[13px] font-semibold text-[#0B0B0C] transition-colors hover:bg-[#D5F75E] disabled:opacity-50"
+                  className="h-10 rounded-[8px] bg-[#FF2E2E] px-4 text-[13px] font-semibold text-[#090909] transition-colors hover:bg-[#FF5252] disabled:opacity-50"
                 >
                   {whatIfMutation.isPending ? 'Simulating...' : 'Run What-If Preview'}
                 </button>
               </div>
             </div>
             {whatIfMutation.data?.data && (
-              <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#1E2024] pt-4 text-[13px] sm:grid-cols-3">
-                <div className="rounded border border-[#2A2D33] bg-[#111214] p-3">
-                  <span className="text-[#7C828E]">Avg Score (Before → After)</span>
+              <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#1E1E22] pt-4 text-[13px] sm:grid-cols-3">
+                <div className="rounded border border-[#2C2C30] bg-[#111111] p-3">
+                  <span className="text-[#858585]">Avg Score (Before → After)</span>
                   <div className="mt-1 font-mono-tech text-[15px] text-[#FFFFFF]">
                     {whatIfMutation.data.data.summary.averageScoreBefore ?? 'N/A'} →{' '}
                     {whatIfMutation.data.data.summary.averageScoreAfter ?? 'N/A'}
                   </div>
                 </div>
-                <div className="rounded border border-[#2A2D33] bg-[#111214] p-3">
-                  <span className="text-[#7C828E]">Above Appetite ({appetiteThreshold})</span>
+                <div className="rounded border border-[#2C2C30] bg-[#111111] p-3">
+                  <span className="text-[#858585]">Above Appetite ({appetiteThreshold})</span>
                   <div className="mt-1 font-mono-tech text-[15px] text-[#F59E0B]">
                     {whatIfMutation.data.data.summary.aboveAppetiteBefore} →{' '}
                     {whatIfMutation.data.data.summary.aboveAppetiteAfter}
                   </div>
                 </div>
-                <div className="rounded border border-[#2A2D33] bg-[#111214] p-3">
-                  <span className="text-[#7C828E]">Persisted Changes</span>
-                  <div className="mt-1 font-mono-tech text-[15px] text-[#C6F432]">
+                <div className="rounded border border-[#2C2C30] bg-[#111111] p-3">
+                  <span className="text-[#858585]">Persisted Changes</span>
+                  <div className="mt-1 font-mono-tech text-[15px] text-[#FF2E2E]">
                     None (Read-Only Simulation)
                   </div>
                 </div>
@@ -408,14 +408,14 @@ export function RiskIntelligencePage() {
           </section>
 
           {/* Assets by Priority */}
-          <section className="rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5">
+          <section className="rounded-[10px] border border-[#2C2C30] bg-[#151515] p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 className="text-[18px] font-semibold text-[#FFFFFF]">
                 Asset Investigation Priorities ({filteredAssets.length})
               </h2>
             </div>
             {filteredAssets.length === 0 ? (
-              <p className="py-4 text-center text-[14px] text-[#7C828E]">
+              <p className="py-4 text-center text-[14px] text-[#858585]">
                 No assets match the selected priority or department filter.
               </p>
             ) : (
@@ -423,12 +423,12 @@ export function RiskIntelligencePage() {
                 {filteredAssets.slice(0, 12).map((a) => (
                   <div
                     key={a.id}
-                    className="flex items-center justify-between gap-3 rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3.5"
+                    className="flex items-center justify-between gap-3 rounded-[8px] border border-[#2C2C30] bg-[#111111] p-3.5"
                   >
                     <AssetLink assetId={a.id} hostname={a.hostname} subtext={a.primaryIp} />
                     <div className="text-right">
                       <PriorityIndicator priority={a.investigationPriority} score={a.riskScore} />
-                      <div className="mt-1 text-[12px] text-[#7C828E]">
+                      <div className="mt-1 text-[12px] text-[#858585]">
                         {a.businessCriticality} · {a.findingsCount} findings
                       </div>
                     </div>
@@ -504,9 +504,9 @@ export function RiskIntelligencePage() {
       >
         {selectedRisk && (
           <div className="space-y-5 text-[14px]">
-            <div className="flex items-center justify-between rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4">
+            <div className="flex items-center justify-between rounded-[10px] border border-[#2C2C30] bg-[#111111] p-4">
               <div>
-                <div className="text-[12px] font-medium text-[#7C828E]">Composite Score</div>
+                <div className="text-[12px] font-medium text-[#858585]">Composite Score</div>
                 <div className="font-mono-tech text-[28px] font-semibold text-[#FFFFFF]">
                   {selectedRisk.compositeScore} / 100
                 </div>
@@ -514,13 +514,13 @@ export function RiskIntelligencePage() {
               <PriorityIndicator priority={selectedRisk.priorityBand} />
             </div>
 
-            <div className="space-y-3.5 rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4">
+            <div className="space-y-3.5 rounded-[10px] border border-[#2C2C30] bg-[#111111] p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[15px] font-semibold text-[#FFFFFF]">
                   Weighted Factor Breakdown
                 </span>
                 {selectedRisk.policyVersion && (
-                  <span className="font-mono-tech text-[11px] text-[#7C828E]">
+                  <span className="font-mono-tech text-[11px] text-[#858585]">
                     {selectedRisk.policyVersion}
                   </span>
                 )}
@@ -561,9 +561,9 @@ export function RiskIntelligencePage() {
                 return (
                   <div key={title} className="space-y-1.5">
                     <div className="flex justify-between text-[13px]">
-                      <span className="text-[#A6ACB8]">
+                      <span className="text-[#A3A3A3]">
                         {title}{' '}
-                        <span className="font-mono-tech text-[11px] text-[#7C828E]">
+                        <span className="font-mono-tech text-[11px] text-[#858585]">
                           ({effLabel})
                         </span>
                       </span>
@@ -575,9 +575,9 @@ export function RiskIntelligencePage() {
                         {isKnown ? `${val} / 100` : 'Unknown (Excluded)'}
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded bg-[#0B0B0C]">
+                    <div className="h-2 w-full overflow-hidden rounded bg-[#090909]">
                       <div
-                        className={isKnown ? 'h-full bg-[#C6F432]' : 'h-full bg-[#F59E0B]/40'}
+                        className={isKnown ? 'h-full bg-[#FF2E2E]' : 'h-full bg-[#F59E0B]/40'}
                         style={{ width: isKnown ? `${val}%` : '100%' }}
                       />
                     </div>
@@ -587,14 +587,14 @@ export function RiskIntelligencePage() {
             </div>
 
             <div className="grid grid-cols-2 gap-4 text-[14px]">
-              <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3.5">
-                <span className="block text-[12px] text-[#7C828E]">Score Coverage</span>
+              <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-3.5">
+                <span className="block text-[12px] text-[#858585]">Score Coverage</span>
                 <span className="mt-1 block font-mono-tech text-[16px] font-semibold text-[#FFFFFF]">
                   {selectedRisk.scoreCoveragePercent}%
                 </span>
               </div>
-              <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3.5">
-                <span className="block text-[12px] text-[#7C828E]">Evidence Confidence & Appetite</span>
+              <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-3.5">
+                <span className="block text-[12px] text-[#858585]">Evidence Confidence & Appetite</span>
                 <span className="mt-1 block font-mono-tech text-[15px] font-semibold text-[#FFFFFF]">
                   {selectedRisk.evidenceConfidence} · {selectedRisk.appetiteStatus ?? 'Within Tolerance'}
                 </span>
@@ -630,11 +630,11 @@ export function RiskIntelligencePage() {
             )}
 
             <div>
-              <h3 className="mb-1.5 text-[13px] font-semibold text-[#7C828E]">Explanation</h3>
-              <p className="rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] p-4 leading-relaxed text-[#FFFFFF]">
+              <h3 className="mb-1.5 text-[13px] font-semibold text-[#858585]">Explanation</h3>
+              <p className="rounded-[8px] border border-[#2C2C30] bg-[#090909] p-4 leading-relaxed text-[#FFFFFF]">
                 {selectedRisk.explanation}
               </p>
-              <p className="mt-2.5 text-[12px] text-[#7C828E]">
+              <p className="mt-2.5 text-[12px] text-[#858585]">
                 Notice: This custom investigation priority score (40/25/20/15 weights) is an internal
                 backend triage heuristic and is not an official CVSS score.
               </p>

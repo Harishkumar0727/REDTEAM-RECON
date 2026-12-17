@@ -184,7 +184,7 @@ export function ReportsPage() {
       accessorKey: 'id',
       header: 'Report ID',
       cell: ({ row }) => (
-        <span className="whitespace-nowrap font-mono-tech text-[13px] text-[#C6F432]">
+        <span className="whitespace-nowrap font-mono-tech text-[13px] text-[#FF2E2E]">
           {row.original.id}
         </span>
       ),
@@ -199,7 +199,7 @@ export function ReportsPage() {
     {
       accessorKey: 'reportType',
       header: 'Type',
-      cell: ({ row }) => <span className="text-[14px] text-[#A6ACB8]">{row.original.reportType}</span>,
+      cell: ({ row }) => <span className="text-[14px] text-[#A3A3A3]">{row.original.reportType}</span>,
     },
     {
       accessorKey: 'snapshotId',
@@ -212,7 +212,7 @@ export function ReportsPage() {
       accessorKey: 'generatedAt',
       header: 'Generated At',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[13px] text-[#7C828E]">
+        <span className="font-mono-tech text-[13px] text-[#858585]">
           {formatUtcTimestamp(row.original.generatedAt)}
         </span>
       ),
@@ -248,7 +248,7 @@ export function ReportsPage() {
               {effectiveReportId && (
                 <>
                   <Button variant="secondary" size="sm" onClick={handleDownloadPdf}>
-                    <Download className="h-4 w-4 text-[#C6F432]" />
+                    <Download className="h-4 w-4 text-[#FF2E2E]" />
                     Download PDF
                   </Button>
                   <Button
@@ -288,22 +288,22 @@ export function ReportsPage() {
 
       {/* Immutable Report Preview */}
       {(frozenReport || overview) && (
-        <article className="mx-auto max-w-5xl space-y-6 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-8">
-          <header className="border-b border-[#2A2D33] pb-5">
+        <article className="mx-auto max-w-5xl space-y-6 rounded-[10px] border border-[#2C2C30] bg-[#151515] p-8">
+          <header className="border-b border-[#2C2C30] pb-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <div className="text-[12px] font-semibold tracking-wider text-[#C6F432]">
+                <div className="text-[12px] font-semibold tracking-wider text-[#FF2E2E]">
                   RED TEAM RECON · {frozenReport ? `IMMUTABLE REPORT (${frozenReport.id})` : 'LIVE SNAPSHOT PREVIEW'}
                 </div>
                 <h2 className="mt-1.5 text-[24px] font-semibold text-[#FFFFFF]">
                   {frozenReport?.title ?? overview?.assessment.name}
                 </h2>
-                <div className="mt-1 text-[13px] text-[#7C828E]">
+                <div className="mt-1 text-[13px] text-[#858585]">
                   {frozenReport?.reportType ?? 'Current Inventory Brief'}
                   {frozenReport?.dataRevision ? ` · DB Revision #${frozenReport.dataRevision}` : ''}
                 </div>
               </div>
-              <div className="text-right font-mono-tech text-[13px] text-[#A6ACB8]">
+              <div className="text-right font-mono-tech text-[13px] text-[#A3A3A3]">
                 <div>Snapshot: {String(previewMeta?.snapshotId ?? overview?.snapshot.id ?? 'current')}</div>
                 <div className="mt-1">
                   Generated:{' '}
@@ -313,7 +313,7 @@ export function ReportsPage() {
                 </div>
               </div>
             </div>
-            <div className="mt-4 rounded-[8px] border border-[#C6F432]/35 bg-[#1D240B]/70 px-4 py-3 text-[13px] text-[#E5E7EB]">
+            <div className="mt-4 rounded-[8px] border border-[#FF2E2E]/35 bg-[#240B0D]/70 px-4 py-3 text-[13px] text-[#E5E7EB]">
               Disclosure: Metrics, inventories, findings, and risk scores in this report reflect
               persisted telemetry observations within authorized assessment scope.
               {frozenReport
@@ -324,7 +324,7 @@ export function ReportsPage() {
 
           <section className="space-y-2">
             <h3 className="text-[17px] font-semibold text-[#FFFFFF]">1. Executive Summary</h3>
-            <p className="text-[15px] leading-relaxed text-[#A6ACB8]">
+            <p className="text-[15px] leading-relaxed text-[#A3A3A3]">
               Covers {previewMetrics.assets} endpoint(s) in snapshot{' '}
               <span className="font-mono-tech text-[#FFFFFF]">
                 {String(previewMeta?.snapshotId ?? overview?.snapshot.id ?? 'current')}
@@ -334,8 +334,8 @@ export function ReportsPage() {
               {previewMetrics.correlations ?? 0} cross-engine correlation indicator(s).
             </p>
             {previewAi?.answer && (
-              <div className="mt-3 rounded-[8px] border border-[#2A2D33] bg-[#111214] p-4 text-[14px]">
-                <div className="mb-1 text-[12px] font-semibold text-[#C6F432]">
+              <div className="mt-3 rounded-[8px] border border-[#2C2C30] bg-[#111111] p-4 text-[14px]">
+                <div className="mb-1 text-[12px] font-semibold text-[#FF2E2E]">
                   Optional Narrative ({previewAi.response_source})
                 </div>
                 <p className="leading-relaxed text-[#E5E7EB]">{previewAi.answer}</p>
@@ -345,7 +345,7 @@ export function ReportsPage() {
 
           <section className="space-y-2">
             <h3 className="text-[17px] font-semibold text-[#FFFFFF]">2. Assessment Scope</h3>
-            <p className="text-[15px] leading-relaxed text-[#A6ACB8]">
+            <p className="text-[15px] leading-relaxed text-[#A3A3A3]">
               Assessment{' '}
               <span className="font-mono-tech text-[14px] text-[#FFFFFF]">
                 {String(previewAsm?.id ?? overview?.assessment.id ?? assessmentId)}
@@ -365,26 +365,26 @@ export function ReportsPage() {
           <section className="space-y-3">
             <h3 className="text-[17px] font-semibold text-[#FFFFFF]">3. Frozen Report Metrics</h3>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-4">
-                <div className="text-[13px] text-[#7C828E]">Scoped Assets</div>
-                <div className="mt-1 font-mono-tech text-[24px] font-semibold text-[#C6F432]">
+              <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-4">
+                <div className="text-[13px] text-[#858585]">Scoped Assets</div>
+                <div className="mt-1 font-mono-tech text-[24px] font-semibold text-[#FF2E2E]">
                   {previewMetrics.assets}
                 </div>
               </div>
-              <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-4">
-                <div className="text-[13px] text-[#7C828E]">CVE Matches</div>
+              <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-4">
+                <div className="text-[13px] text-[#858585]">CVE Matches</div>
                 <div className="mt-1 font-mono-tech text-[24px] font-semibold text-[#FFFFFF]">
                   {previewMetrics.vulnerabilities}
                 </div>
               </div>
-              <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-4">
-                <div className="text-[13px] text-[#7C828E]">Config Failures</div>
+              <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-4">
+                <div className="text-[13px] text-[#858585]">Config Failures</div>
                 <div className="mt-1 font-mono-tech text-[24px] font-semibold text-[#F59E0B]">
                   {previewMetrics.configFailures}
                 </div>
               </div>
-              <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-4">
-                <div className="text-[13px] text-[#7C828E]">Critical Priority</div>
+              <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-4">
+                <div className="text-[13px] text-[#858585]">Critical Priority</div>
                 <div className="mt-1 font-mono-tech text-[24px] font-semibold text-[#EF4444]">
                   {previewMetrics.criticalPriority}
                 </div>
@@ -397,11 +397,11 @@ export function ReportsPage() {
               4. Vulnerability Findings ({previewVulns.length})
             </h3>
             {previewVulns.length === 0 ? (
-              <p className="text-[15px] text-[#A6ACB8]">
+              <p className="text-[15px] text-[#A3A3A3]">
                 No vulnerability reference matches recorded inside this report scope.
               </p>
             ) : (
-              <p className="text-[15px] leading-relaxed text-[#A6ACB8]">
+              <p className="text-[15px] leading-relaxed text-[#A3A3A3]">
                 Observed package matches:{' '}
                 {Array.from(
                   new Set(
@@ -423,7 +423,7 @@ export function ReportsPage() {
               <h3 className="text-[17px] font-semibold text-[#FFFFFF]">
                 5. Configuration Baseline Summary ({previewCfgs.length} Checks)
               </h3>
-              <p className="text-[15px] text-[#A6ACB8]">
+              <p className="text-[15px] text-[#A3A3A3]">
                 Passed: {previewCfgs.filter((c) => c.result === 'PASS').length} · Failed:{' '}
                 {previewCfgs.filter((c) => c.result === 'FAIL').length} · Unknown:{' '}
                 {previewCfgs.filter((c) => c.result === 'UNKNOWN').length} · Not Applicable:{' '}
@@ -435,7 +435,7 @@ export function ReportsPage() {
           {previewCoverage && (
             <section className="space-y-2">
               <h3 className="text-[17px] font-semibold text-[#FFFFFF]">6. Coverage &amp; Correlations</h3>
-              <p className="text-[15px] text-[#A6ACB8]">
+              <p className="text-[15px] text-[#A3A3A3]">
                 Coverage — Collection: {previewCoverage.collectionCoveragePercent ?? 0}% · Config:{' '}
                 {previewCoverage.configurationCoveragePercent ?? 0}% · Version Parseability:{' '}
                 {previewCoverage.vulnerabilityVersionCoveragePercent ?? 0}% · Catalog Coverage:{' '}
@@ -454,7 +454,7 @@ export function ReportsPage() {
               <h3 className="text-[17px] font-semibold text-[#FFFFFF]">
                 7. Scoped Endpoint Inventory ({previewAssets.length})
               </h3>
-              <p className="text-[14px] text-[#A6ACB8]">
+              <p className="text-[14px] text-[#A3A3A3]">
                 {previewAssets
                   .slice(0, 8)
                   .map(
@@ -469,7 +469,7 @@ export function ReportsPage() {
           <section className="space-y-2">
             <h3 className="text-[17px] font-semibold text-[#FFFFFF]">8. Prioritized Remediation</h3>
             {previewRemediation.length > 0 ? (
-              <ul className="list-disc space-y-1.5 pl-6 text-[14px] text-[#A6ACB8]">
+              <ul className="list-disc space-y-1.5 pl-6 text-[14px] text-[#A3A3A3]">
                 {previewRemediation.slice(0, 6).map((rem, idx) => (
                   <li key={idx}>
                     <span className="font-semibold text-[#FFFFFF]">{String(rem.title)}:</span>{' '}
@@ -478,13 +478,13 @@ export function ReportsPage() {
                 ))}
               </ul>
             ) : (
-              <p className="text-[14px] text-[#A6ACB8]">No remediation actions flagged in report scope.</p>
+              <p className="text-[14px] text-[#A3A3A3]">No remediation actions flagged in report scope.</p>
             )}
           </section>
 
           <section className="space-y-2">
             <h3 className="text-[17px] font-semibold text-[#FFFFFF]">9. Limitations</h3>
-            <ul className="list-disc space-y-1 pl-6 text-[14px] text-[#A6ACB8]">
+            <ul className="list-disc space-y-1 pl-6 text-[14px] text-[#A3A3A3]">
               {(previewLimitations.length > 0
                 ? previewLimitations
                 : [
@@ -509,7 +509,7 @@ export function ReportsPage() {
           </DialogHeader>
           <form onSubmit={handleGenerate} className="space-y-4 text-[14px]">
             <div>
-              <label className="mb-1.5 block text-[14px] font-medium text-[#A6ACB8]">
+              <label className="mb-1.5 block text-[14px] font-medium text-[#A3A3A3]">
                 Report Title
               </label>
               <Input
@@ -519,7 +519,7 @@ export function ReportsPage() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[14px] font-medium text-[#A6ACB8]">
+              <label className="mb-1.5 block text-[14px] font-medium text-[#A3A3A3]">
                 Report Type
               </label>
               <NativeSelect
@@ -536,7 +536,7 @@ export function ReportsPage() {
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-[14px] font-medium text-[#A6ACB8]">
+                <label className="mb-1.5 block text-[14px] font-medium text-[#A3A3A3]">
                   Assessment
                 </label>
                 <NativeSelect
@@ -552,7 +552,7 @@ export function ReportsPage() {
                 </NativeSelect>
               </div>
               <div>
-                <label className="mb-1.5 block text-[14px] font-medium text-[#A6ACB8]">
+                <label className="mb-1.5 block text-[14px] font-medium text-[#A3A3A3]">
                   Snapshot
                 </label>
                 <NativeSelect
@@ -569,7 +569,7 @@ export function ReportsPage() {
               </div>
             </div>
             <div>
-              <label className="mb-1.5 block text-[14px] font-medium text-[#A6ACB8]">
+              <label className="mb-1.5 block text-[14px] font-medium text-[#A3A3A3]">
                 Asset Filter (Optional)
               </label>
               <NativeSelect
@@ -585,7 +585,7 @@ export function ReportsPage() {
                 ))}
               </NativeSelect>
             </div>
-            <label className="flex items-center gap-2 text-[13px] text-[#A6ACB8]">
+            <label className="flex items-center gap-2 text-[13px] text-[#A3A3A3]">
               <input
                 type="checkbox"
                 checked={includeAiNarrative}

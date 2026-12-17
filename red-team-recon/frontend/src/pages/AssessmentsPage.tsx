@@ -192,7 +192,7 @@ export function AssessmentsPage() {
       id: 'scope',
       header: 'Authorized Scope',
       cell: ({ row }) => (
-        <span className="text-[13px] text-[#A6ACB8]">
+        <span className="text-[13px] text-[#A3A3A3]">
           {row.original.scope.segmentIds.length} segments · {row.original.scope.departments.length}{' '}
           departments
         </span>
@@ -205,12 +205,12 @@ export function AssessmentsPage() {
         const s = row.original.status;
         const color =
           s === 'Active'
-            ? '#C6F432'
+            ? '#22C55E'
             : s === 'Scheduled'
               ? '#F59E0B'
               : s === 'Completed'
-                ? '#A6ACB8'
-                : '#7C828E';
+                ? '#4ADE80'
+                : '#EF4444';
         return (
           <span
             className="inline-flex rounded-[4px] border px-2 py-0.5 text-[12px] font-medium"
@@ -225,7 +225,7 @@ export function AssessmentsPage() {
       accessorKey: 'startDate',
       header: 'Window',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[13px] text-[#A6ACB8]">
+        <span className="font-mono-tech text-[13px] text-[#A3A3A3]">
           {row.original.startDate} → {row.original.endDate}
         </span>
       ),
@@ -359,7 +359,7 @@ export function AssessmentsPage() {
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 text-[14px]">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-[14px] font-medium text-[#A6ACB8]">
+                <label className="mb-1.5 block text-[14px] font-medium text-[#A3A3A3]">
                   Assessment Name
                 </label>
                 <Input {...register('name')} placeholder="e.g. Q1 2027 Segmented Enclave Audit" />
@@ -368,7 +368,7 @@ export function AssessmentsPage() {
                 )}
               </div>
               <div>
-                <label className="mb-1.5 block text-[14px] font-medium text-[#A6ACB8]">
+                <label className="mb-1.5 block text-[14px] font-medium text-[#A3A3A3]">
                   Status
                 </label>
                 <NativeSelect {...register('status')} className="w-full">
@@ -381,7 +381,7 @@ export function AssessmentsPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[14px] font-medium text-[#A6ACB8]">
+              <label className="mb-1.5 block text-[14px] font-medium text-[#A3A3A3]">
                 Objective
               </label>
               <Textarea {...register('objective')} rows={3} />
@@ -392,19 +392,19 @@ export function AssessmentsPage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
-                <label className="mb-1.5 block text-[14px] font-medium text-[#A6ACB8]">
+                <label className="mb-1.5 block text-[14px] font-medium text-[#A3A3A3]">
                   Start Date
                 </label>
                 <Input type="date" {...register('startDate')} />
               </div>
               <div>
-                <label className="mb-1.5 block text-[14px] font-medium text-[#A6ACB8]">
+                <label className="mb-1.5 block text-[14px] font-medium text-[#A3A3A3]">
                   End Date
                 </label>
                 <Input type="date" {...register('endDate')} />
               </div>
               <div>
-                <label className="mb-1.5 block text-[14px] font-medium text-[#A6ACB8]">
+                <label className="mb-1.5 block text-[14px] font-medium text-[#A3A3A3]">
                   Responsible Analyst
                 </label>
                 <Input {...register('responsibleAnalyst')} />
@@ -412,20 +412,20 @@ export function AssessmentsPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[14px] font-medium text-[#A6ACB8]">
+              <label className="mb-1.5 block text-[14px] font-medium text-[#A3A3A3]">
                 Authorized Scope Boundary
               </label>
               <Input {...register('authorizedBoundary')} />
             </div>
 
-            <div className="grid grid-cols-1 gap-4 rounded-[8px] border border-[#2A2D33] bg-[#111214] p-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 rounded-[8px] border border-[#2C2C30] bg-[#111111] p-4 sm:grid-cols-2">
               <div>
                 <p className="mb-2 text-[13px] font-semibold text-[#FFFFFF]">In-Scope Segments</p>
                 <div className="space-y-2">
                   {(segmentsQuery.data?.data ?? []).map((seg) => (
                     <label
                       key={seg.id}
-                      className="flex cursor-pointer items-center gap-2.5 text-[13px] text-[#A6ACB8]"
+                      className="flex cursor-pointer items-center gap-2.5 text-[13px] text-[#A3A3A3]"
                     >
                       <input
                         type="checkbox"
@@ -452,7 +452,7 @@ export function AssessmentsPage() {
                   {ALL_DEPARTMENTS.map((dept) => (
                     <label
                       key={dept}
-                      className="flex cursor-pointer items-center gap-2.5 text-[13px] text-[#A6ACB8]"
+                      className="flex cursor-pointer items-center gap-2.5 text-[13px] text-[#A3A3A3]"
                     >
                       <input
                         type="checkbox"
@@ -505,47 +505,47 @@ export function AssessmentsPage() {
       >
         {detailItem && (
           <div className="space-y-5 text-[14px]">
-            <div className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4">
+            <div className="rounded-[10px] border border-[#2C2C30] bg-[#111111] p-4">
               <div className="mb-2 flex items-center gap-2 font-semibold text-[#FFFFFF]">
-                <Shield className="h-4 w-4 text-[#C6F432]" />
+                <Shield className="h-4 w-4 text-[#FF2E2E]" />
                 Objective & Window
               </div>
-              <p className="leading-relaxed text-[#A6ACB8]">{detailItem.objective}</p>
-              <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#2A2D33] pt-3 text-[13px]">
+              <p className="leading-relaxed text-[#A3A3A3]">{detailItem.objective}</p>
+              <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#2C2C30] pt-3 text-[13px]">
                 <div>
-                  <span className="text-[#7C828E]">Start: </span>
+                  <span className="text-[#858585]">Start: </span>
                   <span className="font-mono-tech">{detailItem.startDate}</span>
                 </div>
                 <div>
-                  <span className="text-[#7C828E]">End: </span>
+                  <span className="text-[#858585]">End: </span>
                   <span className="font-mono-tech">{detailItem.endDate}</span>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-3 rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4">
+            <div className="space-y-3 rounded-[10px] border border-[#2C2C30] bg-[#111111] p-4">
               <div className="font-semibold text-[#FFFFFF]">Authorized Scope Configuration</div>
               <div className="text-[13px]">
-                <span className="text-[#7C828E]">Boundary: </span>
+                <span className="text-[#858585]">Boundary: </span>
                 <span className="font-mono-tech text-[#FFFFFF]">
                   {detailItem.scope.authorizedBoundary}
                 </span>
               </div>
               <div className="text-[13px]">
-                <span className="text-[#7C828E]">Excluded: </span>
-                <span className="text-[#A6ACB8]">
+                <span className="text-[#858585]">Excluded: </span>
+                <span className="text-[#A3A3A3]">
                   {detailItem.scope.excludedNotes || 'None specified'}
                 </span>
               </div>
               <div>
-                <div className="mb-1.5 text-[13px] text-[#7C828E]">
+                <div className="mb-1.5 text-[13px] text-[#858585]">
                   Segments ({detailItem.scope.segmentIds.length})
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {detailItem.scope.segmentIds.map((seg) => (
                     <span
                       key={seg}
-                      className="rounded-[6px] border border-[#2A2D33] bg-[#1D1F23] px-2 py-1 font-mono-tech text-[12px]"
+                      className="rounded-[6px] border border-[#2C2C30] bg-[#1C1C1C] px-2 py-1 font-mono-tech text-[12px]"
                     >
                       {seg}
                     </span>
@@ -553,12 +553,12 @@ export function AssessmentsPage() {
                 </div>
               </div>
               <div>
-                <div className="mb-1.5 text-[13px] text-[#7C828E]">Departments</div>
+                <div className="mb-1.5 text-[13px] text-[#858585]">Departments</div>
                 <div className="flex flex-wrap gap-1.5">
                   {detailItem.scope.departments.map((d) => (
                     <span
                       key={d}
-                      className="rounded-[6px] border border-[#2A2D33] bg-[#1D1F23] px-2 py-1 text-[12px]"
+                      className="rounded-[6px] border border-[#2C2C30] bg-[#1C1C1C] px-2 py-1 text-[12px]"
                     >
                       {d}
                     </span>

@@ -170,11 +170,11 @@ export function AiAssistPanel({
     | undefined;
 
   return (
-    <section className="rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5">
+    <section className="rounded-[10px] border border-[#2C2C30] bg-[#151515] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#C6F432]/50 bg-[#1D240B]">
-            <Cpu className="h-4 w-4 text-[#C6F432]" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#FF2E2E]/50 bg-[#240B0D]">
+            <Cpu className="h-4 w-4 text-[#FF2E2E]" />
           </div>
           <h3 className="text-[16px] font-semibold text-[#FFFFFF]">
             AI Assistant — {contextTitle}
@@ -182,8 +182,8 @@ export function AiAssistPanel({
           <span
             className={
               statusInfo?.providerConfigured
-                ? 'rounded-[6px] border border-[#C6F432]/50 bg-[#1D240B] px-2.5 py-0.5 text-[12px] font-medium text-[#C6F432]'
-                : 'rounded-[6px] border border-[#2A2D33] bg-[#1D1F23] px-2.5 py-0.5 text-[12px] font-medium text-[#A6ACB8]'
+                ? 'rounded-[6px] border border-[#FF2E2E]/50 bg-[#240B0D] px-2.5 py-0.5 text-[12px] font-medium text-[#FF2E2E]'
+                : 'rounded-[6px] border border-[#2C2C30] bg-[#1C1C1C] px-2.5 py-0.5 text-[12px] font-medium text-[#A3A3A3]'
             }
           >
             {badgeText}
@@ -220,7 +220,7 @@ export function AiAssistPanel({
             disabled={loading}
             onClick={() => void runAction()}
           >
-            <Sparkles className="h-4 w-4 text-[#C6F432]" />
+            <Sparkles className="h-4 w-4 text-[#FF2E2E]" />
             {loading ? 'Analyzing...' : actionLabel}
           </Button>
         </div>
@@ -261,7 +261,7 @@ export function AiAssistPanel({
               setQuestion(sq);
               void runAction(sq);
             }}
-            className="rounded-[6px] border border-[#2A2D33] bg-[#111214] px-3 py-1.5 text-[13px] text-[#A6ACB8] transition-colors hover:border-[#C6F432] hover:bg-[#1D240B]/70 hover:text-[#FFFFFF]"
+            className="rounded-[6px] border border-[#2C2C30] bg-[#111111] px-3 py-1.5 text-[13px] text-[#A3A3A3] transition-colors hover:border-[#FF2E2E] hover:bg-[#240B0D]/70 hover:text-[#FFFFFF]"
           >
             {sq}
           </button>
@@ -283,13 +283,13 @@ export function AiAssistPanel({
       )}
 
       {aiResult && (
-        <div className="mt-5 space-y-4 rounded-[10px] border border-[#2A2D33] bg-[#0B0B0C] p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2A2D33] pb-3">
-            <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#C6F432]">
-              <span className="h-2 w-2 rounded-full bg-[#C6F432]" />
+        <div className="mt-5 space-y-4 rounded-[10px] border border-[#2C2C30] bg-[#090909] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2C2C30] pb-3">
+            <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#FF2E2E]">
+              <span className="h-2 w-2 rounded-full bg-[#FF2E2E]" />
               {aiResult.response_source}
             </span>
-            <span className="font-mono-tech text-[12px] text-[#7C828E]">
+            <span className="font-mono-tech text-[12px] text-[#858585]">
               Scope: {aiResult.assessment_id} · Snapshot: {aiResult.snapshot_id ?? 'current'}
             </span>
           </div>
@@ -300,7 +300,7 @@ export function AiAssistPanel({
           </div>
 
           {aiResult.key_findings.length > 0 && (
-            <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-4">
+            <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-4">
               <h4 className="mb-1.5 text-[14px] font-semibold text-[#FFFFFF]">Findings</h4>
               <ul className="list-disc space-y-1.5 pl-5 text-[14px] leading-relaxed text-[#E5E7EB]">
                 {aiResult.key_findings.map((kf, idx) => (
@@ -318,7 +318,7 @@ export function AiAssistPanel({
                   <Link
                     key={aid}
                     to={`/assets/${aid}`}
-                    className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#C6F432]/50 bg-[#1D240B] px-2.5 py-1 font-mono-tech text-[13px] text-[#C6F432] hover:bg-[#C6F432] hover:text-[#0B0B0C]"
+                    className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#FF2E2E]/50 bg-[#240B0D] px-2.5 py-1 font-mono-tech text-[13px] text-[#FF2E2E] hover:bg-[#FF2E2E] hover:text-[#090909]"
                   >
                     Asset: {aid.slice(0, 12)}...
                     <ExternalLink className="h-3 w-3" />
@@ -345,7 +345,7 @@ export function AiAssistPanel({
                           },
                         )
                       }
-                      className="rounded-[6px] border border-[#2A2D33] bg-[#16171A] px-2.5 py-1 font-mono-tech text-[13px] text-[#E5E7EB] transition-colors hover:border-[#C6F432] hover:bg-[#1D240B] hover:text-[#FFFFFF]"
+                      className="rounded-[6px] border border-[#2C2C30] bg-[#151515] px-2.5 py-1 font-mono-tech text-[13px] text-[#E5E7EB] transition-colors hover:border-[#FF2E2E] hover:bg-[#240B0D] hover:text-[#FFFFFF]"
                     >
                       {ev}
                     </button>
@@ -356,8 +356,8 @@ export function AiAssistPanel({
           )}
 
           {aiResult.recommendations.length > 0 && (
-            <div className="rounded-[8px] border border-[#C6F432]/35 bg-[#1D240B]/70 p-4">
-              <h4 className="mb-2 text-[15px] font-semibold text-[#C6F432]">
+            <div className="rounded-[8px] border border-[#FF2E2E]/35 bg-[#240B0D]/70 p-4">
+              <h4 className="mb-2 text-[15px] font-semibold text-[#FF2E2E]">
                 Defensive Recommendations
               </h4>
               <ul className="list-disc space-y-1.5 pl-5 text-[14px] leading-relaxed text-[#FFFFFF]">
@@ -369,7 +369,7 @@ export function AiAssistPanel({
           )}
 
           {(aiResult.limitations.length > 0 || ctxMeta?.contextTruncated) && (
-            <div className="space-y-1 border-t border-[#2A2D33] pt-3 text-[12px] leading-relaxed text-[#7C828E]">
+            <div className="space-y-1 border-t border-[#2C2C30] pt-3 text-[12px] leading-relaxed text-[#858585]">
               {ctxMeta && (
                 <div>
                   Context Budget: {ctxMeta.includedRecordCount ?? 0} of{' '}
@@ -386,8 +386,8 @@ export function AiAssistPanel({
       )}
 
       {!aiResult && !errorMsg && showDeterministic && (
-        <div className="mt-4 rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] p-4">
-          <div className="mb-1.5 text-[13px] font-semibold tracking-wide text-[#A6ACB8]">
+        <div className="mt-4 rounded-[8px] border border-[#2C2C30] bg-[#090909] p-4">
+          <div className="mb-1.5 text-[13px] font-semibold tracking-wide text-[#A3A3A3]">
             Rule-Based Summary (Deterministic Backend Calculation)
           </div>
           <p className="text-[14px] leading-relaxed text-[#FFFFFF]">{deterministicSummary}</p>
@@ -403,19 +403,19 @@ export function AiAssistPanel({
       >
         {selectedEvidence && (
           <div className="space-y-4 text-[14px]">
-            <dl className="space-y-3 rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4">
+            <dl className="space-y-3 rounded-[10px] border border-[#2C2C30] bg-[#111111] p-4">
               <div className="flex justify-between gap-4">
-                <dt className="text-[#7C828E]">Evidence ID</dt>
-                <dd className="font-mono-tech text-[#C6F432]">{selectedEvidence.evidenceId}</dd>
+                <dt className="text-[#858585]">Evidence ID</dt>
+                <dd className="font-mono-tech text-[#FF2E2E]">{selectedEvidence.evidenceId}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-[#7C828E]">Asset</dt>
+                <dt className="text-[#858585]">Asset</dt>
                 <dd>
                   {selectedEvidence.assetId ? (
                     <Link
                       to={`/assets/${selectedEvidence.assetId}`}
                       onClick={() => setSelectedEvidence(null)}
-                      className="font-mono-tech text-[#C6F432] hover:underline"
+                      className="font-mono-tech text-[#FF2E2E] hover:underline"
                     >
                       {selectedEvidence.assetHostname || selectedEvidence.assetId}
                     </Link>
@@ -425,16 +425,16 @@ export function AiAssistPanel({
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-[#7C828E]">Rule / Advisory</dt>
+                <dt className="text-[#858585]">Rule / Advisory</dt>
                 <dd className="font-mono-tech text-[#FFFFFF]">{selectedEvidence.referenceOrRuleId}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-[#7C828E]">Data Source</dt>
+                <dt className="text-[#858585]">Data Source</dt>
                 <dd className="text-[#E5E7EB]">{selectedEvidence.dataSource}</dd>
               </div>
               {selectedEvidence.collectedAt && (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-[#7C828E]">Collected (UTC)</dt>
+                  <dt className="text-[#858585]">Collected (UTC)</dt>
                   <dd className="font-mono-tech text-[#E5E7EB]">
                     {formatUtcTimestamp(selectedEvidence.collectedAt)}
                   </dd>
@@ -442,13 +442,13 @@ export function AiAssistPanel({
               )}
               {selectedEvidence.historicalContext && (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-[#7C828E]">Historical Context</dt>
-                  <dd className="font-mono-tech text-[#A6ACB8]">{selectedEvidence.historicalContext}</dd>
+                  <dt className="text-[#858585]">Historical Context</dt>
+                  <dd className="font-mono-tech text-[#A3A3A3]">{selectedEvidence.historicalContext}</dd>
                 </div>
               )}
             </dl>
-            <div className="rounded-[10px] border border-[#2A2D33] bg-[#0B0B0C] p-4">
-              <div className="mb-1.5 text-[13px] font-semibold text-[#7C828E]">Observed Value</div>
+            <div className="rounded-[10px] border border-[#2C2C30] bg-[#090909] p-4">
+              <div className="mb-1.5 text-[13px] font-semibold text-[#858585]">Observed Value</div>
               <div className="break-words font-mono-tech text-[13px] leading-relaxed text-[#FFFFFF]">
                 {selectedEvidence.observedValue}
               </div>

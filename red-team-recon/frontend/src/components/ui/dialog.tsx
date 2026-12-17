@@ -16,7 +16,7 @@ export const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-[50%] top-[50%] z-50 max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl translate-x-[-50%] translate-y-[-50%] overflow-y-auto rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-6 text-[#FFFFFF] shadow-2xl focus:outline-none',
+        'fixed left-[50%] top-[50%] z-50 max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl translate-x-[-50%] translate-y-[-50%] overflow-y-auto rounded-[10px] border border-[#2C2C30] bg-[#151515] p-6 text-[#FFFFFF] shadow-2xl focus:outline-none',
         className,
       )}
       {...props}
@@ -24,7 +24,7 @@ export const DialogContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label="Close dialog"
-        className="absolute right-4 top-4 rounded-[6px] p-1.5 text-[#A6ACB8] hover:bg-[#26292E] hover:text-[#FFFFFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+        className="absolute right-4 top-4 rounded-[6px] p-1.5 text-[#A3A3A3] hover:bg-[#242424] hover:text-[#FFFFFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E2E]"
       >
         <X className="h-5 w-5" />
       </DialogPrimitive.Close>
@@ -37,7 +37,7 @@ export function DialogHeader({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('mb-5 space-y-1.5 border-b border-[#2A2D33] pb-4 pr-8', className)} {...props} />;
+  return <div className={cn('mb-5 space-y-1.5 border-b border-[#2C2C30] pb-4 pr-8', className)} {...props} />;
 }
 
 export function DialogTitle({
@@ -51,5 +51,5 @@ export function DialogDescription({
   className,
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn('text-[14px] text-[#A6ACB8]', className)} {...props} />;
+  return <p className={cn('text-[14px] text-[#A3A3A3]', className)} {...props} />;
 }

@@ -102,11 +102,11 @@ export function VerificationIndicator({
       icon: <HelpCircle className="h-3.5 w-3.5" />,
     },
     PARTIAL_EVIDENCE: {
-      color: '#A6ACB8',
+      color: '#A3A3A3',
       icon: <ShieldAlert className="h-3.5 w-3.5" />,
     },
     MITIGATED_BY_CONFIG: {
-      color: '#C6F432',
+      color: '#22C55E',
       icon: <CheckCircle2 className="h-3.5 w-3.5" />,
     },
   };
@@ -167,14 +167,14 @@ export function ConfigResultIndicator({ result }: { result: ConfigCheckResult })
 export function CollectionStatusIndicator({ status }: { status: CollectionStatus }) {
   const color =
     status === 'Complete'
-      ? '#C6F432'
+      ? '#22C55E'
       : status === 'Partial'
         ? '#F59E0B'
         : status === 'Stale'
           ? '#EF4444'
-          : '#7C828E';
+          : '#858585';
   return (
-    <span className="inline-flex items-center gap-2 text-[13px] text-[#A6ACB8]">
+    <span className="inline-flex items-center gap-2 text-[13px] text-[#A3A3A3]">
       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
       {status}
     </span>
@@ -193,19 +193,19 @@ export function DataSourceIndicator({
   title?: string;
 }) {
   const styleMap = {
-    info: 'border-[#2A2D33] bg-[#1D1F23] text-[#FFFFFF]',
-    success: 'border-[#C6F432]/45 bg-[#1D240B] text-[#C6F432]',
+    info: 'border-[#2C2C30] bg-[#1C1C1C] text-[#FFFFFF]',
+    success: 'border-[#22C55E]/40 bg-[#22C55E]/10 text-[#4ADE80]',
     warning: 'border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#FCD34D]',
     danger: 'border-[#EF4444]/40 bg-[#EF4444]/10 text-[#FCA5A5]',
   };
   const iconColor =
     variant === 'success'
-      ? 'text-[#C6F432]'
+      ? 'text-[#22C55E]'
       : variant === 'warning'
         ? 'text-[#F59E0B]'
         : variant === 'danger'
           ? 'text-[#EF4444]'
-          : 'text-[#A6ACB8]';
+          : 'text-[#A3A3A3]';
 
   return (
     <span
@@ -248,11 +248,11 @@ export function AssetLink({
       to={`/assets/${assetId}`}
       className="group inline-flex max-w-full min-w-0 flex-col text-left hover:underline"
     >
-      <span className="break-words font-mono-tech text-[13px] font-medium text-[#C6F432] group-hover:text-[#FFFFFF]">
+      <span className="break-words font-mono-tech text-[13px] font-medium text-[#FF2E2E] group-hover:text-[#FFFFFF]">
         {hostname}
       </span>
       {subtext && (
-        <span className="break-words font-mono-tech text-[12px] text-[#7C828E]">{subtext}</span>
+        <span className="break-words font-mono-tech text-[12px] text-[#858585]">{subtext}</span>
       )}
     </Link>
   );
@@ -276,28 +276,28 @@ export function EvidencePanel({
   disclaimer?: string;
 }) {
   return (
-    <div className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#2A2D33] pb-3">
+    <div className="rounded-[10px] border border-[#2C2C30] bg-[#111111] p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#2C2C30] pb-3">
         <span className="text-[16px] font-semibold text-[#FFFFFF]">{title}</span>
-        <span className="font-mono-tech text-[12px] text-[#7C828E]">
+        <span className="font-mono-tech text-[12px] text-[#858585]">
           {schemaVersion ?? 'rtr.observation.v2'}
         </span>
       </div>
       <div className="mb-3 grid grid-cols-1 gap-3 text-[14px] sm:grid-cols-2">
         <div>
-          <span className="text-[#7C828E]">Source: </span>
+          <span className="text-[#858585]">Source: </span>
           <span className="text-[#FFFFFF]">{source}</span>
         </div>
         <div>
-          <span className="text-[#7C828E]">Observed: </span>
+          <span className="text-[#858585]">Observed: </span>
           <span className="font-mono-tech text-[13px] text-[#FFFFFF]">{timestamp}</span>
         </div>
       </div>
       {items && items.length > 0 && (
-        <div className="mb-3 space-y-2 border-t border-[#2A2D33] pt-3">
+        <div className="mb-3 space-y-2 border-t border-[#2C2C30] pt-3">
           {items.map((item) => (
             <div key={item.label} className="flex justify-between gap-4 text-[14px]">
-              <span className="text-[#A6ACB8]">{item.label}</span>
+              <span className="text-[#A3A3A3]">{item.label}</span>
               <span className="font-mono-tech text-[13px] text-right text-[#FFFFFF]">
                 {item.value}
               </span>
@@ -306,11 +306,11 @@ export function EvidencePanel({
         </div>
       )}
       {rawExcerpt !== undefined && (
-        <pre className="mt-3 max-h-64 overflow-auto rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] p-4 font-mono-tech text-[13px] text-[#A6ACB8]">
+        <pre className="mt-3 max-h-64 overflow-auto rounded-[8px] border border-[#2C2C30] bg-[#090909] p-4 font-mono-tech text-[13px] text-[#A3A3A3]">
           {JSON.stringify(rawExcerpt, null, 2)}
         </pre>
       )}
-      <p className="mt-3 text-[12px] text-[#7C828E]">{disclaimer}</p>
+      <p className="mt-3 text-[12px] text-[#858585]">{disclaimer}</p>
     </div>
   );
 }

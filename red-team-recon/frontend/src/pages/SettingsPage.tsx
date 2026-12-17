@@ -52,34 +52,34 @@ export function SettingsPage() {
       />
 
       {savedMsg && (
-        <div className="flex items-center gap-2.5 rounded-[8px] border border-[#C6F432]/45 bg-[#1D240B] px-4 py-3 text-[14px] text-[#FFFFFF]">
-          <CheckCircle2 className="h-5 w-5 text-[#C6F432]" />
+        <div className="flex items-center gap-2.5 rounded-[8px] border border-[#22C55E]/40 bg-[#22C55E]/10 px-4 py-3 text-[14px] text-[#4ADE80]">
+          <CheckCircle2 className="h-5 w-5 text-[#22C55E]" />
           <span>{savedMsg}</span>
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="space-y-5 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-6">
-          <h2 className="border-b border-[#2A2D33] pb-3 text-[18px] font-semibold text-[#FFFFFF]">
+        <section className="space-y-5 rounded-[10px] border border-[#2C2C30] bg-[#151515] p-6">
+          <h2 className="border-b border-[#2C2C30] pb-3 text-[18px] font-semibold text-[#FFFFFF]">
             Workspace & Appearance
           </h2>
 
           <div className="flex items-center justify-between gap-4 text-[14px]">
             <div>
               <div className="font-medium text-[#FFFFFF]">Theme</div>
-              <div className="text-[13px] text-[#7C828E]">
-                Midnight Black, Pure White &amp; Cyber Lime (#0B0B0C / #FFFFFF / #C6F432)
+              <div className="text-[13px] text-[#858585]">
+                Obsidian Black &amp; Bright Red (#090909 / #FF2E2E)
               </div>
             </div>
-            <span className="rounded-[8px] border border-[#C6F432]/50 bg-[#1D240B] px-3 py-1.5 font-mono-tech text-[13px] font-medium text-[#C6F432]">
-              Midnight Lime
+            <span className="rounded-[8px] border border-[#FF2E2E]/50 bg-[#240B0D] px-3 py-1.5 font-mono-tech text-[13px] font-medium text-[#FF2E2E]">
+              Black + Bright Red
             </span>
           </div>
 
           <div className="flex items-center justify-between gap-4 text-[14px]">
             <div>
               <div className="font-medium text-[#FFFFFF]">Table Density</div>
-              <div className="text-[13px] text-[#7C828E]">Controls row padding across tables</div>
+              <div className="text-[13px] text-[#858585]">Controls row padding across tables</div>
             </div>
             <NativeSelect
               aria-label="Table density"
@@ -98,7 +98,7 @@ export function SettingsPage() {
           <div className="flex items-center justify-between gap-4 text-[14px]">
             <div>
               <div className="font-medium text-[#FFFFFF]">Collapsed Sidebar by Default</div>
-              <div className="text-[13px] text-[#7C828E]">Icon rail with tooltips</div>
+              <div className="text-[13px] text-[#858585]">Icon rail with tooltips</div>
             </div>
             <Switch
               checked={preferences.sidebarCollapsed}
@@ -112,7 +112,7 @@ export function SettingsPage() {
           <div className="flex items-center justify-between gap-4 text-[14px]">
             <div>
               <div className="font-medium text-[#FFFFFF]">Backend & Environment Indicator</div>
-              <div className="text-[13px] text-[#7C828E]">
+              <div className="text-[13px] text-[#858585]">
                 Displays live backend status indicator in top navigation
               </div>
             </div>
@@ -126,12 +126,12 @@ export function SettingsPage() {
           </div>
         </section>
 
-        <section className="space-y-5 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-6">
-          <h2 className="border-b border-[#2A2D33] pb-3 text-[18px] font-semibold text-[#FFFFFF]">
+        <section className="space-y-5 rounded-[10px] border border-[#2C2C30] bg-[#151515] p-6">
+          <h2 className="border-b border-[#2C2C30] pb-3 text-[18px] font-semibold text-[#FFFFFF]">
             Default Assessment & Snapshot
           </h2>
           <div>
-            <label className="mb-1.5 block text-[14px] font-medium text-[#A6ACB8]">
+            <label className="mb-1.5 block text-[14px] font-medium text-[#A3A3A3]">
               Default Assessment
             </label>
             <NativeSelect
@@ -151,7 +151,7 @@ export function SettingsPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[14px] font-medium text-[#A6ACB8]">
+            <label className="mb-1.5 block text-[14px] font-medium text-[#A3A3A3]">
               Default Snapshot
             </label>
             <NativeSelect
@@ -171,20 +171,20 @@ export function SettingsPage() {
           </div>
         </section>
 
-        <section className="space-y-5 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-6">
-          <h2 className="border-b border-[#2A2D33] pb-3 text-[18px] font-semibold text-[#FFFFFF]">
+        <section className="space-y-5 rounded-[10px] border border-[#2C2C30] bg-[#151515] p-6">
+          <h2 className="border-b border-[#2C2C30] pb-3 text-[18px] font-semibold text-[#FFFFFF]">
             Backend API & Auto-Refresh Configuration
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3.5">
-              <div className="text-[13px] text-[#7C828E]">Backend Health Status</div>
+            <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-3.5">
+              <div className="text-[13px] text-[#858585]">Backend Health Status</div>
               <div
                 className={`mt-1 font-mono-tech text-[14px] ${
                   healthQuery.isError
                     ? 'text-[#EF4444]'
                     : healthQuery.data
-                      ? 'text-[#C6F432]'
-                      : 'text-[#A6ACB8]'
+                      ? 'text-[#FF2E2E]'
+                      : 'text-[#A3A3A3]'
                 }`}
               >
                 {healthQuery.isError
@@ -194,42 +194,42 @@ export function SettingsPage() {
                     : 'Checking...'}
               </div>
             </div>
-            <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3.5">
-              <div className="text-[13px] text-[#7C828E]">Ingestion Poll Interval</div>
+            <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-3.5">
+              <div className="text-[13px] text-[#858585]">Ingestion Poll Interval</div>
               <div className="mt-1 font-mono-tech text-[14px] text-[#FFFFFF]">
                 {ENV_CONFIG.pollingIntervalMs} ms
               </div>
             </div>
           </div>
           <div>
-            <label className="mb-1.5 block text-[14px] font-medium text-[#A6ACB8]">
+            <label className="mb-1.5 block text-[14px] font-medium text-[#A3A3A3]">
               Configured Backend API Base URL
             </label>
             <Input value={ENV_CONFIG.apiBaseUrl} readOnly className="font-mono-tech" />
           </div>
         </section>
 
-        <section className="space-y-5 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-6">
-          <h2 className="border-b border-[#2A2D33] pb-3 text-[18px] font-semibold text-[#FFFFFF]">
+        <section className="space-y-5 rounded-[10px] border border-[#2C2C30] bg-[#151515] p-6">
+          <h2 className="border-b border-[#2C2C30] pb-3 text-[18px] font-semibold text-[#FFFFFF]">
             AI Provider Status
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3.5">
-              <div className="text-[13px] text-[#7C828E]">Mode</div>
+            <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-3.5">
+              <div className="text-[13px] text-[#858585]">Mode</div>
               <div className="mt-1 font-mono-tech text-[14px] text-[#FFFFFF]">
                 {aiStatus?.providerConfigured
                   ? `${aiStatus.provider} (${aiStatus.model})`
                   : 'Deterministic Offline Fallback'}
               </div>
             </div>
-            <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3.5">
-              <div className="text-[13px] text-[#7C828E]">External Transmission</div>
+            <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-3.5">
+              <div className="text-[13px] text-[#858585]">External Transmission</div>
               <div className="mt-1 font-mono-tech text-[14px] text-[#FFFFFF]">
                 {aiStatus?.externalTransmission ? 'Enabled' : 'Disabled'}
               </div>
             </div>
           </div>
-          <p className="text-[13px] text-[#7C828E]">
+          <p className="text-[13px] text-[#858585]">
             Configure <code className="font-mono-tech text-[#E5E7EB]">RTR_AI_PROVIDER</code> and{' '}
             <code className="font-mono-tech text-[#E5E7EB]">OPENAI_API_KEY</code> /{' '}
             <code className="font-mono-tech text-[#E5E7EB]">GEMINI_API_KEY</code> on the backend to
@@ -247,7 +247,7 @@ export function SettingsPage() {
             <h3 className="mb-3 text-[15px] font-semibold text-[#FFFFFF]">
               Risk Prioritization Weights &amp; Bands (Non-CVSS)
             </h3>
-            <div className="mb-3 grid grid-cols-2 gap-3 text-[14px] text-[#A6ACB8] sm:grid-cols-4">
+            <div className="mb-3 grid grid-cols-2 gap-3 text-[14px] text-[#A3A3A3] sm:grid-cols-4">
               <div>Severity: {RISK_WEIGHTS.severity * 100}%</div>
               <div>Criticality: {RISK_WEIGHTS.businessCriticality * 100}%</div>
               <div>Exposure: {RISK_WEIGHTS.observedExposure * 100}%</div>
@@ -257,12 +257,12 @@ export function SettingsPage() {
               {PRIORITY_BANDS.map((band) => (
                 <div
                   key={band.label}
-                  className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3"
+                  className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-3"
                 >
                   <div style={{ color: band.color }} className="text-[14px] font-semibold">
                     {band.label}
                   </div>
-                  <div className="mt-0.5 font-mono-tech text-[13px] text-[#A6ACB8]">
+                  <div className="mt-0.5 font-mono-tech text-[13px] text-[#A3A3A3]">
                     {band.min}–{band.max}
                   </div>
                 </div>
@@ -270,10 +270,10 @@ export function SettingsPage() {
             </div>
           </div>
 
-          <div className="border-t border-[#2A2D33] pt-4 text-[13px] text-[#A6ACB8]">
+          <div className="border-t border-[#2C2C30] pt-4 text-[13px] text-[#A3A3A3]">
             <div className="font-semibold text-[#FFFFFF]">Safe Database Reset</div>
             <p className="mt-1">
-              Run <code className="font-mono-tech text-[#C6F432]">python simulate_agent.py --reset</code>{' '}
+              Run <code className="font-mono-tech text-[#FF2E2E]">python simulate_agent.py --reset</code>{' '}
               from <code className="font-mono-tech text-[#E5E7EB]">red-team-recon/</code> to clear
               persisted endpoint telemetry while preserving schema integrity.
             </p>

@@ -48,19 +48,19 @@ function LifecycleRow({
   const [notes, setNotes] = useState(lifecycle.analystNotes || '');
 
   return (
-    <div className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4 text-[13px]">
+    <div className="rounded-[10px] border border-[#2C2C30] bg-[#111111] p-4 text-[13px]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="font-mono-tech font-semibold text-[#C6F432]">
+          <span className="font-mono-tech font-semibold text-[#FF2E2E]">
             {lifecycle.referenceOrRuleId}
           </span>
-          <span className="ml-2 text-[#7C828E]">· {lifecycle.findingCategory}</span>
+          <span className="ml-2 text-[#858585]">· {lifecycle.findingCategory}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-[12px]">
-          <span className="rounded-[6px] border border-[#2A2D33] bg-[#16171A] px-2 py-0.5 text-[#A6ACB8]">
+          <span className="rounded-[6px] border border-[#2C2C30] bg-[#151515] px-2 py-0.5 text-[#A3A3A3]">
             Auto: {lifecycle.autoStatus}
           </span>
-          <span className="rounded-[6px] border border-[#C6F432]/45 bg-[#1D240B] px-2 py-0.5 text-[#C6F432]">
+          <span className="rounded-[6px] border border-[#FF2E2E]/45 bg-[#240B0D] px-2 py-0.5 text-[#FF2E2E]">
             Analyst: {lifecycle.analystStatus}
           </span>
         </div>
@@ -151,7 +151,7 @@ export function AssetDetailPage() {
         subtitle={`${asset.id} · ${formatDeviceType(asset.deviceType)} · ${asset.operatingSystem.name} ${asset.operatingSystem.version} · ${asset.department}`}
         meta={
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="rounded-[6px] border border-[#2A2D33] bg-[#111214] px-2.5 py-1 font-mono-tech text-[13px] text-[#FFFFFF]">
+            <span className="rounded-[6px] border border-[#2C2C30] bg-[#111111] px-2.5 py-1 font-mono-tech text-[13px] text-[#FFFFFF]">
               {asset.primaryIp}
             </span>
             <PriorityIndicator priority={asset.investigationPriority} score={asset.riskScore} />
@@ -174,30 +174,30 @@ export function AssetDetailPage() {
             variant="secondary"
             onClick={() => navigate(`/attack-surface?focus=${asset.id}`)}
           >
-            <Network className="h-4 w-4 text-[#C6F432]" />
+            <Network className="h-4 w-4 text-[#FF2E2E]" />
             Center in Map
           </Button>
         }
       />
 
       {/* Structured Key Metadata Strip */}
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-[10px] border border-[#2A2D33] bg-[#16171A] px-5 py-3.5 text-[14px]">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-[10px] border border-[#2C2C30] bg-[#151515] px-5 py-3.5 text-[14px]">
         <div>
-          <span className="text-[#7C828E]">Segment: </span>
+          <span className="text-[#858585]">Segment: </span>
           <span className="font-mono-tech text-[13px] text-[#FFFFFF]">
             {asset.segmentId} ({asset.segmentName})
           </span>
         </div>
         <div>
-          <span className="text-[#7C828E]">Criticality: </span>
+          <span className="text-[#858585]">Criticality: </span>
           <span className="font-medium text-[#FFFFFF]">{asset.businessCriticality}</span>
         </div>
         <div>
-          <span className="text-[#7C828E]">Findings: </span>
+          <span className="text-[#858585]">Findings: </span>
           <span className="font-mono-tech text-[13px] text-[#FFFFFF]">{asset.findingsCount}</span>
         </div>
         <div>
-          <span className="text-[#7C828E]">Last Observation: </span>
+          <span className="text-[#858585]">Last Observation: </span>
           <span className="font-mono-tech text-[13px] text-[#FFFFFF]">
             {formatUtcTimestamp(asset.lastObservedAt)}
           </span>
@@ -205,7 +205,7 @@ export function AssetDetailPage() {
       </div>
 
       {/* 6 Cohesive Asset Investigation Tabs */}
-      <Tabs defaultValue="overview" className="overflow-hidden rounded-[10px] border border-[#2A2D33] bg-[#16171A]">
+      <Tabs defaultValue="overview" className="overflow-hidden rounded-[10px] border border-[#2C2C30] bg-[#151515]">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="system-network">
@@ -229,47 +229,47 @@ export function AssetDetailPage() {
         <div className="p-6">
           <TabsContent value="overview" className="pt-0 space-y-6">
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <section className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-5">
+              <section className="rounded-[10px] border border-[#2C2C30] bg-[#111111] p-5">
                 <h3 className="mb-3 text-[16px] font-semibold text-[#FFFFFF]">Asset Identity</h3>
                 <dl className="space-y-2.5 text-[14px]">
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#7C828E]">Hostname</dt>
+                    <dt className="text-[#858585]">Hostname</dt>
                     <dd className="font-mono-tech text-[13px]">{asset.hostname}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#7C828E]">Segment</dt>
+                    <dt className="text-[#858585]">Segment</dt>
                     <dd className="text-right">{asset.segmentName}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#7C828E]">Department</dt>
+                    <dt className="text-[#858585]">Department</dt>
                     <dd>{asset.department}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#7C828E]">Collection</dt>
+                    <dt className="text-[#858585]">Collection</dt>
                     <dd>{asset.collectionStatus}</dd>
                   </div>
                 </dl>
               </section>
 
-              <section className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-5">
+              <section className="rounded-[10px] border border-[#2C2C30] bg-[#111111] p-5">
                 <h3 className="mb-3 text-[16px] font-semibold text-[#FFFFFF]">
                   Posture Summary
                 </h3>
                 <dl className="space-y-2.5 text-[14px]">
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#7C828E]">Potential Vulnerability Matches</dt>
+                    <dt className="text-[#858585]">Potential Vulnerability Matches</dt>
                     <dd className="font-mono-tech text-[14px] font-semibold text-[#EF4444]">
                       {vulnerabilities.length}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#7C828E]">Failed Configuration Rules</dt>
+                    <dt className="text-[#858585]">Failed Configuration Rules</dt>
                     <dd className="font-mono-tech text-[14px] font-semibold text-[#F59E0B]">
                       {asset.configFailureCount}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#7C828E]">Composite Risk Score</dt>
+                    <dt className="text-[#858585]">Composite Risk Score</dt>
                     <dd className="font-mono-tech text-[14px]">
                       {asset.riskScore !== null && asset.riskScore !== undefined
                         ? `${asset.riskScore} / 100`
@@ -277,17 +277,17 @@ export function AssetDetailPage() {
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#7C828E]">Observed Services</dt>
+                    <dt className="text-[#858585]">Observed Services</dt>
                     <dd className="font-mono-tech text-[14px]">{asset.services.length}</dd>
                   </div>
                 </dl>
               </section>
 
-              <section className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-5">
+              <section className="rounded-[10px] border border-[#2C2C30] bg-[#111111] p-5">
                 <h3 className="mb-3 text-[16px] font-semibold text-[#FFFFFF]">
                   Topology &amp; Provenance
                 </h3>
-                <p className="text-[14px] leading-relaxed text-[#A6ACB8]">
+                <p className="text-[14px] leading-relaxed text-[#A3A3A3]">
                   {relationships.length} observation edges linked to{' '}
                   <span className="font-mono-tech text-[13px] text-[#FFFFFF]">
                     {asset.hostname}
@@ -299,19 +299,19 @@ export function AssetDetailPage() {
             </div>
 
             {(asset.coverage || asset.aggregationRationale || asset.assessmentPosture) && (
-              <section className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-5 space-y-4">
+              <section className="rounded-[10px] border border-[#2C2C30] bg-[#111111] p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="text-[16px] font-semibold text-[#FFFFFF]">
                     Assessment Coverage & Posture Summary
                   </h3>
                   {asset.assessmentPosture && (
-                    <span className="rounded-[6px] border border-[#C6F432]/45 bg-[#1D240B] px-2.5 py-0.5 text-[12px] font-medium text-[#C6F432]">
+                    <span className="rounded-[6px] border border-[#FF2E2E]/45 bg-[#240B0D] px-2.5 py-0.5 text-[12px] font-medium text-[#FF2E2E]">
                       {asset.assessmentPosture}
                     </span>
                   )}
                 </div>
                 {asset.aggregationRationale && (
-                  <p className="text-[13px] leading-relaxed text-[#A6ACB8]">
+                  <p className="text-[13px] leading-relaxed text-[#A3A3A3]">
                     {asset.aggregationRationale}
                   </p>
                 )}
@@ -332,9 +332,9 @@ export function AssetDetailPage() {
                     ].map(([label, val]) => (
                       <div
                         key={String(label)}
-                        className="rounded-[8px] border border-[#2A2D33] bg-[#16171A] p-3"
+                        className="rounded-[8px] border border-[#2C2C30] bg-[#151515] p-3"
                       >
-                        <div className="text-[12px] text-[#7C828E]">{label}</div>
+                        <div className="text-[12px] text-[#858585]">{label}</div>
                         <div className="mt-1 font-mono-tech text-[17px] font-semibold text-[#FFFFFF]">
                           {val}
                         </div>
@@ -349,8 +349,8 @@ export function AssetDetailPage() {
           <TabsContent value="system-network" className="pt-0 space-y-6">
             <div>
               <h3 className="mb-3 text-[16px] font-semibold text-[#FFFFFF]">Operating System & Collection</h3>
-              <div className="overflow-hidden rounded-[10px] border border-[#2A2D33] bg-[#111214]">
-              <dl className="grid grid-cols-1 divide-y divide-[#1E2024] md:grid-cols-2 md:divide-y-0">
+              <div className="overflow-hidden rounded-[10px] border border-[#2C2C30] bg-[#111111]">
+              <dl className="grid grid-cols-1 divide-y divide-[#1E1E22] md:grid-cols-2 md:divide-y-0">
                 {[
                   ['OS Family', asset.operatingSystem.family],
                   ['Operating System', asset.operatingSystem.name],
@@ -370,9 +370,9 @@ export function AssetDetailPage() {
                 ].map(([k, v]) => (
                   <div
                     key={k}
-                    className="flex items-center justify-between gap-4 border-b border-[#1E2024] px-5 py-3.5 text-[14px]"
+                    className="flex items-center justify-between gap-4 border-b border-[#1E1E22] px-5 py-3.5 text-[14px]"
                   >
-                    <dt className="text-[#7C828E]">{k}</dt>
+                    <dt className="text-[#858585]">{k}</dt>
                     <dd className="font-mono-tech text-[13px] text-[#FFFFFF]">{v}</dd>
                   </div>
                 ))}
@@ -382,7 +382,7 @@ export function AssetDetailPage() {
 
             <div>
               <h3 className="mb-3 text-[16px] font-semibold text-[#FFFFFF]">Hardware Specifications</h3>
-            <div className="overflow-hidden rounded-[10px] border border-[#2A2D33] bg-[#111214]">
+            <div className="overflow-hidden rounded-[10px] border border-[#2C2C30] bg-[#111111]">
               <dl className="grid grid-cols-1 md:grid-cols-2">
                 {[
                   ['Manufacturer', asset.hardware.manufacturer],
@@ -395,9 +395,9 @@ export function AssetDetailPage() {
                 ].map(([k, v]) => (
                   <div
                     key={k}
-                    className="flex items-center justify-between gap-4 border-b border-[#1E2024] px-5 py-3.5 text-[14px]"
+                    className="flex items-center justify-between gap-4 border-b border-[#1E1E22] px-5 py-3.5 text-[14px]"
                   >
-                    <dt className="text-[#7C828E]">{k}</dt>
+                    <dt className="text-[#858585]">{k}</dt>
                     <dd className="font-mono-tech text-[13px] text-[#FFFFFF]">{v}</dd>
                   </div>
                 ))}
@@ -409,9 +409,9 @@ export function AssetDetailPage() {
               <h3 className="mb-3 text-[16px] font-semibold text-[#FFFFFF]">
                 Network Interfaces &amp; Local Listeners ({asset.interfaces.length})
               </h3>
-              <div className="overflow-x-auto rounded-[10px] border border-[#2A2D33]">
+              <div className="overflow-x-auto rounded-[10px] border border-[#2C2C30]">
                 <table className="w-full text-left text-[14px]">
-                  <thead className="border-b border-[#2A2D33] bg-[#1D1F23] text-[13px] font-semibold text-[#A6ACB8]">
+                  <thead className="border-b border-[#2C2C30] bg-[#1C1C1C] text-[13px] font-semibold text-[#A3A3A3]">
                     <tr>
                       <th className="px-4 py-3">Interface</th>
                       <th className="px-4 py-3">IP Address</th>
@@ -421,16 +421,16 @@ export function AssetDetailPage() {
                       <th className="px-4 py-3">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1E2024]">
+                  <tbody className="divide-y divide-[#1E1E22]">
                     {asset.interfaces.map((nic) => (
-                      <tr key={nic.id} className="hover:bg-[#26292E]">
+                      <tr key={nic.id} className="hover:bg-[#242424]">
                         <td className="px-4 py-3 font-mono-tech text-[13px]">{nic.name}</td>
                         <td className="px-4 py-3 font-mono-tech text-[13px] text-[#E5E7EB]">
                           {nic.ipAddress}
                         </td>
                         <td className="px-4 py-3 font-mono-tech text-[13px]">{nic.subnetCidr}</td>
                         <td className="px-4 py-3 font-mono-tech text-[13px]">{nic.vlanId}</td>
-                        <td className="px-4 py-3 font-mono-tech text-[13px] text-[#A6ACB8]">
+                        <td className="px-4 py-3 font-mono-tech text-[13px] text-[#A3A3A3]">
                           {nic.macSynthetic}
                         </td>
                         <td className="px-4 py-3">{nic.status}</td>
@@ -445,9 +445,9 @@ export function AssetDetailPage() {
                   <h3 className="text-[16px] font-semibold text-[#FFFFFF]">
                     Attack Surface Exposure Indicators ({exposures.length})
                   </h3>
-                  <div className="overflow-x-auto rounded-[10px] border border-[#2A2D33]">
+                  <div className="overflow-x-auto rounded-[10px] border border-[#2C2C30]">
                     <table className="w-full text-left text-[14px]">
-                      <thead className="border-b border-[#2A2D33] bg-[#1D1F23] text-[13px] font-semibold text-[#A6ACB8]">
+                      <thead className="border-b border-[#2C2C30] bg-[#1C1C1C] text-[13px] font-semibold text-[#A3A3A3]">
                         <tr>
                           <th className="px-4 py-3">Service / Process</th>
                           <th className="px-4 py-3">Binding</th>
@@ -456,12 +456,12 @@ export function AssetDetailPage() {
                           <th className="px-4 py-3">Coverage</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#1E2024]">
+                      <tbody className="divide-y divide-[#1E1E22]">
                         {exposures.map((exp) => (
-                          <tr key={exp.id} className="hover:bg-[#26292E]">
+                          <tr key={exp.id} className="hover:bg-[#242424]">
                             <td className="px-4 py-3 font-medium text-[#FFFFFF]">
                               {exp.serviceName}
-                              <span className="block font-mono-tech text-[11px] text-[#7C828E]">
+                              <span className="block font-mono-tech text-[11px] text-[#858585]">
                                 {exp.serviceCategory} · {exp.evidenceId}
                               </span>
                             </td>
@@ -474,7 +474,7 @@ export function AssetDetailPage() {
                             <td className="px-4 py-3 text-[13px] text-[#E5E7EB]">
                               {exp.exposureClassification}
                             </td>
-                            <td className="px-4 py-3 font-mono-tech text-[13px] text-[#A6ACB8]">
+                            <td className="px-4 py-3 font-mono-tech text-[13px] text-[#A3A3A3]">
                               {exp.confidenceCoverage}%
                             </td>
                           </tr>
@@ -490,9 +490,9 @@ export function AssetDetailPage() {
                   <h3 className="text-[16px] font-semibold text-[#FFFFFF]">
                     Local Network Observations ({asset.localNetworkObservations.length})
                   </h3>
-                  <div className="overflow-x-auto rounded-[10px] border border-[#2A2D33]">
+                  <div className="overflow-x-auto rounded-[10px] border border-[#2C2C30]">
                     <table className="w-full text-left text-[14px]">
-                      <thead className="border-b border-[#2A2D33] bg-[#1D1F23] text-[13px] font-semibold text-[#A6ACB8]">
+                      <thead className="border-b border-[#2C2C30] bg-[#1C1C1C] text-[13px] font-semibold text-[#A3A3A3]">
                         <tr>
                           <th className="px-4 py-3">Protocol</th>
                           <th className="px-4 py-3">Bind Address</th>
@@ -500,19 +500,19 @@ export function AssetDetailPage() {
                           <th className="px-4 py-3">Listen Scope</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#1E2024]">
+                      <tbody className="divide-y divide-[#1E1E22]">
                         {asset.localNetworkObservations.map((obs) => (
-                          <tr key={obs.id} className="hover:bg-[#26292E]">
+                          <tr key={obs.id} className="hover:bg-[#242424]">
                             <td className="px-4 py-3 font-mono-tech text-[13px] text-[#E5E7EB]">
                               {obs.protocol}
                             </td>
                             <td className="px-4 py-3 font-mono-tech text-[13px] text-[#FFFFFF]">
                               {obs.bindAddress}:{obs.localPort}
                             </td>
-                            <td className="px-4 py-3 font-mono-tech text-[13px] text-[#A6ACB8]">
+                            <td className="px-4 py-3 font-mono-tech text-[13px] text-[#A3A3A3]">
                               {obs.processName || 'Unknown'}
                             </td>
-                            <td className="px-4 py-3 text-[13px] text-[#C6F432]">
+                            <td className="px-4 py-3 text-[13px] text-[#FF2E2E]">
                               {obs.listenScope}
                             </td>
                           </tr>
@@ -536,9 +536,9 @@ export function AssetDetailPage() {
                 description="Collection status or manual entry did not provide package observations for this asset."
               />
             ) : (
-              <div className="overflow-x-auto rounded-[10px] border border-[#2A2D33]">
+              <div className="overflow-x-auto rounded-[10px] border border-[#2C2C30]">
                 <table className="w-full text-left text-[14px]">
-                  <thead className="border-b border-[#2A2D33] bg-[#1D1F23] text-[13px] font-semibold text-[#A6ACB8]">
+                  <thead className="border-b border-[#2C2C30] bg-[#1C1C1C] text-[13px] font-semibold text-[#A3A3A3]">
                     <tr>
                       <th className="px-4 py-3">Product</th>
                       <th className="px-4 py-3">Vendor</th>
@@ -548,16 +548,16 @@ export function AssetDetailPage() {
                       <th className="px-4 py-3">Potential Matches</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1E2024]">
+                  <tbody className="divide-y divide-[#1E1E22]">
                     {asset.software.map((sw) => (
-                      <tr key={sw.id} className="hover:bg-[#26292E]">
+                      <tr key={sw.id} className="hover:bg-[#242424]">
                         <td className="px-4 py-3 font-medium text-[#FFFFFF]">{sw.name}</td>
-                        <td className="px-4 py-3 text-[#A6ACB8]">{sw.vendor}</td>
+                        <td className="px-4 py-3 text-[#A3A3A3]">{sw.vendor}</td>
                         <td className="px-4 py-3 font-mono-tech text-[13px] text-[#FFFFFF]">
                           {sw.version}
                         </td>
-                        <td className="px-4 py-3 text-[#A6ACB8]">{sw.ecosystem}</td>
-                        <td className="px-4 py-3 font-mono-tech text-[13px] text-[#7C828E]">
+                        <td className="px-4 py-3 text-[#A3A3A3]">{sw.ecosystem}</td>
+                        <td className="px-4 py-3 font-mono-tech text-[13px] text-[#858585]">
                           {sw.installPath}
                         </td>
                         <td className="px-4 py-3 font-mono-tech text-[13px]">
@@ -566,7 +566,7 @@ export function AssetDetailPage() {
                               {sw.potentialFindingIds.join(', ')}
                             </span>
                           ) : (
-                            <span className="text-[#7C828E]">None matched</span>
+                            <span className="text-[#858585]">None matched</span>
                           )}
                         </td>
                       </tr>
@@ -587,9 +587,9 @@ export function AssetDetailPage() {
                 description="Process inventory was not captured in this telemetry snapshot."
               />
             ) : (
-              <div className="overflow-x-auto rounded-[10px] border border-[#2A2D33]">
+              <div className="overflow-x-auto rounded-[10px] border border-[#2C2C30]">
                 <table className="w-full text-left text-[14px]">
-                  <thead className="border-b border-[#2A2D33] bg-[#1D1F23] text-[13px] font-semibold text-[#A6ACB8]">
+                  <thead className="border-b border-[#2C2C30] bg-[#1C1C1C] text-[13px] font-semibold text-[#A3A3A3]">
                     <tr>
                       <th className="px-4 py-3">PID</th>
                       <th className="px-4 py-3">Process Name</th>
@@ -599,19 +599,27 @@ export function AssetDetailPage() {
                       <th className="px-4 py-3 text-right">Memory (MB)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1E2024]">
+                  <tbody className="divide-y divide-[#1E1E22]">
                     {asset.processes.map((proc) => (
-                      <tr key={proc.id} className="hover:bg-[#26292E]">
-                        <td className="px-4 py-3 font-mono-tech text-[13px] text-[#A6ACB8]">
+                      <tr key={proc.id} className="hover:bg-[#242424]">
+                        <td className="px-4 py-3 font-mono-tech text-[13px] text-[#A3A3A3]">
                           {proc.pid}
                         </td>
                         <td className="px-4 py-3 font-mono-tech text-[13px] text-[#FFFFFF]">
                           {proc.name}
                         </td>
-                        <td className="px-4 py-3 font-mono-tech text-[13px] text-[#A6ACB8]">
+                        <td className="px-4 py-3 font-mono-tech text-[13px] text-[#A3A3A3]">
                           {proc.userContext}
                         </td>
-                        <td className="px-4 py-3 text-[#C6F432]">{proc.status}</td>
+                        <td
+                          className={`px-4 py-3 font-medium ${
+                            proc.status.toLowerCase() === 'running'
+                              ? 'text-[#22C55E]'
+                              : 'text-[#858585]'
+                          }`}
+                        >
+                          {proc.status}
+                        </td>
                         <td className="px-4 py-3 text-right font-mono-tech text-[13px]">
                           {proc.cpuPercent ?? 'N/A'}
                         </td>
@@ -636,9 +644,9 @@ export function AssetDetailPage() {
                 description="No local service bindings were recorded for this asset."
               />
             ) : (
-              <div className="overflow-x-auto rounded-[10px] border border-[#2A2D33]">
+              <div className="overflow-x-auto rounded-[10px] border border-[#2C2C30]">
                 <table className="w-full text-left text-[14px]">
-                  <thead className="border-b border-[#2A2D33] bg-[#1D1F23] text-[13px] font-semibold text-[#A6ACB8]">
+                  <thead className="border-b border-[#2C2C30] bg-[#1C1C1C] text-[13px] font-semibold text-[#A3A3A3]">
                     <tr>
                       <th className="px-4 py-3">Service</th>
                       <th className="px-4 py-3">Display Name</th>
@@ -649,15 +657,25 @@ export function AssetDetailPage() {
                       <th className="px-4 py-3">Associated Product</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1E2024]">
+                  <tbody className="divide-y divide-[#1E1E22]">
                     {asset.services.map((svc) => (
-                      <tr key={svc.id} className="hover:bg-[#26292E]">
+                      <tr key={svc.id} className="hover:bg-[#242424]">
                         <td className="px-4 py-3 font-mono-tech text-[13px] text-[#FFFFFF]">
                           {svc.name}
                         </td>
-                        <td className="px-4 py-3 text-[#A6ACB8]">{svc.displayName}</td>
-                        <td className="px-4 py-3 text-[#C6F432]">{svc.status}</td>
-                        <td className="px-4 py-3 text-[#A6ACB8]">{svc.startupType}</td>
+                        <td className="px-4 py-3 text-[#A3A3A3]">{svc.displayName}</td>
+                        <td
+                          className={`px-4 py-3 font-medium ${
+                            svc.status.toLowerCase() === 'running'
+                              ? 'text-[#22C55E]'
+                              : svc.status.toLowerCase() === 'stopped'
+                                ? 'text-[#858585]'
+                                : 'text-[#F59E0B]'
+                          }`}
+                        >
+                          {svc.status}
+                        </td>
+                        <td className="px-4 py-3 text-[#A3A3A3]">{svc.startupType}</td>
                         <td className="px-4 py-3 font-mono-tech text-[13px]">
                           {svc.protocol ?? 'LOCAL'}:{svc.boundPort ?? '-'}
                         </td>
@@ -689,11 +707,11 @@ export function AssetDetailPage() {
                   {vulnerabilities.map((v) => (
                     <div
                       key={v.id}
-                      className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-5 text-[14px]"
+                      className="rounded-[10px] border border-[#2C2C30] bg-[#111111] p-5 text-[14px]"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="font-mono-tech text-[14px] font-semibold text-[#C6F432]">
+                          <span className="font-mono-tech text-[14px] font-semibold text-[#FF2E2E]">
                             {v.referenceId}
                           </span>
                           <SeverityIndicator severity={v.severity} />
@@ -702,8 +720,8 @@ export function AssetDetailPage() {
                         <PriorityIndicator priority={v.investigationPriority} score={v.riskScore} />
                       </div>
                       <div className="mt-2 text-[16px] font-medium text-[#FFFFFF]">{v.title}</div>
-                      <p className="mt-1.5 text-[14px] text-[#A6ACB8]">{v.description}</p>
-                      <div className="mt-3 text-[13px] text-[#7C828E]">
+                      <p className="mt-1.5 text-[14px] text-[#A3A3A3]">{v.description}</p>
+                      <div className="mt-3 text-[13px] text-[#858585]">
                         Installed:{' '}
                         <span className="font-mono-tech text-[#FFFFFF]">
                           {v.affectedProduct} {v.installedVersion}
@@ -721,31 +739,31 @@ export function AssetDetailPage() {
                 Security Configuration &amp; Access Policy ({configurations.length} Rules)
               </h3>
               {asset.accessPolicy && (
-                <div className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4">
+                <div className="rounded-[10px] border border-[#2C2C30] bg-[#111111] p-4">
                   <h3 className="mb-3 text-[15px] font-semibold text-[#FFFFFF]">
                     Observed Access &amp; Privilege Posture
                   </h3>
                   <div className="grid grid-cols-1 gap-3 text-[14px] sm:grid-cols-4">
                     <div>
-                      <span className="block text-[12px] text-[#7C828E]">Privilege Model</span>
+                      <span className="block text-[12px] text-[#858585]">Privilege Model</span>
                       <span className="font-mono-tech text-[#FFFFFF]">
                         {asset.accessPolicy.privilegeModel}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[12px] text-[#7C828E]">MFA / Hardware Token</span>
+                      <span className="block text-[12px] text-[#858585]">MFA / Hardware Token</span>
                       <span className="font-mono-tech text-[#FFFFFF]">
                         {asset.accessPolicy.mfaEnforced}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[12px] text-[#7C828E]">Remote Admin Policy</span>
+                      <span className="block text-[12px] text-[#858585]">Remote Admin Policy</span>
                       <span className="font-mono-tech text-[#FFFFFF]">
                         {asset.accessPolicy.remoteAdminPolicy}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[12px] text-[#7C828E]">Policy Notes</span>
+                      <span className="block text-[12px] text-[#858585]">Policy Notes</span>
                       <span className="font-mono-tech text-[#FFFFFF]">
                         {asset.accessPolicy.notes || 'None'}
                       </span>
@@ -753,9 +771,9 @@ export function AssetDetailPage() {
                   </div>
                 </div>
               )}
-              <div className="overflow-x-auto rounded-[10px] border border-[#2A2D33]">
+              <div className="overflow-x-auto rounded-[10px] border border-[#2C2C30]">
                 <table className="w-full text-left text-[14px]">
-                  <thead className="border-b border-[#2A2D33] bg-[#1D1F23] text-[13px] font-semibold text-[#A6ACB8]">
+                  <thead className="border-b border-[#2C2C30] bg-[#1C1C1C] text-[13px] font-semibold text-[#A3A3A3]">
                     <tr>
                       <th className="px-4 py-3">Rule</th>
                       <th className="px-4 py-3">Observed Value</th>
@@ -764,14 +782,14 @@ export function AssetDetailPage() {
                       <th className="px-4 py-3">Severity</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1E2024]">
+                  <tbody className="divide-y divide-[#1E1E22]">
                     {configurations.map((c) => (
-                      <tr key={c.id} className="hover:bg-[#26292E]">
+                      <tr key={c.id} className="hover:bg-[#242424]">
                         <td className="px-4 py-3.5">
                           <div className="font-medium text-[#FFFFFF]">{c.ruleTitle}</div>
-                          <div className="font-mono-tech text-[12px] text-[#7C828E]">{c.ruleId}</div>
+                          <div className="font-mono-tech text-[12px] text-[#858585]">{c.ruleId}</div>
                         </td>
-                        <td className="px-4 py-3.5 font-mono-tech text-[13px] text-[#A6ACB8]">
+                        <td className="px-4 py-3.5 font-mono-tech text-[13px] text-[#A3A3A3]">
                           {c.observedValue ?? 'Unknown (Not Collected)'}
                         </td>
                         <td className="px-4 py-3.5 font-mono-tech text-[13px] text-[#FFFFFF]">
@@ -806,7 +824,7 @@ export function AssetDetailPage() {
                   {risks.map((r) => (
                     <div
                       key={r.id}
-                      className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-5 text-[14px]"
+                      className="rounded-[10px] border border-[#2C2C30] bg-[#111111] p-5 text-[14px]"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <span className="text-[16px] font-semibold text-[#FFFFFF]">
@@ -814,8 +832,8 @@ export function AssetDetailPage() {
                         </span>
                         <PriorityIndicator priority={r.priorityBand} score={r.compositeScore} />
                       </div>
-                      <p className="mt-2 text-[14px] text-[#A6ACB8]">{r.explanation}</p>
-                      <div className="mt-3 grid grid-cols-2 gap-3 text-[13px] text-[#7C828E] sm:grid-cols-4">
+                      <p className="mt-2 text-[14px] text-[#A3A3A3]">{r.explanation}</p>
+                      <div className="mt-3 grid grid-cols-2 gap-3 text-[13px] text-[#858585] sm:grid-cols-4">
                         <div>Severity (40%): {r.severityScore ?? 'Unknown (Excluded)'}</div>
                         <div>Criticality (25%): {r.businessCriticalityScore ?? 'Unknown (Excluded)'}</div>
                         <div>Exposure (20%): {r.observedExposureScore ?? 'Unknown (Excluded)'}</div>
@@ -840,17 +858,17 @@ export function AssetDetailPage() {
                   {correlations.map((c) => (
                     <div
                       key={c.id}
-                      className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4 text-[14px]"
+                      className="rounded-[10px] border border-[#2C2C30] bg-[#111111] p-4 text-[14px]"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-mono-tech text-[13px] font-semibold text-[#C6F432]">
+                        <span className="font-mono-tech text-[13px] font-semibold text-[#FF2E2E]">
                           {c.correlationRuleId}
                         </span>
                         <PriorityIndicator priority={c.investigationPriority} score={null} />
                       </div>
                       <div className="mt-1.5 font-semibold text-[#FFFFFF]">{c.title}</div>
-                      <p className="mt-1 text-[13px] text-[#A6ACB8]">{c.explanation}</p>
-                      <div className="mt-2 flex flex-wrap gap-3 text-[12px] text-[#7C828E]">
+                      <p className="mt-1 text-[13px] text-[#A3A3A3]">{c.explanation}</p>
+                      <div className="mt-2 flex flex-wrap gap-3 text-[12px] text-[#858585]">
                         <span>Evidence Coverage: {c.evidenceCoverage}%</span>
                         <span>Limitations: {c.limitations}</span>
                       </div>
@@ -865,7 +883,7 @@ export function AssetDetailPage() {
                 Grouped Defensive Remediation ({remediation?.groupedActions?.length ?? 0})
               </h3>
               {!remediation || remediation.groupedActions.length === 0 ? (
-                <p className="text-[13px] text-[#7C828E]">
+                <p className="text-[13px] text-[#858585]">
                   No grouped remediation guidance generated for this asset.
                 </p>
               ) : (
@@ -873,19 +891,19 @@ export function AssetDetailPage() {
                   {remediation.groupedActions.map((rem) => (
                     <div
                       key={rem.groupKey}
-                      className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4 text-[13px]"
+                      className="rounded-[10px] border border-[#2C2C30] bg-[#111111] p-4 text-[13px]"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-semibold text-[#FFFFFF]">{rem.title}</span>
-                        <span className="font-mono-tech text-[12px] text-[#C6F432]">
+                        <span className="font-mono-tech text-[12px] text-[#FF2E2E]">
                           {rem.referenceOrRuleId} · {rem.priority}
                         </span>
                       </div>
-                      <p className="mt-1.5 text-[#C6F432]">{rem.recommendedAction}</p>
-                      <p className="mt-1 text-[#A6ACB8]">
+                      <p className="mt-1.5 text-[#FF2E2E]">{rem.recommendedAction}</p>
+                      <p className="mt-1 text-[#A3A3A3]">
                         Verification: {rem.verificationGuidance}
                       </p>
-                      <p className="mt-1 text-[12px] text-[#7C828E]">
+                      <p className="mt-1 text-[12px] text-[#858585]">
                         Limitations: {rem.limitations}
                       </p>
                     </div>
@@ -899,7 +917,7 @@ export function AssetDetailPage() {
                 Finding Lifecycle Tracking ({lifecycles.length})
               </h3>
               {lifecycles.length === 0 ? (
-                <p className="text-[13px] text-[#7C828E]">
+                <p className="text-[13px] text-[#858585]">
                   No tracked finding lifecycles recorded for this asset yet.
                 </p>
               ) : (
@@ -971,23 +989,23 @@ export function AssetDetailPage() {
                 {history.map((h) => (
                   <div
                     key={h.id}
-                    className="rounded-[10px] border border-[#2A2D33] bg-[#111214] p-5 text-[14px]"
+                    className="rounded-[10px] border border-[#2C2C30] bg-[#111111] p-5 text-[14px]"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-[#FFFFFF]">{h.attribute}</span>
-                      <span className="font-mono-tech text-[13px] text-[#C6F432]">
+                      <span className="font-mono-tech text-[13px] text-[#FF2E2E]">
                         {formatChangeState(h.changeState)} · {h.fromSnapshotId} → {h.toSnapshotId}
                       </span>
                     </div>
                     <div className="mt-3 grid grid-cols-1 gap-3 text-[13px] sm:grid-cols-2">
-                      <div className="rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] p-3">
-                        <span className="block text-[12px] text-[#7C828E]">Before</span>
-                        <span className="mt-1 block font-mono-tech text-[#A6ACB8]">
+                      <div className="rounded-[8px] border border-[#2C2C30] bg-[#090909] p-3">
+                        <span className="block text-[12px] text-[#858585]">Before</span>
+                        <span className="mt-1 block font-mono-tech text-[#A3A3A3]">
                           {h.beforeValue ?? 'Not present'}
                         </span>
                       </div>
-                      <div className="rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] p-3">
-                        <span className="block text-[12px] text-[#7C828E]">After</span>
+                      <div className="rounded-[8px] border border-[#2C2C30] bg-[#090909] p-3">
+                        <span className="block text-[12px] text-[#858585]">After</span>
                         <span className="mt-1 block font-mono-tech text-[#FFFFFF]">
                           {h.afterValue ?? 'Not observed'}
                         </span>
@@ -1037,9 +1055,9 @@ export function AssetDetailPage() {
                 <h3 className="text-[16px] font-semibold text-[#FFFFFF]">
                   Persisted Intelligence Evidence Ledger ({evidence.length})
                 </h3>
-                <div className="overflow-x-auto rounded-[10px] border border-[#2A2D33]">
+                <div className="overflow-x-auto rounded-[10px] border border-[#2C2C30]">
                   <table className="w-full text-left text-[13px]">
-                    <thead className="border-b border-[#2A2D33] bg-[#1D1F23] font-semibold text-[#A6ACB8]">
+                    <thead className="border-b border-[#2C2C30] bg-[#1C1C1C] font-semibold text-[#A3A3A3]">
                       <tr>
                         <th className="px-4 py-3">Evidence ID</th>
                         <th className="px-4 py-3">Category</th>
@@ -1048,18 +1066,18 @@ export function AssetDetailPage() {
                         <th className="px-4 py-3">Policy</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1E2024]">
+                    <tbody className="divide-y divide-[#1E1E22]">
                       {evidence.map((ev) => (
-                        <tr key={ev.id} className="hover:bg-[#26292E]">
-                          <td className="px-4 py-3 font-mono-tech text-[#C6F432]">{ev.id}</td>
+                        <tr key={ev.id} className="hover:bg-[#242424]">
+                          <td className="px-4 py-3 font-mono-tech text-[#FF2E2E]">{ev.id}</td>
                           <td className="px-4 py-3 text-[#E5E7EB]">{ev.observationCategory}</td>
                           <td className="px-4 py-3 font-mono-tech text-[#FFFFFF]">
                             {ev.referenceOrRuleId}
                           </td>
-                          <td className="px-4 py-3 font-mono-tech text-[#A6ACB8]">
+                          <td className="px-4 py-3 font-mono-tech text-[#A3A3A3]">
                             {ev.observedValue}
                           </td>
-                          <td className="px-4 py-3 font-mono-tech text-[#7C828E]">
+                          <td className="px-4 py-3 font-mono-tech text-[#858585]">
                             {ev.analysisVersion}
                           </td>
                         </tr>

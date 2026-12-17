@@ -19,7 +19,7 @@ import { formatUtcTimestamp } from '@/utils/formatters';
 function FeedHealthPill({ status }: { status: string }) {
   const cls =
     status === 'Healthy'
-      ? 'border-[#C6F432]/45 bg-[#1D240B] text-[#C6F432]'
+      ? 'border-[#22C55E]/40 bg-[#22C55E]/10 text-[#4ADE80]'
       : status === 'Stale' || status === 'NeverSynced' || status === 'Partial'
         ? 'border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#FCD34D]'
         : 'border-[#EF4444]/40 bg-[#EF4444]/10 text-[#FCA5A5]';
@@ -73,30 +73,30 @@ export function ThreatFeedsPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <MetricPanel label="Configured Feeds" value={sources.length} />
-        <MetricPanel label="Normalized Advisories (KEV)" value={`${totalAdvisories} (${kevCount})`} accentColor="#C6F432" />
+        <MetricPanel label="Normalized Advisories (KEV)" value={`${totalAdvisories} (${kevCount})`} accentColor="#FF2E2E" />
         <MetricPanel
           label="Stale / Never Synced / Error"
           value={staleOrError}
-          accentColor={staleOrError > 0 ? '#F59E0B' : '#C6F432'}
+          accentColor={staleOrError > 0 ? '#EF4444' : '#22C55E'}
         />
       </div>
 
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-[18px] font-semibold text-[#FFFFFF]">
-          <Rss className="h-5 w-5 text-[#C6F432]" />
+          <Rss className="h-5 w-5 text-[#FF2E2E]" />
           Upstream Advisory Sources
         </h2>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {sources.map((src) => (
-            <div key={src.id} className="rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-4 space-y-3">
+            <div key={src.id} className="rounded-[10px] border border-[#2C2C30] bg-[#151515] p-4 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="text-[15px] font-semibold text-[#FFFFFF]">{src.name}</div>
-                  <div className="font-mono-tech text-[12px] text-[#7C828E]">{src.id} · parser v{src.parserVersion}</div>
+                  <div className="font-mono-tech text-[12px] text-[#858585]">{src.id} · parser v{src.parserVersion}</div>
                 </div>
                 <FeedHealthPill status={src.healthStatus} />
               </div>
-              <div className="grid grid-cols-2 gap-2 text-[12px] text-[#A6ACB8]">
+              <div className="grid grid-cols-2 gap-2 text-[12px] text-[#A3A3A3]">
                 <div>Records: <strong className="text-[#FFFFFF]">{src.recordCount}</strong></div>
                 <div>Stale Threshold: <strong className="text-[#FFFFFF]">{src.staleAfterHours}h</strong></div>
                 <div>Last Success: <span className="font-mono-tech">{src.lastSuccessAt ? formatUtcTimestamp(src.lastSuccessAt) : 'Never'}</span></div>
@@ -142,27 +142,27 @@ export function ThreatFeedsPage() {
           </div>
         </div>
         {advisories.length === 0 ? (
-          <div className="rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5 text-[14px] text-[#A6ACB8]">
+          <div className="rounded-[10px] border border-[#2C2C30] bg-[#151515] p-5 text-[14px] text-[#A3A3A3]">
             No feed-synchronized advisories stored yet. Trigger a feed sync above (the 4 baseline local CVE fixtures remain active for deterministic matching).
           </div>
         ) : (
           <div className="space-y-2">
             {advisories.map((adv) => (
-              <div key={adv.id} className="rounded-[8px] border border-[#2A2D33] bg-[#16171A] p-4 flex flex-wrap items-center justify-between gap-3">
+              <div key={adv.id} className="rounded-[8px] border border-[#2C2C30] bg-[#151515] p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono-tech text-[14px] font-semibold text-[#C6F432]">{adv.id}</span>
+                    <span className="font-mono-tech text-[14px] font-semibold text-[#FF2E2E]">{adv.id}</span>
                     <SeverityIndicator severity={adv.severity} compact />
                     {adv.isKev && (
                       <span className="rounded-[4px] border border-[#EF4444]/50 bg-[#7F1D1D]/40 px-2 py-0.5 text-[11px] font-semibold text-[#FCA5A5]">
                         CISA KEV
                       </span>
                     )}
-                    <span className="text-[12px] text-[#7C828E]">Source: {adv.sourceId}</span>
+                    <span className="text-[12px] text-[#858585]">Source: {adv.sourceId}</span>
                   </div>
                   <div className="text-[13px] text-[#E5E7EB] truncate">{adv.title}</div>
                 </div>
-                <div className="flex items-center gap-4 font-mono-tech text-[12px] text-[#A6ACB8]">
+                <div className="flex items-center gap-4 font-mono-tech text-[12px] text-[#A3A3A3]">
                   {adv.cvssScore != null && <span>CVSS: {adv.cvssScore.toFixed(1)}</span>}
                   {adv.epssScore != null && <span>EPSS: {(adv.epssScore * 100).toFixed(1)}%</span>}
                   <span>Status: {adv.status}</span>

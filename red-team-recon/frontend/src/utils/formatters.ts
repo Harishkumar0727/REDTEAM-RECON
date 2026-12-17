@@ -35,9 +35,9 @@ export function getSeverityColor(severity: SeverityLevel): string {
     case 'MEDIUM':
       return '#F59E0B';
     case 'LOW':
-      return '#7C828E';
+      return '#858585';
     case 'INFO':
-      return '#A6ACB8';
+      return '#A3A3A3';
   }
 }
 
@@ -50,7 +50,7 @@ export function getPriorityColor(priority: PriorityBand): string {
     case 'Medium':
       return '#F59E0B';
     case 'Low':
-      return '#7C828E';
+      return '#858585';
     case 'Insufficient Evidence':
     case 'Not Assessed':
     case 'Unassessed':
@@ -61,13 +61,13 @@ export function getPriorityColor(priority: PriorityBand): string {
 export function getConfigResultColor(result: ConfigCheckResult): string {
   switch (result) {
     case 'PASS':
-      return '#C6F432';
+      return '#22C55E';
     case 'FAIL':
       return '#EF4444';
     case 'UNKNOWN':
       return '#6B7280';
     case 'NOT_APPLICABLE':
-      return '#7C828E';
+      return '#858585';
   }
 }
 

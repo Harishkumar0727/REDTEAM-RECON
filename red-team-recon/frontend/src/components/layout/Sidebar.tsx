@@ -104,24 +104,24 @@ export function Sidebar({
       )}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#2A2D33] bg-[#111214] transition-all duration-150 lg:sticky lg:top-0 lg:h-screen lg:shrink-0',
+          'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#2C2C30] bg-[#111111] transition-all duration-150 lg:sticky lg:top-0 lg:h-screen lg:shrink-0',
           collapsed ? 'w-[68px]' : 'w-[276px]',
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
         )}
       >
         {/* Brand Header */}
-        <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#2A2D33] px-3.5">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#2C2C30] px-3.5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[#C6F432]/60 bg-[#1D240B]">
-              <Shield className="h-4 w-4 text-[#C6F432]" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[#FF2E2E]/60 bg-[#240B0D] shadow-[0_0_16px_rgba(255,46,46,0.20)]">
+              <Shield className="h-4 w-4 text-[#FF2E2E]" />
             </div>
             {!collapsed && (
               <div className="min-w-0">
                 <div className="text-[14px] font-bold tracking-wide">
-                  <span className="text-[#C6F432]">RED TEAM</span>{' '}
+                  <span className="text-[#FF2E2E]">RED TEAM</span>{' '}
                   <span className="text-[#FFFFFF]">RECON</span>
                 </div>
-                <div className="whitespace-nowrap text-[11px] text-[#7C828E]">
+                <div className="whitespace-nowrap text-[11px] text-[#858585]">
                   {APP_IDENTITY.tagline}
                 </div>
               </div>
@@ -133,7 +133,7 @@ export function Sidebar({
               onClick={onToggleCollapse}
               aria-label="Collapse sidebar"
               title="Collapse sidebar"
-              className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[#A6ACB8] hover:bg-[#26292E] hover:text-[#FFFFFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] lg:inline-flex"
+              className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[#A3A3A3] hover:bg-[#242424] hover:text-[#FFFFFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E2E] lg:inline-flex"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -142,14 +142,14 @@ export function Sidebar({
 
         {/* Expand button when collapsed */}
         {collapsed && (
-          <div className="hidden justify-center border-b border-[#2A2D33] py-2 lg:flex">
+          <div className="hidden justify-center border-b border-[#2C2C30] py-2 lg:flex">
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
                   type="button"
                   onClick={onToggleCollapse}
                   aria-label="Expand sidebar"
-                  className="flex h-9 w-9 items-center justify-center rounded-[6px] text-[#A6ACB8] hover:bg-[#26292E] hover:text-[#FFFFFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+                  className="flex h-9 w-9 items-center justify-center rounded-[6px] text-[#A3A3A3] hover:bg-[#242424] hover:text-[#FFFFFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E2E]"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -165,7 +165,7 @@ export function Sidebar({
             {NAV_GROUPS.map((group) => (
               <div key={group.label}>
                 {!collapsed && (
-                  <div className="mb-1 px-3 text-[12px] font-semibold tracking-wider text-[#7C828E]">
+                  <div className="mb-1 px-3 text-[12px] font-semibold tracking-wider text-[#858585]">
                     {group.label}
                   </div>
                 )}
@@ -179,11 +179,11 @@ export function Sidebar({
                         onClick={onCloseMobile}
                         className={({ isActive }) =>
                           cn(
-                            'group flex h-[38px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]',
+                            'group flex h-[38px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E2E]',
                             collapsed && 'justify-center px-0',
                             isActive
-                              ? 'border-l-[3px] border-[#C6F432] bg-[#1F2610] text-[#FFFFFF]'
-                              : 'border-l-[3px] border-transparent text-[#A6ACB8] hover:bg-[#26292E] hover:text-[#FFFFFF]',
+                              ? 'border-l-[3px] border-[#FF2E2E] bg-gradient-to-r from-[#2D0E10] via-[#240B0D]/75 to-transparent text-[#FFFFFF]'
+                              : 'border-l-[3px] border-transparent text-[#A3A3A3] hover:bg-[#242424]/80 hover:text-[#FFFFFF]',
                           )
                         }
                       >
@@ -193,8 +193,8 @@ export function Sidebar({
                               className={cn(
                                 'h-[18px] w-[18px] shrink-0 transition-colors',
                                 isActive
-                                  ? 'text-[#C6F432]'
-                                  : 'text-[#7C828E] group-hover:text-[#FFFFFF]',
+                                  ? 'text-[#FF2E2E]'
+                                  : 'text-[#858585] group-hover:text-[#FFFFFF]',
                               )}
                             />
                             {!collapsed && <span className="truncate">{item.label}</span>}
@@ -224,8 +224,12 @@ export function Sidebar({
 
         {/* Bottom Environment Indicator */}
         {!collapsed && (
-          <div className="shrink-0 border-t border-[#2A2D33] px-4 py-2 text-[12px] text-[#7C828E]">
-            <span className="font-semibold text-[#C6F432]">Live Backend</span> · Endpoint Telemetry
+          <div className="shrink-0 border-t border-[#2C2C30] px-4 py-2 text-[12px] text-[#858585]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#22C55E]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
+              Live Backend
+            </span>{' '}
+            · Endpoint Telemetry
           </div>
         )}
       </aside>

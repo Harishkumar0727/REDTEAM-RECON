@@ -1,16 +1,24 @@
 import { NativeSelect } from '@/components/ui/input';
 import { useWorkspace } from '@/app/useWorkspace';
 
-export function AssessmentSelector({ className }: { className?: string }) {
+export function AssessmentSelector({
+  className,
+  showLabel = true,
+}: {
+  className?: string;
+  showLabel?: boolean;
+}) {
   const { assessments, assessmentId, setAssessmentId } = useWorkspace();
   return (
-    <label className="inline-flex items-center gap-2">
-      <span className="hidden text-[13px] font-medium text-[#7C828E] 2xl:inline">Assessment</span>
+    <label className="inline-flex items-center gap-2" title="Active Assessment">
+      {showLabel && (
+        <span className="text-[13px] font-medium text-[#858585]">Assessment</span>
+      )}
       <NativeSelect
         aria-label="Select Assessment"
         value={assessmentId}
         onChange={(e) => setAssessmentId(e.target.value)}
-        className={className ?? 'w-[162px] 2xl:w-[190px]'}
+        className={className ?? 'h-9 w-[168px] text-[13px]'}
       >
         {assessments.length === 0 ? (
           <option value={assessmentId}>{assessmentId}</option>
@@ -32,25 +40,27 @@ export function SnapshotSelector({
   label = 'Snapshot',
   includeBaseline = false,
   className,
+  showLabel = true,
 }: {
   value?: string;
   onChange?: (id: string) => void;
   label?: string;
   includeBaseline?: boolean;
   className?: string;
+  showLabel?: boolean;
 }) {
   const { snapshots, snapshotId, setSnapshotId } = useWorkspace();
   const activeValue = value ?? snapshotId;
   const handleChange = onChange ?? setSnapshotId;
 
   return (
-    <label className="inline-flex items-center gap-2">
-      <span className="hidden text-[13px] font-medium text-[#7C828E] 2xl:inline">{label}</span>
+    <label className="inline-flex items-center gap-2" title={`Active ${label}`}>
+      {showLabel && <span className="text-[13px] font-medium text-[#858585]">{label}</span>}
       <NativeSelect
         aria-label={`Select ${label}`}
         value={activeValue}
         onChange={(e) => handleChange(e.target.value)}
-        className={className ?? 'w-[225px] 2xl:w-[245px]'}
+        className={className ?? 'h-9 w-[190px] text-[13px]'}
       >
         {snapshots.length === 0 ? (
           <option value={activeValue}>Current Snapshot (0)</option>

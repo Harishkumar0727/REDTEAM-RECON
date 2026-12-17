@@ -28,18 +28,21 @@ export function Breadcrumbs() {
   const segments = pathname.split('/').filter(Boolean);
 
   return (
-    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-[14px]">
+    <nav
+      aria-label="Breadcrumb"
+      className="flex min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap text-[14px]"
+    >
       <Link
         to="/"
-        className="shrink-0 font-semibold tracking-wide transition-opacity hover:opacity-90"
+        className="shrink-0 whitespace-nowrap font-semibold tracking-wide transition-opacity hover:opacity-90 lg:hidden"
       >
-        <span className="text-[#C6F432]">RED TEAM</span>{' '}
+        <span className="text-[#FF2E2E]">RED TEAM</span>{' '}
         <span className="text-[#FFFFFF]">RECON</span>
       </Link>
       {segments.length === 0 ? (
         <>
-          <ChevronRight className="h-4 w-4 shrink-0 text-[#7C828E]" />
-          <span className="truncate font-medium text-[#FFFFFF]">Overview</span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-[#858585] lg:hidden" />
+          <span className="truncate font-semibold text-[#FFFFFF]">Overview</span>
         </>
       ) : (
         segments.map((seg, idx) => {
@@ -48,13 +51,17 @@ export function Breadcrumbs() {
           const label = ROUTE_LABELS[seg] ?? seg;
           return (
             <React.Fragment key={path}>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#7C828E]" />
+              {(idx > 0 || segments.length > 0) && (
+                <ChevronRight
+                  className={`h-4 w-4 shrink-0 text-[#858585] ${idx === 0 ? 'lg:hidden' : ''}`}
+                />
+              )}
               {isLast ? (
-                <span className="truncate font-medium text-[#FFFFFF]">{label}</span>
+                <span className="truncate font-semibold text-[#FFFFFF]">{label}</span>
               ) : (
                 <Link
                   to={path}
-                  className="shrink-0 text-[#A6ACB8] transition-colors hover:text-[#FFFFFF]"
+                  className="shrink-0 text-[#A3A3A3] transition-colors hover:text-[#FFFFFF]"
                 >
                   {label}
                 </Link>

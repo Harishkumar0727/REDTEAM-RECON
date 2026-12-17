@@ -152,7 +152,7 @@ export function OverviewPage() {
         title="Overview"
         meta={
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-[4px] border border-[#C6F432]/45 bg-[#1D240B] px-2.5 py-0.5 text-[12px] font-medium text-[#C6F432]">
+            <span className="rounded-[4px] border border-[#FF2E2E]/45 bg-[#240B0D] px-2.5 py-0.5 text-[12px] font-medium text-[#FF2E2E]">
               {data.assessment.name}
             </span>
             <DataSourceIndicator
@@ -171,27 +171,27 @@ export function OverviewPage() {
             <InfoHint label="Assessment scope and ingestion details">
               <div className="space-y-1.5 text-[12px]">
                 <div>
-                  <span className="text-[#7C828E]">Organization: </span>
+                  <span className="text-[#858585]">Organization: </span>
                   <span className="text-[#FFFFFF]">{data.organization.name}</span>
                 </div>
                 <div>
-                  <span className="text-[#7C828E]">Boundary: </span>
+                  <span className="text-[#858585]">Boundary: </span>
                   <span className="font-mono-tech text-[#E5E7EB]">
                     {data.assessment.scope.authorizedBoundary}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#7C828E]">Lead: </span>
+                  <span className="text-[#858585]">Lead: </span>
                   <span className="text-[#FFFFFF]">{data.assessment.responsibleAnalyst}</span>
                 </div>
                 <div>
-                  <span className="text-[#7C828E]">Submissions: </span>
+                  <span className="text-[#858585]">Submissions: </span>
                   <span className="font-mono-tech text-[#FFFFFF]">
                     {data.metrics.receivedSubmissions ?? 0}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#7C828E]">Last Update: </span>
+                  <span className="text-[#858585]">Last Update: </span>
                   <span className="font-mono-tech text-[#E5E7EB]">
                     {formatUtcTimestamp(data.metrics.latestIngestionAt ?? data.snapshot.capturedAt)}
                   </span>
@@ -218,8 +218,8 @@ export function OverviewPage() {
         <MetricPanel
           label="Assets"
           value={data.metrics.totalAssets}
-          accentColor="#C6F432"
-          icon={<Server className="h-5 w-5 text-[#C6F432]" />}
+          accentColor="#FF2E2E"
+          icon={<Server className="h-5 w-5 text-[#FF2E2E]" />}
           onClick={() => navigate('/assets')}
         />
         <MetricPanel
@@ -254,10 +254,10 @@ export function OverviewPage() {
         <>
           {/* Attack Surface Preview + Priority Assets */}
           <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <div className="flex flex-col rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5 lg:col-span-8">
+            <div className="flex flex-col rounded-[10px] border border-[#2C2C30] bg-[#151515] p-5 lg:col-span-8">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Layers className="h-5 w-5 text-[#C6F432]" />
+                  <Layers className="h-5 w-5 text-[#FF2E2E]" />
                   <h2 className="text-[18px] font-semibold text-[#FFFFFF]">Attack Surface</h2>
                   <InfoHint label="Attack surface preview details">
                     Grouped network segments and representative nodes. Open the full map to inspect
@@ -294,16 +294,16 @@ export function OverviewPage() {
               )}
             </div>
 
-            <div className="flex flex-col rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5 lg:col-span-4">
+            <div className="flex flex-col rounded-[10px] border border-[#2C2C30] bg-[#151515] p-5 lg:col-span-4">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <h2 className="text-[18px] font-semibold text-[#FFFFFF]">Priority Assets</h2>
                 <Button size="sm" variant="ghost" onClick={() => navigate('/assets')}>
                   View All
                 </Button>
               </div>
-              <div className="flex-1 divide-y divide-[#1E2024]">
+              <div className="flex-1 divide-y divide-[#1E1E22]">
                 {data.mostAffectedAssets.length === 0 ? (
-                  <p className="py-8 text-center text-[14px] text-[#7C828E]">
+                  <p className="py-8 text-center text-[14px] text-[#858585]">
                     No affected assets ranked.
                   </p>
                 ) : (
@@ -324,7 +324,7 @@ export function OverviewPage() {
                           priority={asset.investigationPriority}
                           score={asset.riskScore}
                         />
-                        <div className="mt-1 text-[12px] text-[#7C828E]">
+                        <div className="mt-1 text-[12px] text-[#858585]">
                           {asset.findingsCount} findings
                         </div>
                       </div>
@@ -375,7 +375,7 @@ export function OverviewPage() {
               </div>
             ) : (
               coverage && (
-                <div className="flex flex-col justify-between rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5 lg:col-span-5">
+                <div className="flex flex-col justify-between rounded-[10px] border border-[#2C2C30] bg-[#151515] p-5 lg:col-span-5">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="text-[18px] font-semibold text-[#FFFFFF]">Assessment Coverage</h2>
                     <Button size="sm" variant="ghost" onClick={() => navigate('/assets')}>
@@ -383,32 +383,32 @@ export function OverviewPage() {
                     </Button>
                   </div>
                   <div className="my-4 grid grid-cols-2 gap-4">
-                    <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3.5">
-                      <div className="text-[12px] text-[#7C828E]">Telemetry Collection</div>
+                    <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-3.5">
+                      <div className="text-[12px] text-[#858585]">Telemetry Collection</div>
                       <div className="mt-1 font-mono-tech text-[22px] font-semibold text-[#FFFFFF]">
                         {coverage.collectionCoveragePercent}%
                       </div>
                     </div>
-                    <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3.5">
-                      <div className="text-[12px] text-[#7C828E]">Config Coverage</div>
+                    <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-3.5">
+                      <div className="text-[12px] text-[#858585]">Config Coverage</div>
                       <div className="mt-1 font-mono-tech text-[22px] font-semibold text-[#FFFFFF]">
                         {coverage.configurationCoveragePercent}%
                       </div>
                     </div>
-                    <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3.5">
-                      <div className="text-[12px] text-[#7C828E]">Catalog Match</div>
-                      <div className="mt-1 font-mono-tech text-[22px] font-semibold text-[#C6F432]">
+                    <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-3.5">
+                      <div className="text-[12px] text-[#858585]">Catalog Match</div>
+                      <div className="mt-1 font-mono-tech text-[22px] font-semibold text-[#FF2E2E]">
                         {coverage.catalogProductCoveragePercent ?? 0}%
                       </div>
                     </div>
-                    <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3.5">
-                      <div className="text-[12px] text-[#7C828E]">Coverage Gaps</div>
+                    <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-3.5">
+                      <div className="text-[12px] text-[#858585]">Coverage Gaps</div>
                       <div className="mt-1 font-mono-tech text-[22px] font-semibold text-[#F59E0B]">
                         {coverage.assetsWithCoverageGaps} assets
                       </div>
                     </div>
                   </div>
-                  <div className="text-[12px] text-[#7C828E]">
+                  <div className="text-[12px] text-[#858585]">
                     {data.metrics.installedSoftwareRecords} software packages ·{' '}
                     {data.metrics.observedServices} services observed
                   </div>
@@ -420,25 +420,25 @@ export function OverviewPage() {
           {hasTrend && coverage && (
             <section
               aria-label="Assessment Coverage Summary"
-              className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-[#2A2D33] bg-[#16171A] px-5 py-3.5"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-[#2C2C30] bg-[#151515] px-5 py-3.5"
             >
               <div className="flex flex-wrap items-center gap-6 text-[13px]">
                 <span className="font-semibold text-[#FFFFFF]">Assessment Coverage</span>
-                <span className="text-[#A6ACB8]">
+                <span className="text-[#A3A3A3]">
                   Collection{' '}
                   <strong className="font-mono-tech text-[#FFFFFF]">
                     {coverage.collectionCoveragePercent}%
                   </strong>
                 </span>
-                <span className="text-[#A6ACB8]">
+                <span className="text-[#A3A3A3]">
                   Config{' '}
                   <strong className="font-mono-tech text-[#FFFFFF]">
                     {coverage.configurationCoveragePercent}%
                   </strong>
                 </span>
-                <span className="text-[#A6ACB8]">
+                <span className="text-[#A3A3A3]">
                   Catalog{' '}
-                  <strong className="font-mono-tech text-[#C6F432]">
+                  <strong className="font-mono-tech text-[#FF2E2E]">
                     {coverage.catalogProductCoveragePercent ?? 0}%
                   </strong>
                 </span>
@@ -454,7 +454,7 @@ export function OverviewPage() {
           )}
 
           {/* Priority Findings (Top 5) */}
-          <section className="rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5">
+          <section className="rounded-[10px] border border-[#2C2C30] bg-[#151515] p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <h2 className="text-[18px] font-semibold text-[#FFFFFF]">Priority Findings</h2>
@@ -468,13 +468,13 @@ export function OverviewPage() {
               </Button>
             </div>
             {data.priorityFindings.length === 0 ? (
-              <p className="py-6 text-center text-[14px] text-[#7C828E]">
+              <p className="py-6 text-center text-[14px] text-[#858585]">
                 No vulnerability or configuration findings detected.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left">
-                  <thead className="border-b border-[#2A2D33] bg-[#1D1F23] text-[13px] font-semibold text-[#A6ACB8]">
+                  <thead className="border-b border-[#2C2C30] bg-[#1C1C1C] text-[13px] font-semibold text-[#A3A3A3]">
                     <tr>
                       <th className="px-4 py-3">Finding</th>
                       <th className="px-4 py-3">Asset</th>
@@ -482,9 +482,9 @@ export function OverviewPage() {
                       <th className="px-4 py-3 text-right">Priority</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1E2024] text-[14px]">
+                  <tbody className="divide-y divide-[#1E1E22] text-[14px]">
                     {data.priorityFindings.slice(0, 5).map((item) => (
-                      <tr key={item.id} className="transition-colors hover:bg-[#26292E]">
+                      <tr key={item.id} className="transition-colors hover:bg-[#242424]">
                         <td className="px-4 py-3 font-medium text-[#FFFFFF]">
                           {item.findingTitle}
                         </td>
@@ -510,14 +510,14 @@ export function OverviewPage() {
 
           {/* Recent Activity — rendered only when deltas exist */}
           {data.recentChanges.length > 0 && (
-            <section className="rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5">
+            <section className="rounded-[10px] border border-[#2C2C30] bg-[#151515] p-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-[18px] font-semibold text-[#FFFFFF]">Recent Activity</h2>
                 <Button size="sm" variant="ghost" onClick={() => navigate('/history')}>
                   View History
                 </Button>
               </div>
-              <div className="divide-y divide-[#1E2024] text-[14px]">
+              <div className="divide-y divide-[#1E1E22] text-[14px]">
                 {data.recentChanges.slice(0, 5).map((chg) => (
                   <div
                     key={chg.id}
@@ -525,15 +525,15 @@ export function OverviewPage() {
                   >
                     <div className="flex min-w-0 flex-wrap items-center gap-3">
                       <AssetLink assetId={chg.assetId} hostname={chg.assetHostname} />
-                      <span className="rounded-[4px] border border-[#C6F432]/45 bg-[#1D240B] px-2 py-0.5 text-[12px] text-[#C6F432]">
+                      <span className="rounded-[4px] border border-[#FF2E2E]/45 bg-[#240B0D] px-2 py-0.5 text-[12px] text-[#FF2E2E]">
                         {formatChangeState(chg.changeState)}
                       </span>
                       <span className="text-[#E5E7EB]">{chg.attribute}</span>
-                      <span className="font-mono-tech text-[13px] text-[#7C828E]">
+                      <span className="font-mono-tech text-[13px] text-[#858585]">
                         {chg.beforeValue ?? '—'} → {chg.afterValue ?? 'Not Observed'}
                       </span>
                     </div>
-                    <span className="font-mono-tech text-[12px] text-[#7C828E]">
+                    <span className="font-mono-tech text-[12px] text-[#858585]">
                       {formatUtcTimestamp(chg.observedAt)}
                     </span>
                   </div>

@@ -90,28 +90,28 @@ export function AiAssistantPage() {
         }
       />
       {evalMetrics && (
-        <div className="grid grid-cols-2 gap-3 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-4 text-[13px] sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 rounded-[10px] border border-[#2C2C30] bg-[#151515] p-4 text-[13px] sm:grid-cols-4">
           <div>
-            <span className="text-[#7C828E]">Grounded Answer Rate</span>
-            <div className="font-mono-tech text-[#C6F432]">
+            <span className="text-[#858585]">Grounded Answer Rate</span>
+            <div className="font-mono-tech text-[#FF2E2E]">
               {String(Number(evalMetrics.groundedAnswerRate ?? 0) * 100)}%
             </div>
           </div>
           <div>
-            <span className="text-[#7C828E]">Citation Precision</span>
+            <span className="text-[#858585]">Citation Precision</span>
             <div className="font-mono-tech text-[#FFFFFF]">
               {String(Number(evalMetrics.citationPrecision ?? 0) * 100)}%
             </div>
           </div>
           <div>
-            <span className="text-[#7C828E]">Unsupported Claims</span>
-            <div className="font-mono-tech text-[#C6F432]">
+            <span className="text-[#858585]">Unsupported Claims</span>
+            <div className="font-mono-tech text-[#FF2E2E]">
               {String(Number(evalMetrics.unsupportedClaimRate ?? 0) * 100)}%
             </div>
           </div>
           <div>
-            <span className="text-[#7C828E]">Injection Blocked</span>
-            <div className="font-mono-tech text-[#C6F432]">
+            <span className="text-[#858585]">Injection Blocked</span>
+            <div className="font-mono-tech text-[#FF2E2E]">
               {String(Number(evalMetrics.injectionBlockedRate ?? 0) * 100)}%
             </div>
           </div>
@@ -142,7 +142,7 @@ export function AiAssistantPage() {
             : 'Offline Deterministic Mode'
         }
       >
-        <div className="grid grid-cols-1 gap-4 text-[13px] text-[#A6ACB8] md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 text-[13px] text-[#A3A3A3] md:grid-cols-3">
           <div>
             <div className="font-semibold text-[#FFFFFF]">Strict Assessment Scope</div>
             <p className="mt-1">

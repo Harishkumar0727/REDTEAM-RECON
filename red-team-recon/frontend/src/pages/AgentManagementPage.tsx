@@ -49,7 +49,7 @@ function LivenessBadge({ status }: { status: string }) {
   const s = status.toLowerCase();
   const cls =
     s === 'online'
-      ? 'border-[#C6F432]/45 bg-[#1D240B] text-[#C6F432]'
+      ? 'border-[#22C55E]/40 bg-[#22C55E]/10 text-[#4ADE80]'
       : s === 'stale' || s === 'enrolled'
         ? 'border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#FCD34D]'
         : 'border-[#EF4444]/40 bg-[#EF4444]/10 text-[#FCA5A5]';
@@ -114,7 +114,7 @@ export function AgentManagementPage() {
       cell: ({ row }) => (
         <Link
           to={`/agents/${row.original.id}`}
-          className="font-mono-tech text-[13px] font-semibold text-[#C6F432] hover:underline"
+          className="font-mono-tech text-[13px] font-semibold text-[#FF2E2E] hover:underline"
         >
           {row.original.displayId}
         </Link>
@@ -145,7 +145,7 @@ export function AgentManagementPage() {
       cell: ({ row }) => (
         <div className="text-[13px] text-[#E5E7EB]">
           <div>{row.original.osName}</div>
-          <div className="font-mono-tech text-[11px] text-[#7C828E]">agent v{row.original.agentVersion}</div>
+          <div className="font-mono-tech text-[11px] text-[#858585]">agent v{row.original.agentVersion}</div>
         </div>
       ),
     },
@@ -153,7 +153,7 @@ export function AgentManagementPage() {
       accessorKey: 'lastHeartbeatAt',
       header: 'Last Heartbeat (UTC)',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[12px] text-[#A6ACB8]">
+        <span className="font-mono-tech text-[12px] text-[#A3A3A3]">
           {row.original.lastHeartbeatAt ? formatUtcTimestamp(row.original.lastHeartbeatAt) : 'Never'}
         </span>
       ),
@@ -162,7 +162,7 @@ export function AgentManagementPage() {
       accessorKey: 'lastTelemetryAt',
       header: 'Last Telemetry (UTC)',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[12px] text-[#7C828E]">
+        <span className="font-mono-tech text-[12px] text-[#858585]">
           {row.original.lastTelemetryAt ? formatUtcTimestamp(row.original.lastTelemetryAt) : 'Awaiting Telemetry'}
         </span>
       ),
@@ -209,14 +209,14 @@ export function AgentManagementPage() {
       accessorKey: 'osName',
       header: 'Operating System',
       cell: ({ row }) => (
-        <span className="text-[14px] text-[#A6ACB8]">{row.original.osName}</span>
+        <span className="text-[14px] text-[#A3A3A3]">{row.original.osName}</span>
       ),
     },
     {
       accessorKey: 'dataSource',
       header: 'Telemetry Source',
       cell: ({ row }) => (
-        <span className="text-[13px] text-[#A6ACB8]">{row.original.dataSource}</span>
+        <span className="text-[13px] text-[#A3A3A3]">{row.original.dataSource}</span>
       ),
     },
     {
@@ -240,7 +240,7 @@ export function AgentManagementPage() {
           <span
             className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[12px] font-medium ${
               ok
-                ? 'border-[#C6F432]/45 bg-[#1D240B] text-[#C6F432]'
+                ? 'border-[#22C55E]/40 bg-[#22C55E]/10 text-[#4ADE80]'
                 : partial
                   ? 'border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#FCD34D]'
                   : 'border-[#EF4444]/40 bg-[#EF4444]/10 text-[#FCA5A5]'
@@ -255,7 +255,7 @@ export function AgentManagementPage() {
       accessorKey: 'lastReceivedAt',
       header: 'Last Received (UTC)',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[13px] text-[#7C828E]">
+        <span className="font-mono-tech text-[13px] text-[#858585]">
           {formatUtcTimestamp(row.original.lastReceivedAt)}
         </span>
       ),
@@ -360,7 +360,7 @@ export function AgentManagementPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricPanel label="Enrolled Fleet Agents" value={fleetAgents.length} />
-        <MetricPanel label="Online (Fresh Heartbeat)" value={onlineCount} accentColor="#C6F432" />
+        <MetricPanel label="Online (Fresh Heartbeat)" value={onlineCount} accentColor="#22C55E" />
         <MetricPanel label="Stale / Offline / Unhealthy" value={staleOrOfflineCount} accentColor="#F59E0B" />
         <MetricPanel label="Revoked / Legacy Submissions" value={`${revokedCount} / ${totalSubmissions}`} />
       </div>
@@ -368,7 +368,7 @@ export function AgentManagementPage() {
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-[18px] font-semibold text-[#FFFFFF]">
-            <ShieldCheck className="h-5 w-5 text-[#C6F432]" />
+            <ShieldCheck className="h-5 w-5 text-[#FF2E2E]" />
             Enrolled Endpoint Fleet (Per-Device Ed25519 Identity)
           </h2>
           <SearchInput
@@ -378,9 +378,9 @@ export function AgentManagementPage() {
           />
         </div>
         {fleetAgents.length === 0 ? (
-          <div className="rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5 text-[14px] text-[#A6ACB8]">
+          <div className="rounded-[10px] border border-[#2C2C30] bg-[#151515] p-5 text-[14px] text-[#A3A3A3]">
             No real endpoint agents enrolled yet. Click <span className="font-semibold text-[#FFFFFF]">Issue Enrollment Token</span>{' '}
-            above to get your ready-to-paste Windows Command Prompt (<code className="font-mono-tech text-[#C6F432]">cmd.exe</code>)
+            above to get your ready-to-paste Windows Command Prompt (<code className="font-mono-tech text-[#FF2E2E]">cmd.exe</code>)
             {' '}commands to enroll and stream live telemetry into this dashboard.
           </div>
         ) : (
@@ -401,18 +401,18 @@ export function AgentManagementPage() {
             const Icon = step.icon;
             return (
               <React.Fragment key={step.title}>
-                <div className="flex-1 rounded-[8px] border border-[#2A2D33] bg-[#111214] p-4">
+                <div className="flex-1 rounded-[8px] border border-[#2C2C30] bg-[#111111] p-4">
                   <div className="flex items-center gap-2">
-                    <Icon className="h-5 w-5 text-[#C6F432]" />
+                    <Icon className="h-5 w-5 text-[#FF2E2E]" />
                     <span className="text-[15px] font-semibold text-[#FFFFFF]">{step.title}</span>
                   </div>
-                  <div className="mt-1 font-mono-tech text-[12px] text-[#C6F432]">
+                  <div className="mt-1 font-mono-tech text-[12px] text-[#FF2E2E]">
                     {step.subtitle}
                   </div>
-                  <p className="mt-2 text-[13px] leading-relaxed text-[#A6ACB8]">{step.detail}</p>
+                  <p className="mt-2 text-[13px] leading-relaxed text-[#A3A3A3]">{step.detail}</p>
                 </div>
                 {idx < pipeline.length - 1 && (
-                  <ArrowRight className="mx-auto h-5 w-5 shrink-0 rotate-90 text-[#7C828E] lg:rotate-0" />
+                  <ArrowRight className="mx-auto h-5 w-5 shrink-0 rotate-90 text-[#858585] lg:rotate-0" />
                 )}
               </React.Fragment>
             );
@@ -432,7 +432,7 @@ export function AgentManagementPage() {
         ) : (
           <>
             <FilterToolbar>
-              <div className="ml-auto text-[13px] text-[#7C828E]">
+              <div className="ml-auto text-[13px] text-[#858585]">
                 Showing {filtered.length} of {agents.length} registered source(s)
               </div>
             </FilterToolbar>
@@ -455,7 +455,7 @@ export function AgentManagementPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-[#C6F432]" />
+              <KeyRound className="h-5 w-5 text-[#FF2E2E]" />
               Issue One-Time Agent Enrollment Token
             </DialogTitle>
             <DialogDescription>
@@ -467,7 +467,7 @@ export function AgentManagementPage() {
           {!issuedToken ? (
             <div className="space-y-4">
               <div>
-                <label className="block text-[13px] font-medium text-[#A6ACB8]">
+                <label className="block text-[13px] font-medium text-[#A3A3A3]">
                   Token Expiry (minutes)
                 </label>
                 <Input
@@ -503,16 +503,16 @@ export function AgentManagementPage() {
                     setCopied(true);
                   }}
                 >
-                  {copied ? <Check className="h-4 w-4 text-[#C6F432]" /> : <Copy className="h-4 w-4" />}
+                  {copied ? <Check className="h-4 w-4 text-[#22C55E]" /> : <Copy className="h-4 w-4" />}
                   {copied ? 'Copied' : 'Copy'}
                 </Button>
               </div>
-              <div className="space-y-3 rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] p-3">
-                <div className="text-[12px] font-semibold uppercase tracking-wide text-[#A6ACB8]">
+              <div className="space-y-3 rounded-[8px] border border-[#2C2C30] bg-[#090909] p-3">
+                <div className="text-[12px] font-semibold uppercase tracking-wide text-[#A3A3A3]">
                   Run in Windows Command Prompt (from <code className="font-mono-tech text-[#FFFFFF]">red-team-recon\agents\rtr-agent</code>)
                 </div>
                 <div>
-                  <div className="mb-1 flex items-center justify-between gap-2 text-[12px] text-[#7C828E]">
+                  <div className="mb-1 flex items-center justify-between gap-2 text-[12px] text-[#858585]">
                     <span>1. Enroll this PC &amp; send first live telemetry scan</span>
                     <button
                       type="button"
@@ -521,18 +521,18 @@ export function AgentManagementPage() {
                         void navigator.clipboard.writeText(cmd);
                         setCopiedStep('enroll');
                       }}
-                      className="inline-flex items-center gap-1 rounded border border-[#2A2D33] bg-[#16171A] px-2 py-0.5 text-[11px] text-[#FFFFFF] hover:border-[#C6F432]/60 hover:bg-[#26292E]"
+                      className="inline-flex items-center gap-1 rounded border border-[#2C2C30] bg-[#151515] px-2 py-0.5 text-[11px] text-[#FFFFFF] hover:border-[#FF2E2E]/60 hover:bg-[#242424]"
                     >
-                      {copiedStep === 'enroll' ? <Check className="h-3 w-3 text-[#C6F432]" /> : <Copy className="h-3 w-3" />}
+                      {copiedStep === 'enroll' ? <Check className="h-3 w-3 text-[#22C55E]" /> : <Copy className="h-3 w-3" />}
                       {copiedStep === 'enroll' ? 'Copied' : 'Copy Command'}
                     </button>
                   </div>
-                  <pre className="overflow-x-auto rounded border border-[#1E2024] bg-[#111214] p-2 font-mono-tech text-[11px] text-[#C6F432]">
+                  <pre className="overflow-x-auto rounded border border-[#1E1E22] bg-[#111111] p-2 font-mono-tech text-[11px] text-[#FF2E2E]">
                     {`..\\..\\backend\\.venv\\Scripts\\python.exe -m rtr_agent.cli --state-dir .\\live-state enroll --token ${issuedToken.enrollmentToken} && ..\\..\\backend\\.venv\\Scripts\\python.exe -m rtr_agent.cli --state-dir .\\live-state run-once`}
                   </pre>
                 </div>
                 <div>
-                  <div className="mb-1 flex items-center justify-between gap-2 text-[12px] text-[#7C828E]">
+                  <div className="mb-1 flex items-center justify-between gap-2 text-[12px] text-[#858585]">
                     <span>2. Keep real-time live sync running every 30s (optional)</span>
                     <button
                       type="button"
@@ -541,18 +541,18 @@ export function AgentManagementPage() {
                         void navigator.clipboard.writeText(cmd);
                         setCopiedStep('daemon');
                       }}
-                      className="inline-flex items-center gap-1 rounded border border-[#2A2D33] bg-[#16171A] px-2 py-0.5 text-[11px] text-[#FFFFFF] hover:border-[#C6F432]/60 hover:bg-[#26292E]"
+                      className="inline-flex items-center gap-1 rounded border border-[#2C2C30] bg-[#151515] px-2 py-0.5 text-[11px] text-[#FFFFFF] hover:border-[#FF2E2E]/60 hover:bg-[#242424]"
                     >
-                      {copiedStep === 'daemon' ? <Check className="h-3 w-3 text-[#C6F432]" /> : <Copy className="h-3 w-3" />}
+                      {copiedStep === 'daemon' ? <Check className="h-3 w-3 text-[#22C55E]" /> : <Copy className="h-3 w-3" />}
                       {copiedStep === 'daemon' ? 'Copied' : 'Copy Command'}
                     </button>
                   </div>
-                  <pre className="overflow-x-auto rounded border border-[#1E2024] bg-[#111214] p-2 font-mono-tech text-[11px] text-[#FFFFFF]">
+                  <pre className="overflow-x-auto rounded border border-[#1E1E22] bg-[#111111] p-2 font-mono-tech text-[11px] text-[#FFFFFF]">
                     {`..\\..\\backend\\.venv\\Scripts\\python.exe -m rtr_agent.cli --state-dir .\\live-state daemon --interval 30`}
                   </pre>
                 </div>
               </div>
-              <div className="text-[12px] text-[#7C828E]">
+              <div className="text-[12px] text-[#858585]">
                 Enrollment ID: <span className="font-mono-tech">{issuedToken.enrollmentId}</span> · Expires:{' '}
                 {formatUtcTimestamp(issuedToken.expiresAt)}
               </div>

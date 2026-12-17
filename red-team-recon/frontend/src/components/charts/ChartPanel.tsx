@@ -21,7 +21,10 @@ export function EChartBox({
     const el = containerRef.current;
     if (!el) return;
 
-    const chart = echarts.init(el, undefined, { renderer: 'canvas' });
+    const chart = echarts.init(el, undefined, {
+      renderer: 'canvas',
+      devicePixelRatio: typeof window !== 'undefined' ? Math.max(window.devicePixelRatio || 1, 2) : 2,
+    });
     instanceRef.current = chart;
 
     const ro = new ResizeObserver(() => {
@@ -74,14 +77,14 @@ export function ChartPanel({
   return (
     <section
       className={cn(
-        'flex flex-col rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5',
+        'flex flex-col rounded-[10px] border border-[#2C2C30] bg-gradient-to-b from-[#17171A] to-[#121215] p-5 shadow-[0_6px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.04)]',
         className,
       )}
     >
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-[17px] font-semibold leading-snug text-[#FFFFFF]">{title}</h3>
-          {subtitle && <p className="mt-0.5 text-[13px] text-[#7C828E]">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 text-[13px] text-[#858585]">{subtitle}</p>}
         </div>
         {rightSlot}
       </div>

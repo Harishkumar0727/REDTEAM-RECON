@@ -214,7 +214,7 @@ export function AttackSurfaceMapPage() {
           <>
             {/* Collapsible Left Filter Panel */}
         {filtersOpen && (
-          <aside className="w-full shrink-0 space-y-4 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-4 lg:w-[270px]">
+          <aside className="w-full shrink-0 space-y-4 rounded-[10px] border border-[#2C2C30] bg-[#151515] p-4 lg:w-[270px]">
             <div>
               <label className="mb-1.5 block text-[13px] font-semibold text-[#FFFFFF]">
                 Search Nodes
@@ -227,7 +227,7 @@ export function AttackSurfaceMapPage() {
             </div>
 
             <div className="space-y-3">
-              <label className="block text-[13px] text-[#A6ACB8]">
+              <label className="block text-[13px] text-[#A3A3A3]">
                 <span className="mb-1 block font-medium">Asset Type</span>
                 <NativeSelect
                   value={assetTypeFilter}
@@ -241,7 +241,7 @@ export function AttackSurfaceMapPage() {
                 </NativeSelect>
               </label>
 
-              <label className="block text-[13px] text-[#A6ACB8]">
+              <label className="block text-[13px] text-[#A3A3A3]">
                 <span className="mb-1 block font-medium">Priority Filter</span>
                 <NativeSelect
                   value={priorityFilter}
@@ -265,7 +265,7 @@ export function AttackSurfaceMapPage() {
                 {ALL_REL_TYPES.map((item) => (
                   <label
                     key={item.type}
-                    className="flex cursor-pointer items-center gap-2.5 text-[13px] text-[#A6ACB8]"
+                    className="flex cursor-pointer items-center gap-2.5 text-[13px] text-[#A3A3A3]"
                   >
                     <input
                       type="checkbox"
@@ -292,12 +292,12 @@ export function AttackSurfaceMapPage() {
                       onClick={() => toggleSegment(seg.id)}
                       className={
                         isExp
-                          ? 'flex w-full items-center justify-between rounded-[8px] border border-[#C6F432] bg-[#1F2610] px-3 py-2 text-left text-[13px]'
-                          : 'flex w-full items-center justify-between rounded-[8px] border border-[#2A2D33] bg-[#111214] px-3 py-2 text-left text-[13px] hover:bg-[#26292E]'
+                          ? 'flex w-full items-center justify-between rounded-[8px] border border-[#FF2E2E] bg-[#2D0E10] px-3 py-2 text-left text-[13px]'
+                          : 'flex w-full items-center justify-between rounded-[8px] border border-[#2C2C30] bg-[#111111] px-3 py-2 text-left text-[13px] hover:bg-[#242424]'
                       }
                     >
                       <span className="font-mono-tech text-[#FFFFFF]">{seg.id}</span>
-                      <span className={isExp ? 'text-[12px] font-medium text-[#C6F432]' : 'text-[12px] font-medium text-[#7C828E]'}>
+                      <span className={isExp ? 'text-[12px] font-medium text-[#FF2E2E]' : 'text-[12px] font-medium text-[#858585]'}>
                         {isExp ? 'Expanded' : 'Summary'}
                       </span>
                     </button>
@@ -334,20 +334,20 @@ export function AttackSurfaceMapPage() {
 
           {/* Bounded Multi-Asset Attack Paths & Remediation Breakpoints (Phase 6) */}
           {pathsQuery.data?.data && (
-            <section className="space-y-4 rounded-[10px] border border-[#2A2D33] bg-[#16171A] p-5">
+            <section className="space-y-4 rounded-[10px] border border-[#2C2C30] bg-[#151515] p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-[16px] font-semibold text-[#FFFFFF]">
                     Bounded Multi-Asset Attack Paths ({pathsQuery.data.data.summary.attackPathCount})
                   </h3>
-                  <p className="text-[12px] text-[#7C828E]">
+                  <p className="text-[12px] text-[#858585]">
                     Observed edges: {pathsQuery.data.data.summary.observedEdges} · Inferred candidate edges:{' '}
                     {pathsQuery.data.data.summary.inferredEdges} · Unknown upstream controls:{' '}
                     {pathsQuery.data.data.summary.unknownControlNodes} · Crown jewels:{' '}
                     {pathsQuery.data.data.summary.crownJewelCount}
                   </p>
                 </div>
-                <label className="flex cursor-pointer items-center gap-2 text-[12px] text-[#A6ACB8]">
+                <label className="flex cursor-pointer items-center gap-2 text-[12px] text-[#A3A3A3]">
                   <input
                     type="checkbox"
                     checked={includeInferredPaths}
@@ -367,13 +367,13 @@ export function AttackSurfaceMapPage() {
 
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-2">
-                  <div className="text-[13px] font-semibold text-[#A6ACB8]">Top Paths to Targets</div>
+                  <div className="text-[13px] font-semibold text-[#A3A3A3]">Top Paths to Targets</div>
                   {pathsQuery.data.data.paths.slice(0, 6).map((p) => (
                     <button
                       key={p.id}
                       type="button"
                       onClick={() => setCenterAssetId(p.targetAssetId)}
-                      className="w-full rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3 text-left hover:border-[#C6F432]/65"
+                      className="w-full rounded-[8px] border border-[#2C2C30] bg-[#111111] p-3 text-left hover:border-[#FF2E2E]/65"
                     >
                       <div className="flex items-center justify-between gap-2 text-[13px]">
                         <span className="font-mono-tech font-medium text-[#FFFFFF]">
@@ -383,34 +383,34 @@ export function AttackSurfaceMapPage() {
                           {p.hopCount} hops · conf {Math.round(p.confidence * 100)}%
                         </span>
                       </div>
-                      <div className="mt-1 text-[12px] text-[#A6ACB8]">
+                      <div className="mt-1 text-[12px] text-[#A3A3A3]">
                         {p.steps.map((s) => s.label).join(' → ')}
                       </div>
-                      <div className="mt-1 text-[11px] text-[#7C828E]">{p.caveat}</div>
+                      <div className="mt-1 text-[11px] text-[#858585]">{p.caveat}</div>
                     </button>
                   ))}
                   {pathsQuery.data.data.paths.length === 0 && (
-                    <div className="text-[13px] text-[#7C828E]">
+                    <div className="text-[13px] text-[#858585]">
                       No bounded paths reach critical or crown-jewel targets under current edge filters.
                     </div>
                   )}
                 </div>
                 <div className="space-y-2">
-                  <div className="text-[13px] font-semibold text-[#A6ACB8]">
+                  <div className="text-[13px] font-semibold text-[#A3A3A3]">
                     Highest-Impact Remediation Breakpoints
                   </div>
                   {pathsQuery.data.data.remediationBreakpoints.slice(0, 5).map((bp) => (
                     <div
                       key={bp.nodeId}
-                      className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3 text-[12px]"
+                      className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-3 text-[12px]"
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-medium text-[#FFFFFF]">{bp.label}</span>
-                        <span className="font-mono-tech text-[#C6F432]">
+                        <span className="font-mono-tech text-[#FF2E2E]">
                           Breaks {bp.pathsImpacted} path(s)
                         </span>
                       </div>
-                      <div className="mt-1 text-[#7C828E]">{bp.recommendation}</div>
+                      <div className="mt-1 text-[#858585]">{bp.recommendation}</div>
                     </div>
                   ))}
                 </div>
@@ -448,7 +448,7 @@ export function AttackSurfaceMapPage() {
           <div className="space-y-5 text-[14px]">
             {selectedNode.data.kind === 'segment' && (
               <div className="space-y-4">
-                <p className="text-[#A6ACB8]">
+                <p className="text-[#A3A3A3]">
                   {(selectedNode.data.raw as NetworkSegment).purpose}
                 </p>
                 <Button
@@ -467,16 +467,16 @@ export function AttackSurfaceMapPage() {
               const asset = selectedNode.data.raw as Asset;
               return (
                 <div className="space-y-4">
-                  <div className="space-y-2.5 rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4">
+                  <div className="space-y-2.5 rounded-[10px] border border-[#2C2C30] bg-[#111111] p-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-[#7C828E]">Priority</span>
+                      <span className="text-[#858585]">Priority</span>
                       <PriorityIndicator
                         priority={asset.investigationPriority}
                         score={asset.riskScore}
                       />
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[#7C828E]">Crown Jewel Target</span>
+                      <span className="text-[#858585]">Crown Jewel Target</span>
                       <button
                         type="button"
                         onClick={() =>
@@ -485,21 +485,21 @@ export function AttackSurfaceMapPage() {
                             isCrownJewel: !asset.isCrownJewel,
                           })
                         }
-                        className="rounded border border-[#2A2D33] bg-[#1D1F23] px-2 py-0.5 text-[12px] text-[#FFFFFF] hover:border-[#C6F432]"
+                        className="rounded border border-[#2C2C30] bg-[#1C1C1C] px-2 py-0.5 text-[12px] text-[#FFFFFF] hover:border-[#FF2E2E]"
                       >
                         {asset.isCrownJewel ? '★ Tagged (Click to Untag)' : 'Tag as Crown Jewel'}
                       </button>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[#7C828E]">Department</span>
+                      <span className="text-[#858585]">Department</span>
                       <span className="text-[#FFFFFF]">{asset.department}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[#7C828E]">Operating System</span>
+                      <span className="text-[#858585]">Operating System</span>
                       <span className="text-[#FFFFFF]">{asset.operatingSystem.name}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[#7C828E]">Primary IP</span>
+                      <span className="text-[#858585]">Primary IP</span>
                       <span className="font-mono-tech text-[13px] text-[#FFFFFF]">
                         {asset.primaryIp}
                       </span>
@@ -533,8 +533,8 @@ export function AttackSurfaceMapPage() {
               const v = selectedNode.data.raw as VulnerabilityFinding;
               return (
                 <div className="space-y-3">
-                  <p className="text-[#A6ACB8]">{v.description}</p>
-                  <div className="rounded-[8px] border border-[#2A2D33] bg-[#111214] p-3 text-[13px] text-[#7C828E]">
+                  <p className="text-[#A3A3A3]">{v.description}</p>
+                  <div className="rounded-[8px] border border-[#2C2C30] bg-[#111111] p-3 text-[13px] text-[#858585]">
                     Limitation: <span className="text-[#FFFFFF]">{v.applicabilityLimitation}</span>
                   </div>
                   <AssetLink assetId={v.assetId} hostname={`Inspect ${v.assetHostname}`} />
@@ -546,17 +546,17 @@ export function AttackSurfaceMapPage() {
               const c = selectedNode.data.raw as ConfigurationFinding;
               return (
                 <div className="space-y-3">
-                  <p className="text-[#A6ACB8]">{c.ruleDescription}</p>
-                  <div className="space-y-2 rounded-[8px] border border-[#2A2D33] bg-[#111214] p-4 text-[13px]">
+                  <p className="text-[#A3A3A3]">{c.ruleDescription}</p>
+                  <div className="space-y-2 rounded-[8px] border border-[#2C2C30] bg-[#111111] p-4 text-[13px]">
                     <div>
-                      <span className="text-[#7C828E]">Observed: </span>
+                      <span className="text-[#858585]">Observed: </span>
                       <span className="font-mono-tech text-[#F59E0B]">
                         {c.observedValue ?? 'Unknown'}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#7C828E]">Expected: </span>
-                      <span className="font-mono-tech text-[#C6F432]">{c.expectedValue}</span>
+                      <span className="text-[#858585]">Expected: </span>
+                      <span className="font-mono-tech text-[#FF2E2E]">{c.expectedValue}</span>
                     </div>
                   </div>
                 </div>
@@ -567,33 +567,33 @@ export function AttackSurfaceMapPage() {
 
         {selectedEdge && (
           <div className="space-y-4 text-[14px]">
-            <div className="space-y-2 rounded-[10px] border border-[#2A2D33] bg-[#111214] p-4">
+            <div className="space-y-2 rounded-[10px] border border-[#2C2C30] bg-[#111111] p-4">
               <div className="flex justify-between">
-                <span className="text-[#7C828E]">Source</span>
+                <span className="text-[#858585]">Source</span>
                 <span className="font-mono-tech text-[13px] text-[#FFFFFF]">
                   {selectedEdge.sourceId}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#7C828E]">Target</span>
+                <span className="text-[#858585]">Target</span>
                 <span className="font-mono-tech text-[13px] text-[#FFFFFF]">
                   {selectedEdge.targetId}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#7C828E]">Observed</span>
+                <span className="text-[#858585]">Observed</span>
                 <span className="font-mono-tech text-[13px] text-[#FFFFFF]">
                   {formatUtcTimestamp(selectedEdge.observedAt)}
                 </span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-[#7C828E]">Evidence Ref</span>
-                <span className="font-mono-tech text-[13px] text-right text-[#C6F432]">
+                <span className="text-[#858585]">Evidence Ref</span>
+                <span className="font-mono-tech text-[13px] text-right text-[#FF2E2E]">
                   {selectedEdge.evidenceRef}
                 </span>
               </div>
             </div>
-            <p className="rounded-[8px] border border-[#2A2D33] bg-[#0B0B0C] p-4 text-[#A6ACB8]">
+            <p className="rounded-[8px] border border-[#2C2C30] bg-[#090909] p-4 text-[#A3A3A3]">
               {selectedEdge.note}
             </p>
           </div>

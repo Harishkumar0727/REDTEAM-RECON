@@ -176,7 +176,7 @@ export function AssetInventoryPage() {
       accessorKey: 'id',
       header: 'Asset ID',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[13px] text-[#A6ACB8]">{row.original.id}</span>
+        <span className="font-mono-tech text-[13px] text-[#A3A3A3]">{row.original.id}</span>
       ),
     },
     {
@@ -199,7 +199,7 @@ export function AssetInventoryPage() {
       header: 'Operating System',
       cell: ({ row }) => (
         <span
-          className="block max-w-[145px] text-[13px] leading-snug text-[#A6ACB8]"
+          className="block max-w-[145px] text-[13px] leading-snug text-[#A3A3A3]"
           title={`${row.original.operatingSystem.name} ${row.original.operatingSystem.version}`}
         >
           {row.original.operatingSystem.name}
@@ -219,7 +219,7 @@ export function AssetInventoryPage() {
       accessorKey: 'segmentId',
       header: 'Segment',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[13px] text-[#A6ACB8]">{row.original.segmentId}</span>
+        <span className="font-mono-tech text-[13px] text-[#A3A3A3]">{row.original.segmentId}</span>
       ),
     },
     {
@@ -259,7 +259,7 @@ export function AssetInventoryPage() {
       accessorKey: 'lastObservedAt',
       header: 'Last Observation',
       cell: ({ row }) => (
-        <span className="font-mono-tech text-[13px] text-[#7C828E]">
+        <span className="font-mono-tech text-[13px] text-[#858585]">
           {formatShortDate(row.original.lastObservedAt)}
         </span>
       ),
@@ -276,7 +276,7 @@ export function AssetInventoryPage() {
               label={isSynth ? 'Synthetic' : 'Real Agent'}
               variant={isSynth ? 'info' : 'success'}
             />
-            <span className="text-[12px] text-[#7C828E]">{row.original.dataSource}</span>
+            <span className="text-[12px] text-[#858585]">{row.original.dataSource}</span>
           </div>
         );
       },
@@ -386,21 +386,21 @@ export function AssetInventoryPage() {
       />
 
       {/* Compact Inventory Summary Strip */}
-      <div className="flex flex-wrap items-center gap-x-7 gap-y-2 rounded-[10px] border border-[#2A2D33] bg-[#16171A] px-5 py-3 text-[14px]">
+      <div className="flex flex-wrap items-center gap-x-7 gap-y-2 rounded-[10px] border border-[#2C2C30] bg-[#151515] px-5 py-3 text-[14px]">
         <div>
-          <span className="text-[#7C828E]">Total: </span>
-          <span className="font-semibold text-[#C6F432] tabular-nums">{counts.total}</span>
+          <span className="text-[#858585]">Total: </span>
+          <span className="font-semibold text-[#FF2E2E] tabular-nums">{counts.total}</span>
         </div>
         <div>
-          <span className="text-[#7C828E]">Workstations: </span>
+          <span className="text-[#858585]">Workstations: </span>
           <span className="font-semibold text-[#FFFFFF] tabular-nums">{counts.workstations}</span>
         </div>
         <div>
-          <span className="text-[#7C828E]">Servers: </span>
+          <span className="text-[#858585]">Servers: </span>
           <span className="font-semibold text-[#FFFFFF] tabular-nums">{counts.servers}</span>
         </div>
         <div>
-          <span className="text-[#7C828E]">Network Devices: </span>
+          <span className="text-[#858585]">Network Devices: </span>
           <span className="font-semibold text-[#FFFFFF] tabular-nums">{counts.network}</span>
         </div>
       </div>
@@ -495,7 +495,7 @@ export function AssetInventoryPage() {
         </NativeSelect>
 
         {showAdvancedFilters && (
-          <div className="flex w-full flex-wrap items-center gap-3 border-t border-[#2A2D33] pt-3">
+          <div className="flex w-full flex-wrap items-center gap-3 border-t border-[#2C2C30] pt-3">
             <NativeSelect
               aria-label="Filter by OS family"
               value={osFamily}
